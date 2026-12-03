@@ -1929,3 +1929,26 @@ html[data-theme="catacomb"] .page-content{
 }
 @media(max-width:700px){
   }
+
+/* Restore document-flow sizing: the main page must grow with its content. */
+.app-shell{
+  height:auto!important;
+  min-height:100vh;
+}
+.main{
+  display:block!important;
+  height:auto!important;
+  min-height:100vh;
+  overflow:visible!important;
+}
+.content{
+  display:block!important;
+  flex:none!important;
+  height:auto!important;
+  min-height:calc(100vh - 62px);
+  overflow:visible!important;
+}
+#pageContent{
+  height:auto!important;
+  overflow:visible!important;
+}
