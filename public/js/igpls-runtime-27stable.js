@@ -1,9 +1,69 @@
 window.IGPLS_MODULES=Object.create(null);
 const IGPLS_THEME_KEY='igpls.theme';
 const IGPLS_THEMES=['frost','midnight','slate','light','ume'];
-function igplsSetTheme(theme){const next=IGPLS_THEMES.includes(theme)?theme:'frost';document.documentElement.dataset.theme=next;try{localStorage.setItem(IGPLS_THEME_KEY,next)}catch(e){}return next}
+let igplsUmeCanvas=null,igplsUmeCtx=null,igplsUmePetals=[],igplsUmeFrame=0,igplsUmeLast=0,igplsUmeResizeHandler=null;
+const igplsUmeReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function igplsStopUmePetals(){
+  if(igplsUmeFrame)cancelAnimationFrame(igplsUmeFrame);
+  igplsUmeFrame=0;
+  if(igplsUmeResizeHandler)window.removeEventListener('resize',igplsUmeResizeHandler);
+  igplsUmeResizeHandler=null;
+  if(igplsUmeCanvas)igplsUmeCanvas.remove();
+  igplsUmeCanvas=null;igplsUmeCtx=null;igplsUmePetals=[];igplsUmeLast=0;
+}
+function igplsStartUmePetals(){
+  if(document.documentElement.dataset.theme!=='ume'||igplsUmeReducedMotion.matches||!document.body||igplsUmeCanvas)return;
+  const canvas=document.createElement('canvas');
+  canvas.className='igpls-ume-petals';canvas.setAttribute('aria-hidden','true');canvas.setAttribute('role','presentation');
+  document.body.appendChild(canvas);
+  igplsUmeCanvas=canvas;igplsUmeCtx=canvas.getContext('2d',{alpha:true});
+  if(!igplsUmeCtx){canvas.remove();igplsUmeCanvas=null;return}
+  const ctx=igplsUmeCtx;
+  const resize=()=>{
+    const dpr=Math.min(window.devicePixelRatio||1,1.5),w=window.innerWidth,h=window.innerHeight;
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  };
+  resize();igplsUmeResizeHandler=resize;window.addEventListener('resize',resize,{passive:true});
+  const count=Math.max(16,Math.min(27,Math.round(window.innerWidth/58)));
+  igplsUmePetals=Array.from({length:count},()=>({
+    x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,
+    size:3.2+Math.random()*5.4,speed:13+Math.random()*22,
+    drift:9+Math.random()*19,phase:Math.random()*Math.PI*2,
+    spin:(Math.random()-.5)*1.25,angle:Math.random()*Math.PI*2,
+    alpha:.22+Math.random()*.32,tint:Math.random()
+  }));
+  const draw=now=>{
+    if(!igplsUmeCanvas||document.documentElement.dataset.theme!=='ume'){igplsUmeStopFrame();return}
+    if(document.hidden){igplsUmeLast=now;igplsUmeFrame=requestAnimationFrame(draw);return}
+    const dt=Math.min((now-igplsUmeLast)/1000||0,.04);igplsUmeLast=now;
+    const w=window.innerWidth,h=window.innerHeight;
+    ctx.clearRect(0,0,w,h);
+    for(const p of igplsUmePetals){
+      p.phase+=dt*.42;p.angle+=p.spin*dt;p.y+=p.speed*dt;
+      p.x+=Math.sin(p.phase)*p.drift*dt+Math.cos(p.phase*.6)*4*dt;
+      if(p.y>h+18){p.y=-18;p.x=Math.random()*w}
+      if(p.x<-24)p.x=w+20;if(p.x>w+24)p.x=-20;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+      const color=p.tint>.78?'245,206,222':p.tint>.42?'217,139,183':'190,119,164';
+      ctx.fillStyle='rgba('+color+','+p.alpha+')';
+      ctx.beginPath();ctx.moveTo(0,-p.size);
+      ctx.bezierCurveTo(p.size*.72,-p.size*.62,p.size*.78,p.size*.35,0,p.size);
+      ctx.bezierCurveTo(-p.size*.78,p.size*.35,-p.size*.72,-p.size*.62,0,-p.size);
+      ctx.fill();ctx.restore();
+    }
+    igplsUmeFrame=requestAnimationFrame(draw);
+  };
+  igplsUmeFrame=requestAnimationFrame(draw);
+}
+function igplsUmeStopFrame(){if(igplsUmeFrame)cancelAnimationFrame(igplsUmeFrame);igplsUmeFrame=0}
+function igplsSyncUmePetals(){if(document.documentElement.dataset.theme==='ume')igplsStartUmePetals();else igplsStopUmePetals()}
+igplsUmeReducedMotion.addEventListener?.('change',()=>{if(igplsUmeReducedMotion.matches)igplsStopUmePetals();else igplsSyncUmePetals()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.documentElement.dataset.theme==='ume'&&!igplsUmeFrame)igplsSyncUmePetals()});
+function igplsSetTheme(theme){const next=IGPLS_THEMES.includes(theme)?theme:'frost';document.documentElement.dataset.theme=next;try{localStorage.setItem(IGPLS_THEME_KEY,next)}catch(e){}igplsSyncUmePetals();return next}
 function igplsLoadTheme(){let saved='frost';try{const value=localStorage.getItem(IGPLS_THEME_KEY);if(IGPLS_THEMES.includes(value))saved=value}catch(e){}document.documentElement.dataset.theme=saved;return saved}
 igplsLoadTheme();
+igplsSyncUmePetals();
 window.IGPLS_THEME={setTheme:igplsSetTheme,getTheme:()=>document.documentElement.dataset.theme||'frost'};
 function igplsShowRuntimeError(message){
   console.error('IGPLS page runtime error:',message);
