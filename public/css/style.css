@@ -1929,33 +1929,3 @@ html[data-theme="catacomb"] .page-content{
 }
 @media(max-width:700px){
   }
-
-/* Restore predictable document scrolling; keep only the sidebar navigation independently scrollable. */
-html{
-  height:auto!important;
-  min-height:100%;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  scroll-behavior:auto!important;
-}
-body{
-  height:auto!important;
-  min-height:100vh;
-  overflow:visible!important;
-}
-.app-shell{
-  min-height:100vh;
-  height:auto!important;
-  overflow:visible!important;
-}
-.main,.content,#pageContent{
-  height:auto!important;
-  min-height:0;
-  overflow:visible!important;
-}
-.sidebar{
-  align-self:start;
-  position:sticky;
-  top:0;
-  height:100vh;
-}
