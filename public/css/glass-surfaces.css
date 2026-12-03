@@ -30,15 +30,27 @@ html[data-theme="catacomb"]{
   --glass-border:rgba(190,195,207,.14);
   --glass-shadow:0 16px 42px rgba(0,0,0,.30);
 }
-/* The isolated negative-z canvas sits above the body backdrop, below all UI. */
+/* Particle/UI stacking contract:
+   theme backdrop (-1), theme artwork (0), particle canvas (1), app/login shell (2). */
 html,body{background-color:transparent}
-body{isolation:isolate}
+body{isolation:isolate!important}
+html[data-theme="ume"] body::before,
+html[data-theme="winter"] body::before,
+html[data-theme="catacomb"] body::before{z-index:-1!important}
+html[data-theme] body::after{z-index:0!important}
+html[data-theme="catacomb"] body::after{z-index:0!important}
 body>canvas.igpls-particle-layer{
   position:fixed!important;inset:0!important;
   width:100vw!important;height:100vh!important;
-  z-index:-1!important;display:block!important;
+  z-index:1!important;display:block!important;
   visibility:visible!important;opacity:1!important;
   pointer-events:none!important;background:transparent!important;
+  transform:none!important;filter:none!important;
+}
+html[data-theme] .app-shell,
+html[data-theme] .login-shell{
+  position:relative!important;z-index:2!important;
+  background:transparent!important;background-color:transparent!important;
 }
 /* Do not create a new app-shell stacking context: backdrop-filter must sample the canvas. */
 html[data-theme] .app-shell,
@@ -150,3 +162,13 @@ html[data-theme] .sidebar-bottom{
   html[data-theme] .sidebar,
   html[data-theme] .topbar{background-color:var(--panel)!important}
 }
+
+/* Final layer guard: this file is injected after the page stylesheet. */
+html[data-theme] .app-shell,
+html[data-theme] .login-shell{position:relative!important;z-index:2!important}
+html[data-theme="ume"] body::before,
+html[data-theme="winter"] body::before,
+html[data-theme="catacomb"] body::before{z-index:-1!important}
+html[data-theme] body::after,
+html[data-theme="catacomb"] body::after{z-index:0!important}
+body>canvas.igpls-particle-layer{z-index:1!important}
