@@ -474,7 +474,7 @@ function renderShell(user,title){
   if(adminToggle){adminToggle.onclick=()=>{const open=adminMenu.classList.toggle('open');adminToggle.setAttribute('aria-expanded',open?'true':'false');auditLater('UI_CLICK','NAV',null,{control:'ADMINISTRARE',open})};if(document.querySelector(`#adminMenuItems a[href="${active}"]`)||active==='admin.html'||active==='archived-members.html'||active==='csg-libere.html')adminMenu.classList.add('open')}
 document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
   // renderShell replaces body contents, so restore theme-specific canvas layers after the shell is rebuilt.
-  igplsParticleSync();
+  igplsParticleEnsureLayer();
   
 }
 async function applyBlackout(user){
