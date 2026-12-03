@@ -910,14 +910,7 @@ html[data-theme="ume"] .toolbar select:focus{
 html[data-theme="ume"] ::selection{background:rgba(217,139,183,.3);color:#fff3f8}
 html[data-theme="ume"] .swatch-ume{background:linear-gradient(135deg,#271d2b 0 50%,#d98bb7 50%)}
 
-/* Ume-only drifting petals. Kept behind the application surface and out of the hit-testing layer. */
-.igpls-ume-petals{
-  position:fixed;inset:0;width:100%;height:100%;
-  pointer-events:none;z-index:0;opacity:.72;
-}
-html[data-theme="ume"] .app-shell{position:relative;z-index:1}
-@media (prefers-reduced-motion:reduce){.igpls-ume-petals{display:none!important}}
-
+/* Particle rendering is owned by the shared runtime canvas. */
 /* Ume frost and canvas stacking correction */
 html[data-theme="ume"] .app-shell{
   position:relative;
@@ -995,10 +988,6 @@ html[data-theme="ume"] .toolbar select{
   backdrop-filter:blur(14px);
   -webkit-backdrop-filter:blur(14px);
 }
-html[data-theme="ume"] .igpls-ume-petals{
-  z-index:0;
-  opacity:.86;
-}
 html[data-theme="ume"] .sidebar,
 html[data-theme="ume"] .main{
   isolation:isolate;
@@ -1008,13 +997,6 @@ html[data-theme="ume"] .main{
    Explicit root stacking avoids it being hidden by the page's loaded content layer. */
 html[data-theme="ume"] body::before{
   z-index:0!important;
-}
-html[data-theme="ume"] .igpls-ume-petals{
-  position:fixed!important;
-  inset:0!important;
-  z-index:1!important;
-  opacity:.92!important;
-  visibility:visible!important;
 }
 html[data-theme="ume"] .app-shell{
   position:relative!important;
@@ -1179,17 +1161,7 @@ html[data-theme="winter"] .brand-mini .mini-shield{
   color:var(--accent);
 }
 html[data-theme="winter"] ::selection{background:rgba(169,227,242,.32);color:#fff}
-.igpls-winter-snow{
-  position:fixed!important;
-  inset:0!important;
-  width:100%;
-  height:100%;
-  pointer-events:none!important;
-  z-index:3!important;
-  opacity:.82;
-  visibility:visible!important;
-}
-@media(prefers-reduced-motion:reduce){.igpls-winter-snow{display:none!important}}
+
 
 
 /* Catacomb — oppressive obsidian, bruised charcoal and restrained arterial accents */
@@ -1950,18 +1922,10 @@ html[data-theme="catacomb"] .brand-mini .mini-shield{
   color:#d5d7df!important;
   box-shadow:0 0 0 4px rgba(210,215,225,.015),0 8px 24px rgba(0,0,0,.4)!important;
 }
-html[data-theme="catacomb"] .igpls-ume-petals{
-  display:block!important;
-  z-index:1!important;
-  opacity:.88!important;
-  visibility:visible!important;
-  mix-blend-mode:screen!important;
-}
 html[data-theme="catacomb"] .app-shell,
 html[data-theme="catacomb"] #app,
 html[data-theme="catacomb"] .page-content{
   background:transparent!important;
 }
 @media(max-width:700px){
-  html[data-theme="catacomb"] .igpls-ume-petals{opacity:.62!important}
-}
+  }
