@@ -1974,3 +1974,44 @@ html[data-theme="catacomb"] .page-content{
     height:100dvh!important;
   }
 }
+
+/* Desktop app viewport: scroll only the content pane, never the document. */
+@media(min-width:1121px){
+  html,body{
+    height:100%!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  .app-shell{
+    height:100dvh!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    grid-template-rows:minmax(0,1fr)!important;
+  }
+  .main{
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+    display:flex!important;
+    flex-direction:column!important;
+  }
+  .topbar{
+    flex:0 0 62px!important;
+  }
+  .content{
+    flex:1 1 auto!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+  }
+  #pageContent{
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+}
