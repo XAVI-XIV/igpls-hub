@@ -25,7 +25,7 @@
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js"></script>
 <script>
 (async()=>{
-const {bootApp, setContent, esc, money, fmtDate, roleCan}=window.IGPLS_MODULES['app'];
+const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MODULES['app'];
 
   const {supabase, isConfigured}=window.IGPLS_MODULES['supabase'];
 
@@ -91,9 +91,9 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan}=window.IGPLS_MODULES['
         </div>
 
         <div class="veronica-tabs">
-          <button class="${state.activeTab==='ranks'?'active':''}" data-tab="ranks">🎖 Ranguri & salarii</button>
-          <button class="${state.activeTab==='admins'?'active':''}" data-tab="admins">👑 Echipa administrativă</button>
-          <button class="${state.activeTab==='blackout'?'active':''}" data-tab="blackout">⬛ BLACKOUT</button>
+          <button class="${state.activeTab==='ranks'?'active':''}" data-tab="ranks">${icon('award',16)} Ranguri & salarii</button>
+          <button class="${state.activeTab==='admins'?'active':''}" data-tab="admins">${icon('users',16)} Echipa administrativă</button>
+          <button class="${state.activeTab==='blackout'?'active':''}" data-tab="blackout">${icon('power',16)} BLACKOUT</button>
         </div>
 
         <div id="veronicaPanel"></div>`;
