@@ -104,7 +104,7 @@ function igplsParticleStart(){
   if(theme!==igplsParticleTheme||!igplsParticles.length){igplsParticleTheme=theme;igplsParticleResize()}
   if(!igplsParticleFrame){igplsParticleLast=0;igplsParticleFrame=requestAnimationFrame(igplsParticleTick)}
 }
-function igplsParticleApplyTheme(){igplsParticleTheme=document.documentElement.dataset.theme||'winter';igplsParticles=[];igplsParticleStart()}
+function igplsParticleApplyTheme(){igplsParticleStopFrame();igplsParticleTheme=document.documentElement.dataset.theme||'winter';igplsParticles=[];igplsParticleStart()}
 function igplsParticleSync(){igplsParticleStart()}
 function igplsParticleStop(){igplsParticleStopFrame();if(igplsParticleCanvas)igplsParticleCanvas.style.display='none'}
 function igplsStopUmePetals(){igplsParticleStop()}
