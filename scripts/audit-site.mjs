@@ -27,7 +27,11 @@ const runtimePath=path.join(publicDir,"js","igpls-runtime-27stable.js");
 const runtime=await readFile(runtimePath,"utf8").catch(()=> "");
 try{new vm.Script(runtime,{filename:"public/js/igpls-runtime-27stable.js"});}catch(error){failures.push("Particle/runtime JS syntax: "+error.message);}
 const glassCss=await readFile(path.join(publicDir,"css","glass-surfaces.css"),"utf8").catch(()=> "");
-if(!glassCss.includes("body>canvas.igpls-particle-layer")||!glassCss.includes("z-index:-1")||!glassCss.includes("isolation:isolate"))failures.push("Particle canvas must remain isolated behind the page without changing app layout.");
+const styleCss=await readFile(path.join(publicDir,"css","style.css"),"utf8").catch(()=> "");
+if(!glassCss.includes("body>canvas.igpls-particle-layer")||!glassCss.includes("z-index:1!important")||!glassCss.includes("z-index:2!important")||!glassCss.includes("isolation:isolate"))failures.push("Particle engine layer contract missing: backdrop < canvas < app/login shell.");
+if(!glassCss.includes("body::before")||!glassCss.includes("z-index:-1!important")||!glassCss.includes(".login-shell"))failures.push("Theme backdrop or login-shell stacking rule is missing.");
+if(/igpls-ume-petals|igpls-winter-snow/.test(styleCss+glassCss+runtime))failures.push("Legacy separate petal/snow layers must not coexist with the unified canvas.");
+if(!runtime.includes("igplsParticleConfig")||!runtime.includes("igplsParticleDraw")||!runtime.includes("requestAnimationFrame")||!["ume","winter","catacomb"].every(theme=>runtime.includes("'"+theme+"'")))failures.push("Unified particle engine is missing a theme renderer or animation lifecycle.");
 if(!glassCss.includes("--glass-card")||!glassCss.includes("backdrop-filter"))failures.push("Theme glass surfaces are missing translucent backdrop styling.");
 for(const part of runtime.split("nav('").slice(1)){
   const page=part.split("'")[0];
@@ -38,6 +42,7 @@ for(const part of runtime.split("nav('").slice(1)){
 for(const file of htmlFiles){
   const html=await readFile(file,"utf8");
   const relative=path.relative(publicDir,file).split(path.sep).join("/");
+  if(!html.includes("igpls-runtime-27stable.js"))failures.push("Particle runtime is not loaded by "+relative);
   let scriptIndex=0;
   for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
     if(/\bsrc\s*=/.test(match[1]))continue;
@@ -64,6 +69,7 @@ for(const file of htmlFiles){
   }
 }
 const worker=await readFile(path.join(root,"src/index.js"),"utf8");
+if(!worker.includes("particles-engine-v8"))failures.push("Worker cache-bust version must be updated for the particle runtime.");
 for(const header of ["X-Content-Type-Options","Referrer-Policy","X-Frame-Options","Permissions-Policy","Content-Security-Policy","Strict-Transport-Security"])if(!worker.includes(header))failures.push("Worker missing security header: "+header);
 const check=spawnSync(process.execPath,["--input-type=module","--check"],{input:worker,encoding:"utf8"});
 if(check.status!==0)failures.push("Worker syntax: "+(check.stderr||check.stdout).trim());
