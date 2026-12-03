@@ -288,3 +288,14 @@ html[data-theme] .app-shell .admin-action{
 @media(prefers-reduced-motion:reduce){
   html[data-theme] .igpls-particle-layer{display:none!important}
 }
+
+/* Also support the login screen before the authenticated app shell exists. */
+html[data-theme] canvas.igpls-particle-layer{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  opacity:1!important;
+}
