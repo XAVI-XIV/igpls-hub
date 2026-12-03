@@ -12,9 +12,13 @@ function igplsParticleConfig(theme){
   if(theme==='catacomb')return {count:()=>Math.max(36,Math.min(70,Math.round(window.innerWidth/22))),speed:8,drift:10,alpha:[.07,.17],size:[.6,1.8]};
   return {count:()=>Math.max(26,Math.min(52,Math.round(window.innerWidth/30))),speed:12,drift:22,alpha:[.18,.34],size:[3.2,8.2]};
 }
-function igplsParticleHost(){return document.body}
+function igplsParticleHost(){return document.querySelector('.app-shell')}
 function igplsParticleEnsureCanvas(){
-  if(!document.body)return;
+  const host=igplsParticleHost();
+  if(!host){
+    if(igplsParticleCanvas?.parentElement)igplsParticleCanvas.remove();
+    return;
+  }
   if(!igplsParticleCanvas){
     igplsParticleCanvas=document.createElement('canvas');
     igplsParticleCanvas.className='igpls-particle-layer';
@@ -24,7 +28,6 @@ function igplsParticleEnsureCanvas(){
     igplsParticleCtx=igplsParticleCanvas.getContext('2d',{alpha:true});
     if(!igplsParticleCtx){igplsParticleCanvas=null;return}
   }
-  const host=igplsParticleHost();
   if(igplsParticleCanvas.parentElement!==host||host.firstChild!==igplsParticleCanvas)host.insertBefore(igplsParticleCanvas,host.firstChild);
 }
 function igplsParticleCreate(theme){
@@ -117,14 +120,18 @@ function igplsParticleApplyTheme(){
 }
 function igplsParticleSync(){
   if(!document.body)return;
-  igplsParticleEnsureCanvas();
   if(!igplsParticleObserver){
-    igplsParticleObserver=new MutationObserver(()=>igplsParticleEnsureCanvas());
+    igplsParticleObserver=new MutationObserver(()=>igplsParticleSync());
     igplsParticleObserver.observe(document.documentElement,{childList:true,subtree:true});
   }
   if(!igplsParticleThemeObserver){
-    igplsParticleThemeObserver=new MutationObserver(()=>{const t=document.documentElement.dataset.theme||'winter';if(t!==igplsParticleTheme)igplsParticleApplyTheme();else igplsParticleEnsureCanvas()});
+    igplsParticleThemeObserver=new MutationObserver(()=>{const t=document.documentElement.dataset.theme||'winter';if(t!==igplsParticleTheme)igplsParticleApplyTheme();else igplsParticleSync()});
     igplsParticleThemeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  }
+  if(!igplsParticleHost()){
+    igplsParticleStopFrame();
+    if(igplsParticleCanvas?.parentElement)igplsParticleCanvas.remove();
+    return;
   }
   if(igplsParticleMotion.matches){igplsParticleStopFrame();if(igplsParticleCanvas)igplsParticleCanvas.style.display='none';return}
   const theme=document.documentElement.dataset.theme||'winter';
