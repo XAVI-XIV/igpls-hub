@@ -12,7 +12,7 @@ function igplsParticleConfig(theme){
   if(theme==='catacomb')return {count:()=>Math.max(36,Math.min(70,Math.round(window.innerWidth/22))),speed:8,drift:10,alpha:[.07,.17],size:[.6,1.8]};
   return {count:()=>Math.max(26,Math.min(52,Math.round(window.innerWidth/30))),speed:12,drift:22,alpha:[.18,.34],size:[3.2,8.2]};
 }
-function igplsParticleHost(){return document.querySelector('.app-shell')||document.body}
+function igplsParticleHost(){return document.body}
 function igplsParticleEnsureCanvas(){
   if(!document.body)return;
   if(!igplsParticleCanvas){
