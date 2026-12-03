@@ -25,6 +25,10 @@ if(membersPage.includes("member.html?id=")&&!allFiles.includes(memberRoute))fail
 if(membersPage.includes("r.licenses.map("))failures.push("Members directory maps licenses without a demo-safe fallback.");
 const runtimePath=path.join(publicDir,"js","igpls-runtime-27stable.js");
 const runtime=await readFile(runtimePath,"utf8").catch(()=> "");
+try{new vm.Script(runtime,{filename:"public/js/igpls-runtime-27stable.js"});}catch(error){failures.push("Particle/runtime JS syntax: "+error.message);}
+const glassCss=await readFile(path.join(publicDir,"css","glass-surfaces.css"),"utf8").catch(()=> "");
+if(!glassCss.includes("body>canvas.igpls-particle-layer")||!glassCss.includes("z-index:-1")||!glassCss.includes("isolation:isolate"))failures.push("Particle canvas must remain isolated behind the page without changing app layout.");
+if(!glassCss.includes("--glass-card")||!glassCss.includes("backdrop-filter"))failures.push("Theme glass surfaces are missing translucent backdrop styling.");
 for(const part of runtime.split("nav('").slice(1)){
   const page=part.split("'")[0];
   if(!page.endsWith(".html"))continue;
