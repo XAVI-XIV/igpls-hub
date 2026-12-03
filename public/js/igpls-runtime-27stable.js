@@ -1,5 +1,24 @@
 window.IGPLS_MODULES=Object.create(null);
 
+/* Prevent browser-restored document and nested sidebar positions from reopening mid-page. */
+function igplsResetScrollPositions(){
+  const root=document.scrollingElement||document.documentElement;
+  root.scrollTop=0;root.scrollLeft=0;
+  document.documentElement.scrollTop=0;
+  if(document.body)document.body.scrollTop=0;
+  const sidebar=document.querySelector('.sidebar-scroll');
+  if(sidebar){sidebar.scrollTop=0;sidebar.scrollLeft=0;}
+}
+function igplsScheduleScrollReset(){
+  igplsResetScrollPositions();
+  setTimeout(igplsResetScrollPositions,120);
+  setTimeout(igplsResetScrollPositions,600);
+  setTimeout(igplsResetScrollPositions,1200);
+}
+try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch{}
+window.addEventListener('pageshow',igplsScheduleScrollReset);
+
+
 /* IGPLS particle engine v2: one canvas and one lifecycle for all themes. */
 const IGPLS_THEME_KEY='igpls.theme';
 const IGPLS_THEMES=['ume','winter','catacomb'];
@@ -525,6 +544,7 @@ function renderShell(user,title){
 document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
   // renderShell replaces body contents, so restore theme-specific canvas layers after the shell is rebuilt.
   igplsParticleSync();
+  igplsScheduleScrollReset();
   
 }
 async function applyBlackout(user){
