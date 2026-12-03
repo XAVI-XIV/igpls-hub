@@ -885,3 +885,51 @@ html[data-theme="light"] .settings-popover{box-shadow:0 18px 48px rgba(32,48,75,
 .home-discord-art{display:block;width:100%;height:100%;object-fit:cover}
 @media(max-width:1050px){.home-community-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.home-discord-banner{aspect-ratio:3 / 1;border-radius:var(--radius,14px)}}
+
+/* Ume (梅) — plum and sakura palette, adapted from Ruffy/Odysseus */
+html[data-theme="ume"]{
+  color-scheme:dark;
+  --bg:#271d2b;
+  --panel:rgba(29,23,33,.88);
+  --panel2:rgba(39,29,44,.94);
+  --panel-solid:#211925;
+  --border:rgba(102,71,95,.42);
+  --border-strong:rgba(102,71,95,.72);
+  --text:#f1d8e9;
+  --muted:#bfa7bb;
+  --accent:#d98bb7;
+  --accent-strong:#f5a0c0;
+  --sidebar-bg:rgba(29,23,33,.94);
+  --topbar-bg:rgba(29,23,33,.86);
+  --card-bg:linear-gradient(145deg,rgba(43,31,47,.96),rgba(29,23,33,.98));
+  --input-bg:rgba(18,13,22,.88);
+  --nav-text:#cdb5c8;
+  --nav-hover-bg:rgba(217,139,183,.09);
+  --nav-hover-text:#f7e5ef;
+  --nav-active-bg:rgba(217,139,183,.16);
+  --nav-active-text:#f5a0c0;
+  --theme-line:rgba(102,71,95,.48);
+  --shadow:0 18px 48px rgba(10,4,12,.36);
+  --primary-text:#271d2b;
+}
+html[data-theme="ume"] body::before{
+  background:
+    radial-gradient(ellipse at 14% 0%,rgba(217,139,183,.16),transparent 42%),
+    radial-gradient(ellipse at 88% 14%,rgba(245,160,192,.10),transparent 36%),
+    linear-gradient(150deg,#302334 0%,#271d2b 48%,#201723 100%);
+}
+html[data-theme="ume"] .brand-mark,
+html[data-theme="ume"] .brand-mini .mini-shield{
+  border-color:rgba(217,139,183,.42);
+  color:var(--accent);
+}
+html[data-theme="ume"] .field input:focus,
+html[data-theme="ume"] .field select:focus,
+html[data-theme="ume"] .field textarea:focus,
+html[data-theme="ume"] .toolbar input:focus,
+html[data-theme="ume"] .toolbar select:focus{
+  border-color:rgba(217,139,183,.7);
+  box-shadow:0 0 0 3px rgba(217,139,183,.12);
+}
+html[data-theme="ume"] ::selection{background:rgba(217,139,183,.3);color:#fff3f8}
+html[data-theme="ume"] .swatch-ume{background:linear-gradient(135deg,#271d2b 0 50%,#d98bb7 50%)}
