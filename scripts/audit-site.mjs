@@ -26,6 +26,48 @@ if(membersPage.includes("r.licenses.map("))failures.push("Members directory maps
 const runtimePath=path.join(publicDir,"js","igpls-runtime-27stable.js");
 const runtime=await readFile(runtimePath,"utf8").catch(()=> "");
 try{new vm.Script(runtime,{filename:"public/js/igpls-runtime-27stable.js"});}catch(error){failures.push("Particle/runtime JS syntax: "+error.message);}
+function testParticleLifecycle(){
+  const start=runtime.indexOf("/* IGPLS particle engine v2:");
+  const end=runtime.indexOf("window.IGPLS_MODULES['auth-core']=(()=>{",start);
+  if(start<0||end<start)throw new Error("Particle engine block boundaries missing.");
+  const source=runtime.slice(start,end);
+  const events=new Map(),frames=new Map(),storage=new Map([["igpls.theme","winter"]]);
+  let frameId=0;
+  const canvasContext=new Proxy({}, {get:()=>()=>{}});
+  const body={children:[],appendChild(node){node.parentElement=this;this.children.push(node)}};
+  const document={
+    body,hidden:false,readyState:"complete",
+    documentElement:{dataset:{theme:"winter"}},
+    createElement(tag){return {tagName:tag.toUpperCase(),className:"",style:{},parentElement:null,width:0,height:0,attributes:{},setAttribute(k,v){this.attributes[k]=v},getContext(){return canvasContext}}},
+    addEventListener(name,fn){events.set(name,fn)}
+  };
+  const window={addEventListener(){},matchMedia(){return {matches:false,addEventListener(){}}}};
+  class MutationObserver{constructor(fn){this.fn=fn}observe(){}}
+  const sandbox={
+    window,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v))},
+    MutationObserver,matchMedia:()=>({matches:false,addEventListener(){}}),
+    innerWidth:1280,innerHeight:720,devicePixelRatio:1.5,
+    requestAnimationFrame(fn){const id=++frameId;frames.set(id,fn);return id},
+    cancelAnimationFrame(id){frames.delete(id)},
+    console:{warn(){}}
+  };
+  const runFrame=()=>{const entry=frames.entries().next().value;if(entry){frames.delete(entry[0]);entry[1](frameId*16)}};
+  vm.runInNewContext(source,sandbox,{timeout:1500});
+  const api=window.IGPLS_THEME;
+  if(!api||api.getTheme()!=="winter")throw new Error("Theme API did not initialize.");
+  const canvas=body.children.find(x=>x.className==="igpls-particle-layer");
+  if(!canvas||canvas.width!==1920||canvas.height!==1080)throw new Error("Canvas was not attached and sized correctly.");
+  for(const theme of ["winter","ume","catacomb"]){
+    api.setTheme(theme);
+    if(api.getTheme()!==theme||storage.get("igpls.theme")!==theme)throw new Error("Theme transition failed: "+theme);
+    runFrame();
+  }
+  document.hidden=true;events.get("visibilitychange")();
+  if(frames.size)throw new Error("Animation frame continued while the document was hidden.");
+  document.hidden=false;events.get("visibilitychange")();
+  if(!frames.size)throw new Error("Animation did not resume when the document became visible.");
+}
+try{testParticleLifecycle();}catch(error){failures.push("Particle lifecycle test: "+error.message);}
 const glassCss=await readFile(path.join(publicDir,"css","glass-surfaces.css"),"utf8").catch(()=> "");
 const styleCss=await readFile(path.join(publicDir,"css","style.css"),"utf8").catch(()=> "");
 if(!glassCss.includes("body>canvas.igpls-particle-layer")||!glassCss.includes("z-index:1!important")||!glassCss.includes("z-index:2!important")||!glassCss.includes("isolation:isolate"))failures.push("Particle engine layer contract missing: backdrop < canvas < app/login shell.");
