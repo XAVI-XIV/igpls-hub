@@ -858,3 +858,21 @@ html[data-theme="light"] .brand-mini strong,html[data-theme="light"] .user-mini 
 .settings-popover-foot{margin-top:10px;padding-top:9px;border-top:1px solid var(--border);font-size:10px;color:var(--muted)}
 .brand-mini .mini-shield{display:block;object-fit:contain;clip-path:none;border:1px solid var(--border);border-radius:10px;background:rgba(220,232,255,.04);padding:0;color:transparent}
 @media(max-height:680px){.settings-popover{max-height:calc(100vh - 190px);overflow-y:auto}}
+/* Apply palette tokens consistently across shared controls and surfaces */
+:root{--card-bg:linear-gradient(145deg,rgba(22,30,47,.78),rgba(17,24,39,.82));--primary-text:#152033}
+html[data-theme="midnight"]{--card-bg:linear-gradient(145deg,rgba(16,24,42,.94),rgba(11,17,31,.96));--primary-text:#101a2d}
+html[data-theme="slate"]{--card-bg:linear-gradient(145deg,rgba(36,42,51,.94),rgba(27,32,39,.96));--primary-text:#202833}
+html[data-theme="light"]{--card-bg:linear-gradient(145deg,rgba(255,255,255,.94),rgba(246,248,252,.96));--primary-text:#fff}
+html[data-theme] .sidebar{background:var(--sidebar-bg);border-color:var(--border)}
+html[data-theme] .topbar{background:var(--topbar-bg);border-color:var(--border)}
+html[data-theme] .card,html[data-theme] .login-card{background:var(--card-bg);border-color:var(--border);color:var(--text)}
+html[data-theme] .field input,html[data-theme] .field select,html[data-theme] .field textarea,html[data-theme] .toolbar input,html[data-theme] .toolbar select,html[data-theme] .table input,html[data-theme] .table select,html[data-theme] .inline-area{background:var(--input-bg);color:var(--text);border-color:var(--border)}
+html[data-theme] .nav a,html[data-theme] .admin-menu-toggle,html[data-theme] .admin-menu-items a,html[data-theme] .admin-standalone .nav a{color:var(--nav-text)}
+html[data-theme] .nav a:hover,html[data-theme] .admin-menu-toggle:hover,html[data-theme] .admin-menu-items a:hover,html[data-theme] .admin-standalone .nav a:hover{background:var(--nav-hover-bg);color:var(--nav-hover-text);border-color:var(--border)}
+html[data-theme] .nav a.active,html[data-theme] .admin-standalone .nav a.active{background:var(--nav-active-bg);color:var(--nav-active-text);border-color:var(--border)}
+html[data-theme] .primary{background:linear-gradient(100deg,var(--accent),var(--accent-strong));color:var(--primary-text)}
+html[data-theme="midnight"] body::before{background:radial-gradient(ellipse at 12% 0%,rgba(73,116,205,.17),transparent 42%),radial-gradient(ellipse at 86% 12%,rgba(90,82,170,.11),transparent 37%),linear-gradient(150deg,#0b1428 0%,#080f1e 48%,#070b16 100%)}
+html[data-theme="slate"] body::before{background:radial-gradient(ellipse at 12% 0%,rgba(170,185,210,.08),transparent 42%),linear-gradient(150deg,#222832 0%,#191e26 48%,#15191f 100%)}
+html[data-theme="light"] .nav-section,html[data-theme="light"] .user-mini .rank,html[data-theme="light"] .brand-mini span{color:var(--muted)}
+html[data-theme="light"] .field label,html[data-theme="light"] .table th{color:var(--muted)}
+html[data-theme="light"] .settings-popover{box-shadow:0 18px 48px rgba(32,48,75,.18)}
