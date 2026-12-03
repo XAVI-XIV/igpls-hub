@@ -1930,25 +1930,32 @@ html[data-theme="catacomb"] .page-content{
 @media(max-width:700px){
   }
 
-/* Restore document-flow sizing: the main page must grow with its content. */
-.app-shell{
-  height:auto!important;
-  min-height:100vh;
+/* Keep the desktop navigation pinned independently of the page's content height.
+   Sticky positioning was bounded by .app-shell, so it stopped when the dashboard
+   grid ended and allowed the document to scroll past the sidebar. */
+@media(min-width:1121px){
+  .app-shell{
+    display:grid;
+    grid-template-columns:248px minmax(0,1fr);
+    min-height:100vh;
+  }
+  .sidebar{
+    position:fixed;
+    top:0;
+    right:auto;
+    bottom:0;
+    left:0;
+    width:248px;
+    height:100vh;
+    height:100dvh;
+    align-self:stretch;
+  }
+  .main{
+    grid-column:2;
+    min-width:0;
+  }
 }
-.main{
-  display:block!important;
-  height:auto!important;
-  min-height:100vh;
-  overflow:visible!important;
-}
-.content{
-  display:block!important;
-  flex:none!important;
-  height:auto!important;
-  min-height:calc(100vh - 62px);
-  overflow:visible!important;
-}
-#pageContent{
-  height:auto!important;
-  overflow:visible!important;
+@media(max-width:1120px){
+  .app-shell{display:block}
+  .main{grid-column:auto}
 }
