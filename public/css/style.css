@@ -890,8 +890,5 @@ html[data-theme="light"] .settings-popover{box-shadow:0 18px 48px rgba(32,48,75,
 .home-discord-eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;color:#a8c4f4}
 .home-discord-copy strong{font-size:clamp(22px,2.2vw,32px);line-height:1.05;letter-spacing:-.04em;font-weight:800}
 .home-discord-copy>span:last-child{font-size:12px;line-height:1.5;color:#c5d5ef}
-.home-discord-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:13px 17px;background:#5865f2;color:#fff;font-size:13px;font-weight:750;box-shadow:0 8px 20px rgba(40,55,180,.25);white-space:nowrap;transition:background .18s ease,transform .18s ease}
-.home-discord-banner:hover .home-discord-action{background:#4752c4;transform:translateY(-1px)}
-.discord-external{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:1050px){.home-community-grid{grid-template-columns:minmax(0,1fr)}.home-discord-banner{min-height:190px}}
 @media(max-width:560px){.home-discord-content{flex-direction:column;align-items:flex-start;gap:18px;padding:22px}.home-discord-brand{gap:14px}.home-discord-copy>span:last-child{max-width:230px}.home-discord-action{align-self:flex-start}.home-discord-banner{min-height:230px}}
