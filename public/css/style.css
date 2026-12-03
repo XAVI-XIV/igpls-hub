@@ -764,3 +764,8 @@ code,pre,.audit-pre,.uniform-item span,.csg-number,.inline-code{font-family:var(
 .veronica-tabs button .ui-icon{width:16px;height:16px}
 .icon-button .ui-icon{width:18px;height:18px}
 .mobile-menu .icon{width:18px;flex-basis:18px}
+
+/* Icon tint follows the surrounding component so future theme palettes work without icon edits. */
+.admin-action span.admin-action-icon{color:currentColor!important}
+.veronica-tabs button.active{color:var(--accent)}
+.veronica-tabs button .ui-icon{color:currentColor}
