@@ -1,4 +1,91 @@
 window.IGPLS_MODULES=Object.create(null);
+
+/* IGPLS particle engine v2: one canvas and one lifecycle for all themes. */
+const IGPLS_THEME_KEY='igpls.theme';
+const IGPLS_THEMES=['ume','winter','catacomb'];
+const igplsParticleReduced=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)')}catch{return {matches:false}}})();
+let igplsParticleCanvas=null,igplsParticleContext=null,igplsParticleItems=[],igplsParticleFrame=0,igplsParticleLast=0,igplsParticleTheme='',igplsParticleWidth=1,igplsParticleHeight=1,igplsParticleDpr=1,igplsParticleWarned=false;
+function igplsParticleConfig(theme){
+  if(theme==='winter')return {count:46,fall:[18,36],sway:[5,16],size:[2.2,5.2],alpha:[.38,.76],spin:.32};
+  if(theme==='catacomb')return {count:38,fall:[4,13],sway:[2,8],size:[.8,2.8],alpha:[.18,.46],spin:.12};
+  return {count:38,fall:[15,29],sway:[9,23],size:[8,17],alpha:[.32,.66],spin:.62};
+}
+function igplsParticleRand(r){return r[0]+Math.random()*(r[1]-r[0])}
+function igplsParticleThemeNow(){const t=document.documentElement.dataset.theme;return IGPLS_THEMES.includes(t)?t:'winter'}
+function igplsParticleEnsure(){
+  if(!document.body)return false;
+  try{
+    if(!igplsParticleCanvas){
+      const c=document.createElement('canvas');c.className='igpls-particle-layer';
+      c.setAttribute('aria-hidden','true');c.setAttribute('role','presentation');c.setAttribute('tabindex','-1');
+      const ctx=c.getContext('2d',{alpha:true,desynchronized:true});if(!ctx)return false;
+      igplsParticleCanvas=c;igplsParticleContext=ctx;
+    }
+    if(igplsParticleCanvas.parentElement!==document.body)document.body.appendChild(igplsParticleCanvas);
+    return true;
+  }catch(e){if(!igplsParticleWarned){igplsParticleWarned=true;console.warn('[IGPLS particles] Canvas unavailable; app continues.',e)}return false}
+}
+function igplsParticleResize(){
+  if(!igplsParticleCanvas||!igplsParticleContext)return;
+  igplsParticleWidth=Math.max(1,innerWidth||document.documentElement.clientWidth||1);
+  igplsParticleHeight=Math.max(1,innerHeight||document.documentElement.clientHeight||1);
+  igplsParticleDpr=Math.min(Math.max(devicePixelRatio||1,1),1.5);
+  igplsParticleCanvas.width=Math.round(igplsParticleWidth*igplsParticleDpr);
+  igplsParticleCanvas.height=Math.round(igplsParticleHeight*igplsParticleDpr);
+  igplsParticleCanvas.style.width=igplsParticleWidth+'px';igplsParticleCanvas.style.height=igplsParticleHeight+'px';
+  igplsParticleContext.setTransform(igplsParticleDpr,0,0,igplsParticleDpr,0,0);
+  const c=igplsParticleConfig(igplsParticleTheme);
+  igplsParticleItems=Array.from({length:c.count},()=>({x:Math.random()*igplsParticleWidth,y:Math.random()*igplsParticleHeight,size:igplsParticleRand(c.size),opacity:igplsParticleRand(c.alpha),fall:igplsParticleRand(c.fall),sway:igplsParticleRand(c.sway),phase:Math.random()*Math.PI*2,rotation:Math.random()*Math.PI*2,spin:(Math.random()-.5)*c.spin,shape:Math.floor(Math.random()*5),tone:Math.random()}));
+}
+function igplsParticleDraw(ctx,p){
+  if(igplsParticleTheme==='ume'){
+    const w=p.size*(.42+(p.shape%3)*.12),h=p.size*(.72+(p.shape%2)*.22),color=p.tone>.72?'255,229,240':p.tone>.36?'226,158,195':'188,112,159';
+    ctx.fillStyle='rgba('+color+','+p.opacity+')';ctx.beginPath();ctx.moveTo(0,-h);ctx.bezierCurveTo(w,-h*.58,w*.92,h*.32,0,h);ctx.bezierCurveTo(-w*.92,h*.32,-w,-h*.58,0,-h);ctx.fill();
+    if(p.shape===1||p.shape===4){ctx.strokeStyle='rgba(255,239,246,'+(p.opacity*.42)+')';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(0,-h*.62);ctx.quadraticCurveTo(w*.08,0,0,h*.62);ctx.stroke()}
+  }else if(igplsParticleTheme==='winter'){
+    const r=p.size,arms=p.shape===1?8:6;ctx.strokeStyle='rgba(235,248,255,'+p.opacity+')';ctx.lineWidth=Math.max(.65,r*.22);ctx.lineCap='round';ctx.beginPath();
+    for(let i=0;i<arms;i++){const a=i*Math.PI*2/arms,dx=Math.cos(a),dy=Math.sin(a),len=r*(p.shape===3?1.35:1.65),bx=dx*len*.62,by=dy*len*.62;ctx.moveTo(0,0);ctx.lineTo(dx*len,dy*len);for(const side of [-1,1]){const b=a+side*.78;ctx.moveTo(bx,by);ctx.lineTo(bx+Math.cos(b)*r*.62,by+Math.sin(b)*r*.62)}}
+    ctx.stroke();ctx.fillStyle='rgba(255,255,255,'+(p.opacity*.72)+')';ctx.beginPath();ctx.arc(0,0,Math.max(.35,r*.16),0,Math.PI*2);ctx.fill();
+  }else{
+    const color=p.tone>.82?'215,217,224':p.tone>.48?'145,150,160':'91,96,106';ctx.fillStyle='rgba('+color+','+p.opacity+')';ctx.beginPath();ctx.ellipse(0,0,p.size*(.72+(p.shape%3)*.36),p.size*(.55+(p.shape%2)*.28),p.rotation*.18,0,Math.PI*2);ctx.fill();
+    if(p.tone>.94){ctx.fillStyle='rgba(235,230,232,'+(p.opacity*.55)+')';ctx.beginPath();ctx.arc(p.size*1.6,-p.size*.5,Math.max(.35,p.size*.28),0,Math.PI*2);ctx.fill()}
+  }
+}
+function igplsParticleRender(){
+  const ctx=igplsParticleContext;if(!ctx||!igplsParticleCanvas)return;
+  ctx.clearRect(0,0,igplsParticleWidth,igplsParticleHeight);
+  for(const p of igplsParticleItems){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);igplsParticleDraw(ctx,p);ctx.restore()}
+}
+function igplsParticleStop(){if(igplsParticleFrame)cancelAnimationFrame(igplsParticleFrame);igplsParticleFrame=0;igplsParticleLast=0}
+function igplsParticleTick(now){
+  igplsParticleFrame=0;if(!igplsParticleCanvas||!igplsParticleContext||document.hidden)return;
+  const theme=igplsParticleThemeNow();if(theme!==igplsParticleTheme){igplsParticleSetTheme(theme);return}
+  if(igplsParticleReduced.matches){igplsParticleRender();return}
+  const dt=igplsParticleLast?Math.min(Math.max((now-igplsParticleLast)/1000,0),.05):0;igplsParticleLast=now;
+  for(const p of igplsParticleItems){p.phase+=dt*.55;p.rotation+=p.spin*dt;p.y+=p.fall*dt;p.x+=(Math.sin(p.phase)*p.sway+Math.cos(p.phase*.63)*2.1)*dt;if(p.y>igplsParticleHeight+30){p.y=-30;p.x=Math.random()*igplsParticleWidth}if(p.x<-35)p.x=igplsParticleWidth+25;else if(p.x>igplsParticleWidth+35)p.x=-25}
+  igplsParticleRender();igplsParticleFrame=requestAnimationFrame(igplsParticleTick);
+}
+function igplsParticleStart(){
+  try{
+    if(!igplsParticleEnsure())return;igplsParticleCanvas.style.display='block';
+    const theme=igplsParticleThemeNow();if(theme!==igplsParticleTheme||!igplsParticleItems.length){igplsParticleTheme=theme;igplsParticleResize()}
+    if(document.hidden||igplsParticleReduced.matches){igplsParticleStop();igplsParticleRender();return}
+    if(!igplsParticleFrame){igplsParticleLast=0;igplsParticleFrame=requestAnimationFrame(igplsParticleTick)}
+  }catch(e){if(!igplsParticleWarned){igplsParticleWarned=true;console.warn('[IGPLS particles] Animation stopped safely; app continues.',e)}igplsParticleStop()}
+}
+function igplsParticleSetTheme(theme=igplsParticleThemeNow()){igplsParticleStop();igplsParticleTheme=IGPLS_THEMES.includes(theme)?theme:'winter';igplsParticleItems=[];igplsParticleStart()}
+function igplsParticleSync(){igplsParticleStart()}
+function igplsSetTheme(theme){const next=IGPLS_THEMES.includes(theme)?theme:'ume';document.documentElement.dataset.theme=next;try{localStorage.setItem(IGPLS_THEME_KEY,next)}catch{}igplsParticleSetTheme(next);return next}
+function igplsLoadTheme(){let saved='winter';try{const v=localStorage.getItem(IGPLS_THEME_KEY);if(IGPLS_THEMES.includes(v))saved=v}catch{}document.documentElement.dataset.theme=saved;return saved}
+igplsLoadTheme();window.IGPLS_THEME={setTheme:igplsSetTheme,getTheme:igplsParticleThemeNow};
+window.addEventListener('resize',()=>{try{if(!igplsParticleCanvas)return;igplsParticleResize();igplsParticleRender();if(!document.hidden&&!igplsParticleReduced.matches&&!igplsParticleFrame)igplsParticleFrame=requestAnimationFrame(igplsParticleTick)}catch(e){if(!igplsParticleWarned){igplsParticleWarned=true;console.warn('[IGPLS particles] Resize skipped safely.',e)}}},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)igplsParticleStop();else igplsParticleSync()});
+const igplsParticleObserver=new MutationObserver(()=>{const t=igplsParticleThemeNow();if(t!==igplsParticleTheme)igplsParticleSetTheme(t)});
+igplsParticleObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const igplsParticleMotionChanged=()=>{if(igplsParticleReduced.matches){igplsParticleStop();igplsParticleRender()}else igplsParticleSync()};
+if(igplsParticleReduced.addEventListener)igplsParticleReduced.addEventListener('change',igplsParticleMotionChanged);else if(igplsParticleReduced.addListener)igplsParticleReduced.addListener(igplsParticleMotionChanged);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',igplsParticleSync,{once:true});else igplsParticleSync();
+
 window.IGPLS_MODULES['auth-core']=(()=>{
 
 const cfg=window.IGPLS_CONFIG||{};
@@ -19,6 +106,7 @@ const {authClient, isConfigured, configError, config}=window.IGPLS_MODULES['auth
 const APP_TOKEN_KEY='igpls.app_token';
 const APP_EXP_KEY='igpls.app_token_exp';
 const APP_META_KEY='igpls.app_meta';
+const APP_USER_KEY='igpls.app_user_id';
 const localHost=['localhost','127.0.0.1'].includes(location.hostname);
 const localBypass=localHost&&config.devBypass===true;
 const apiEnabled=!localBypass&&config.apiRequired!==false;
@@ -35,6 +123,7 @@ function clearApiSession(){
   sessionStorage.removeItem(APP_TOKEN_KEY);
   sessionStorage.removeItem(APP_EXP_KEY);
   sessionStorage.removeItem(APP_META_KEY);
+  sessionStorage.removeItem(APP_USER_KEY);
 }
 
 function cachedBootstrap(){
@@ -49,19 +138,18 @@ async function readResponse(response){
 
 async function ensureApiSession(force=false){
   if(!apiEnabled)return null;
-  const cached=cachedBootstrap();
-  if(!force&&token()&&tokenExp()>Date.now()+15000&&cached)return cached;
   if(!authClient)throw new Error('Supabase nu este configurat.');
   if(!config.apiBaseUrl)throw new Error('API-ul IGPLS nu este configurat.');
   const {data}=await authClient.auth.getSession();
-  const access=data?.session?.access_token;
-  if(!access)throw new Error('Sesiunea Supabase nu există.');
+  const session=data?.session,access=session?.access_token,userId=session?.user?.id;
+  if(!access||!userId)throw new Error('Sesiunea Supabase nu există.');
+  const cachedUser=sessionStorage.getItem(APP_USER_KEY)||'';
+  if(cachedUser!==userId)clearApiSession();
+  const cached=cachedBootstrap();
+  if(!force&&cachedUser===userId&&token()&&tokenExp()>Date.now()+15000&&cached)return cached;
   const response=await fetch(`${String(config.apiBaseUrl).replace(/\/$/,'')}/v1/bootstrap`,{
     method:'POST',
-    headers:{
-      Authorization:`Bearer ${access}`,
-      'Content-Type':'application/json'
-    }
+    headers:{Authorization:`Bearer ${access}`,'Content-Type':'application/json'}
   });
   const body=await readResponse(response);
   if(!response.ok)throw new Error(body?.error?.message||body?.message||'API bootstrap a eșuat.');
@@ -70,6 +158,7 @@ async function ensureApiSession(force=false){
   sessionStorage.setItem(APP_TOKEN_KEY,payload.app_token);
   sessionStorage.setItem(APP_EXP_KEY,String(new Date(payload.expires_at).getTime()));
   sessionStorage.setItem(APP_META_KEY,JSON.stringify(payload));
+  sessionStorage.setItem(APP_USER_KEY,userId);
   return payload;
 }
 
@@ -379,20 +468,64 @@ async function bootApp(pageTitle='IGPLS-HUB'){
   return user;
 }
 function renderFatal(message){document.body.innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;padding:30px;background:#070b10;color:#eef5fb;font-family:system-ui"><div style="max-width:700px;background:#0d131b;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:26px"><div style="color:#49d7ff;font-weight:800;letter-spacing:.14em;font-size:12px">IGPLS-HUB</div><h1>Nu s-a putut încărca pagina</h1><p style="color:#8fa1b3">${esc(message)}</p><p style="color:#8fa1b3">Verifică asocierea contului cu un membru în <b>user_accounts</b> și permisiunile Supabase.</p></div></div>`}
-function nav(href,icon,label){return `<a href="${href}" data-nav-label="${esc(label)}"><span class="icon">${icon}</span>${label}</a>`}
+const ICON_PATHS={
+ house:'<path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ book:'<path d="M12 7v14"/><path d="M3 18V4a1 1 0 0 1 1-1h4a4 4 0 0 1 4 4 4 4 0 0 1 4-4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4a4 4 0 0 0-4 2 4 4 0 0 0-4-2H4a1 1 0 0 1-1-1Z"/>',
+ scale:'<path d="m16 3 5 5"/><path d="M21 8 8 21"/><path d="m7 4 5 5"/><path d="M12 9 3 18"/><path d="M3 18a5 5 0 0 0 7 0"/><path d="M14 5a5 5 0 0 0 7 0"/><path d="M3 18h7M14 5h7"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+ money:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><circle cx="12" cy="14" r="2"/>',
+ shirt:'<path d="m16 3 5 3-3 5-3-2v12H9V9L6 11 3 6l5-3 4 3z"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+ graduation:'<path d="m2 10 10-5 10 5-10 5z"/><path d="M6 12v5c4 3 8 3 12 0v-5M22 10v6"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.8-.6a8 8 0 0 1-1.5.9l-.3 1.9h-2.8l-.3-1.9a8 8 0 0 1-1.5-.9l-1.8.6-1.4-2.4L8.3 15a8 8 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.8.6a8 8 0 0 1 1.5-.9l.3-1.9h2.8l.3 1.9a8 8 0 0 1 1.5.9l1.8-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.8Z"/>',
+ dashboard:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>',
+ archive:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M9 12h6"/>',
+ hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+ bot:'<rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M8 12h.01M16 12h.01M8 16h8"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/>',
+ warning:'<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5M12 17h.01"/>',
+ idcard:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5.5 16a3 3 0 0 1 5 0M13 10h5M13 14h5"/>',
+ adduser:'<path d="M15 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8" cy="7" r="4"/><path d="M19 8v6M16 11h6"/>',
+ removeuser:'<circle cx="9" cy="7" r="4"/><path d="M1 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M17 8h6"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 15v-4M12 15V5M17 15V9"/>',
+ clipboard:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/>',
+ megaphone:'<path d="m3 11 18-7v16L3 13z"/><path d="M11 14v6H7l-2-7M21 12h2"/>',
+ power:'<path d="M12 2v10"/><path d="M5.5 5.5a9 9 0 1 0 13 0"/>',
+ x:'<path d="m18 6-12 12M6 6l12 12"/>',
+ chevron:'<path d="m6 9 6 6 6-6"/>',
+ award:'<circle cx="12" cy="8" r="6"/><path d="m8.2 13-1.2 9 5-3 5 3-1.2-9"/>',
+ crown:'<path d="m2 7 5 4 5-7 5 7 5-4-2 13H4L2 7Z"/>'
+};
+function icon(name,size=18){const paths=ICON_PATHS[name]||ICON_PATHS.file;return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`}
+function nav(href,iconName,label){return `<a href="${href}" data-nav-label="${esc(label)}"><span class="icon">${icon(iconName,18)}</span><span class="nav-label">${label}</span></a>`}
 function renderShell(user,title){
   const staffAllowed=['SUPERVISOR','COMMAND','HUB_ADMIN'].includes(user.role);
   const adminAllowed=['COMMAND','HUB_ADMIN'].includes(user.role);
   const hubAdmin=user.role==='HUB_ADMIN';
-  document.body.innerHTML=`<div class="app-shell"><aside class="sidebar" id="sidebar"><div class="brand-mini"><div class="mini-shield">IG</div><div><strong>IGPLS-HUB</strong><span>Internal Operations</span></div></div><div class="sidebar-scroll"><div class="nav-section">General</div><nav class="nav">${nav('home.html','⌂','ACASĂ')}${nav('events.html','◫','EVENIMENTE')}${nav('members.html','♙','LISTA MEMBRII')}${nav('wiki.html','▤','WIKI')}${nav('rules.html','§','REGULI')}${nav('forms.html','✎','FORMS')}${nav('bonuses.html','◈','BONUSURI')}${nav('vestiar.html','◫','VESTIAR')}${nav('profile.html','◉','PROFILUL MEU')}${nav('notifications.html','◌','NOTIFICĂRI')}</nav>${staffAllowed?`<div class="nav-section">Operațional</div><nav class="nav">${nav('patrols.html','▣','PATRULE')}${nav('training.html','◆','TRAINING')}${nav('siat.html','✦','SIAT')}</nav>`:`<div class="nav-section">Operațional</div><nav class="nav">${nav('patrols.html','▣','PATRULE')}</nav>`}${adminAllowed?`<div class="nav-section">Administrație</div><div class="admin-menu" id="adminMenu"><button class="admin-menu-toggle" id="adminMenuToggle" aria-expanded="false"><span><span class="icon">⚙</span> ADMINISTRARE</span><span class="chevron">▾</span></button><div class="admin-menu-items" id="adminMenuItems">${nav('admin.html','▸','Panou administrare')}${nav('archived-members.html','▥','Membri arhivați')}</div></div>${hubAdmin?`<div class="admin-standalone">${nav('veronica.html','◈','Veronica-System')}</div>`:''}`:''}</div><div class="sidebar-bottom"><div class="user-mini"><img class="avatar" src="${safe(user.member?.profile_photo)}" onerror="this.style.display='none'" alt=""><div><div class="name">${esc(user.member?.short_name||user.member?.full_name||'User')}</div><div class="rank">${esc(user.member?.rank_name||user.role||'')}</div></div></div><button class="ghost logout" id="logout">Deconectare</button></div></aside><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="ghost mobile-menu" id="mobileMenu">☰</button><div class="page-title">${esc(title)}</div></div><div class="top-actions"><a class="ghost" href="notifications.html" data-nav-label="Notificări">🔔</a><a class="ghost" href="profile.html" data-nav-label="Profil">${esc(user.member?.short_name||'Profil')}</a></div></header><div class="content" id="pageContent"></div></main></div>`;
+  document.body.innerHTML=`<div class="app-shell"><button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Închide meniul"></button><aside class="sidebar" id="sidebar"><div class="brand-mini"><img class="mini-shield" src="favicon.svg" alt="IGPLS-HUB"><div><strong>IGPLS-HUB</strong><span>Internal Operations</span></div></div><div class="sidebar-scroll"><div class="nav-section">General</div><nav class="nav">${nav('home.html','house','ACASĂ')}${nav('events.html','calendar','EVENIMENTE')}${nav('members.html','users','LISTA MEMBRII')}${nav('wiki.html','book','WIKI')}${nav('rules.html','scale','REGULI')}${nav('forms.html','file','FORMS')}${nav('bonuses.html','money','BONUSURI')}${nav('vestiar.html','shirt','VESTIAR')}${nav('profile.html','user','PROFILUL MEU')}${nav('notifications.html','bell','NOTIFICĂRI')}</nav>${staffAllowed?`<div class="nav-section">Operațional</div><nav class="nav">${nav('training.html','graduation','TRAINING')}</nav>`:''}${adminAllowed?`<div class="nav-section">Administrație</div><div class="admin-menu" id="adminMenu"><button class="admin-menu-toggle" id="adminMenuToggle" aria-expanded="false"><span><span class="icon">${icon('settings',18)}</span><span class="nav-label">ADMINISTRARE</span></span><span class="chevron">${icon('chevron',14)}</span></button><div class="admin-menu-items" id="adminMenuItems">${nav('admin.html','dashboard','Panou administrare')}${nav('archived-members.html','archive','Membri arhivați')}${nav('csg-libere.html','hash','CSG Libere')}</div></div>${hubAdmin?`<div class="admin-standalone"><nav class="nav">${nav('veronica.html','bot','VERONICA SYSTEM')}</nav></div>`:''}`:''}</div><div class="sidebar-bottom"><div class="settings-popover hidden" id="settingsPopover" role="dialog" aria-label="Setări aspect"><div class="settings-popover-head"><div><strong>Aspect</strong><small>Alege tema interfeței</small></div><button class="settings-close" id="settingsClose" type="button" aria-label="Închide setările"> ${icon("x",16)} </button></div><div class="theme-options"><button type="button" class="theme-choice" data-theme-choice="ume"><span class="theme-swatch swatch-ume"></span><span><strong>Ume (梅)</strong><small>Plum · sakura pink · petals</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-theme-choice="winter"><span class="theme-swatch swatch-winter"></span><span><strong>Winter Frost</strong><small>Ice glass · snowfall · festive</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-theme-choice="catacomb"><span class="theme-swatch swatch-catacomb"></span><span><strong>Catacomb</strong><small>Minimal dark · charcoal · drifting ash</small></span><span class="theme-check"></span></button></div><div class="settings-popover-foot">Saved in this browser</div></div><div class="user-mini"><img class="avatar" src="${safe(user.member?.profile_photo)}" onerror="this.style.display='none'" alt=""><div><div class="name">${esc(user.member?.short_name||user.member?.full_name||'User')}</div><div class="rank">${esc(user.member?.rank_name||user.role||'')}</div></div></div><button class="ghost settings-toggle" id="settingsToggle" type="button" aria-expanded="false"><span class="icon">${icon("settings",18)}</span><span>Setări</span><span class="settings-shortcut">Appearance</span></button><button class="ghost logout" id="logout">Deconectare</button></div></aside><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="ghost mobile-menu" id="mobileMenu" type="button"><span class="icon">${icon('menu',18)}</span></button><div class="page-title">${esc(title)}</div></div><div class="top-actions"><a class="ghost icon-button" href="notifications.html" data-nav-label="Notificări" aria-label="Notificări" title="Notificări">${icon('bell',18)}</a><a class="ghost" href="profile.html" data-nav-label="Profil">${esc(user.member?.short_name||'Profil')}</a></div></header><div class="content" id="pageContent"></div></main></div>`;
   const active=location.pathname.split('/').pop()||'home.html';
   document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')===active)a.classList.add('active')});
   document.getElementById('logout').onclick=async()=>{await logAction('LOGOUT','AUTH',null,{path:location.pathname});await signOut()};
-  document.getElementById('mobileMenu').onclick=()=>{document.getElementById('sidebar').classList.toggle('open');auditLater('UI_CLICK','NAV',null,{control:'mobile-menu'})};
+  const settingsToggle=document.getElementById('settingsToggle'),settingsPopover=document.getElementById('settingsPopover'),settingsClose=document.getElementById('settingsClose');
+  const syncThemeChoices=()=>{const current=window.IGPLS_THEME?.getTheme()||'ume';settingsPopover.querySelectorAll('[data-theme-choice]').forEach(button=>{const selected=button.dataset.themeChoice===current;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',selected?'true':'false')})};
+  const closeSettings=()=>{settingsPopover.classList.add('hidden');settingsToggle.setAttribute('aria-expanded','false')};
+  settingsToggle.onclick=()=>{const open=settingsPopover.classList.contains('hidden');settingsPopover.classList.toggle('hidden',!open);settingsToggle.setAttribute('aria-expanded',open?'true':'false');if(open)syncThemeChoices();auditLater('UI_CLICK','SETTINGS',null,{control:'theme-settings',open})};
+  settingsClose.onclick=closeSettings;
+  settingsPopover.querySelectorAll('[data-theme-choice]').forEach(button=>button.onclick=()=>{window.IGPLS_THEME.setTheme(button.dataset.themeChoice);syncThemeChoices();auditLater('UI_CHANGE','SETTINGS',null,{setting:'theme',value:button.dataset.themeChoice})});
+  document.addEventListener('click',e=>{if(!settingsPopover.contains(e.target)&&!settingsToggle.contains(e.target))closeSettings()});
+  const sidebar=document.getElementById('sidebar'),mobileMenu=document.getElementById('mobileMenu'),sidebarBackdrop=document.getElementById('sidebarBackdrop');const closeSidebar=()=>{sidebar.classList.remove('open');document.body.classList.remove('nav-open');mobileMenu.setAttribute('aria-expanded','false')};mobileMenu.setAttribute('aria-label','Deschide meniul');mobileMenu.setAttribute('aria-expanded','false');mobileMenu.onclick=()=>{const open=!sidebar.classList.contains('open');sidebar.classList.toggle('open',open);document.body.classList.toggle('nav-open',open);mobileMenu.setAttribute('aria-expanded',open?'true':'false');mobileMenu.setAttribute('aria-label',open?'Închide meniul':'Deschide meniul');auditLater('UI_CLICK','NAV',null,{control:'mobile-menu',open})};sidebarBackdrop.onclick=closeSidebar;sidebar.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeSidebar));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar()});
   const adminToggle=document.getElementById('adminMenuToggle');
   const adminMenu=document.getElementById('adminMenu');
-  if(adminToggle){adminToggle.onclick=()=>{const open=adminMenu.classList.toggle('open');adminToggle.setAttribute('aria-expanded',open?'true':'false');auditLater('UI_CLICK','NAV',null,{control:'ADMINISTRARE',open})};if(document.querySelector(`#adminMenuItems a[href="${active}"]`)||active==='admin.html'||active==='archived-members.html')adminMenu.classList.add('open')}
-  document.addEventListener('click',e=>{const el=e.target.closest('a,button');if(!el||el.id==='logout')return;const text=(el.innerText||el.getAttribute('aria-label')||el.getAttribute('title')||'').trim().replace(/\s+/g,' ');if(!text)return;auditLater('UI_CLICK',el.tagName==='A'?'NAV':'UI',null,{control:text.slice(0,120),href:el.getAttribute('href')||null,page:location.pathname})},{capture:true});document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
+  if(adminToggle){adminToggle.onclick=()=>{const open=adminMenu.classList.toggle('open');adminToggle.setAttribute('aria-expanded',open?'true':'false');auditLater('UI_CLICK','NAV',null,{control:'ADMINISTRARE',open})};if(document.querySelector(`#adminMenuItems a[href="${active}"]`)||active==='admin.html'||active==='archived-members.html'||active==='csg-libere.html')adminMenu.classList.add('open')}
+document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
+  // renderShell replaces body contents, so restore theme-specific canvas layers after the shell is rebuilt.
+  igplsParticleSync();
+  
 }
 async function applyBlackout(user){
   if(DEMO||!supabase)return;
@@ -407,8 +540,8 @@ function fmtDateTime(v){if(!v)return '—';const d=new Date(v);return Number.isN
 function roleCan(user,...roles){return roles.includes(user.role)}
 function statusLabel(status){const raw=String(status||'');return raw.toLowerCase()==='învoit'?'Concediu':raw}
 function statusPill(status){const raw=String(status||'');const s=raw.toLowerCase();const label=statusLabel(raw);return `<span class="pill ${s==='activ'?'success':s==='suspendat'||s==='arhivat'?'danger':s==='inactiv'?'warn':'warn'}">${esc(label||'—')}</span>`}
-function modal(title,body){const id=`m_${Math.random().toString(36).slice(2)}`,wrap=document.createElement('div');wrap.className='modal-backdrop';wrap.id=id;wrap.innerHTML=`<div class="modal"><div class="modal-head"><h3>${esc(title)}</h3><button class="ghost" data-close>✕</button></div><div>${body}</div></div>`;document.body.appendChild(wrap);wrap.querySelector('[data-close]').onclick=()=>wrap.remove();wrap.addEventListener('click',e=>{if(e.target===wrap)wrap.remove()});return wrap}
-return {DEMO: DEMO, ensureConfigured: ensureConfigured, bootApp: bootApp, applyBlackout: applyBlackout, setContent: setContent, esc: esc, safe: safe, money: money, fmtDate: fmtDate, fmtDateTime: fmtDateTime, roleCan: roleCan, statusLabel: statusLabel, statusPill: statusPill, modal: modal};
+function modal(title,body){const id=`m_${Math.random().toString(36).slice(2)}`,wrap=document.createElement('div');wrap.className='modal-backdrop';wrap.id=id;wrap.innerHTML=`<div class="modal"><div class="modal-head"><h3>${esc(title)}</h3><button class="ghost icon-button" data-close aria-label="Închide">${icon('x',16)}</button></div><div>${body}</div></div>`;document.body.appendChild(wrap);wrap.querySelector('[data-close]').onclick=()=>wrap.remove();wrap.addEventListener('click',e=>{if(e.target===wrap)wrap.remove()});return wrap}
+return {DEMO: DEMO, ensureConfigured: ensureConfigured, bootApp: bootApp, applyBlackout: applyBlackout, setContent: setContent, esc: esc, safe: safe, money: money, fmtDate: fmtDate, fmtDateTime: fmtDateTime, roleCan: roleCan, statusLabel: statusLabel, statusPill: statusPill, modal: modal, icon: icon};
 })();
 
 window.IGPLS_MODULES['page-utils']=(()=>{

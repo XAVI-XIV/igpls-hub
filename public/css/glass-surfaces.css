@@ -1,0 +1,174 @@
+/* Theme glass surfaces + a single background particle plane.
+   Keep the canvas behind normal page content; translucent surfaces reveal it naturally. */
+html[data-theme="ume"]{
+  --glass-card:rgba(48,35,54,.50);
+  --glass-card-soft:rgba(42,31,49,.34);
+  --glass-sidebar:rgba(38,28,44,.56);
+  --glass-topbar:rgba(43,32,49,.42);
+  --glass-stat:rgba(42,31,49,.40);
+  --glass-input:rgba(24,17,29,.40);
+  --glass-border:rgba(231,174,208,.20);
+  --glass-shadow:0 12px 34px rgba(10,4,12,.18);
+}
+html[data-theme="winter"]{
+  --glass-card:rgba(205,229,242,.23);
+  --glass-card-soft:rgba(205,229,242,.14);
+  --glass-sidebar:rgba(29,46,61,.54);
+  --glass-topbar:rgba(35,54,70,.44);
+  --glass-stat:rgba(198,225,240,.18);
+  --glass-input:rgba(15,29,41,.40);
+  --glass-border:rgba(226,244,255,.24);
+  --glass-shadow:0 12px 34px rgba(5,15,25,.18);
+}
+html[data-theme="catacomb"]{
+  --glass-card:rgba(19,18,22,.58);
+  --glass-card-soft:rgba(18,17,21,.42);
+  --glass-sidebar:rgba(8,8,11,.62);
+  --glass-topbar:rgba(9,9,12,.52);
+  --glass-stat:rgba(16,15,19,.48);
+  --glass-input:rgba(5,5,8,.42);
+  --glass-border:rgba(190,195,207,.14);
+  --glass-shadow:0 16px 42px rgba(0,0,0,.30);
+}
+/* Particle/UI stacking contract:
+   theme backdrop (-1), theme artwork (0), particle canvas (1), app/login shell (2). */
+html,body{background-color:transparent}
+body{isolation:isolate!important}
+html[data-theme="ume"] body::before,
+html[data-theme="winter"] body::before,
+html[data-theme="catacomb"] body::before{z-index:-1!important}
+html[data-theme] body::after{z-index:0!important}
+html[data-theme="catacomb"] body::after{z-index:0!important}
+body>canvas.igpls-particle-layer{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;
+  z-index:1!important;display:block!important;
+  visibility:visible!important;opacity:1!important;
+  pointer-events:none!important;background:transparent!important;
+  transform:none!important;filter:none!important;
+}
+html[data-theme] .app-shell,
+html[data-theme] .login-shell{
+  position:relative!important;z-index:2!important;
+  background:transparent!important;background-color:transparent!important;
+}
+/* Keep surface backgrounds transparent; the final layer guard raises app roots above the canvas. */
+html[data-theme] .app-shell,
+html[data-theme] .main,
+html[data-theme] .content,
+html[data-theme] #pageContent{
+  background:transparent!important;background-color:transparent!important;
+}
+html[data-theme] .login-page{background:transparent!important}
+html[data-theme] .sidebar{
+  background:var(--glass-sidebar)!important;
+  border-color:var(--glass-border)!important;
+  backdrop-filter:blur(24px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(125%)!important;
+}
+html[data-theme] .topbar{
+  background:var(--glass-topbar)!important;
+  border-color:var(--glass-border)!important;
+  backdrop-filter:blur(24px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(125%)!important;
+}
+html[data-theme] .card,
+html[data-theme] .login-card,
+html[data-theme] .admin-action,
+html[data-theme] .form-type-card,
+html[data-theme] .form-requests-card,
+html[data-theme] .uniform-item,
+html[data-theme] .check-row,
+html[data-theme] .member-picker,
+html[data-theme] .csg-availability-card{
+  background:var(--glass-card)!important;
+  background-image:none!important;
+  border-color:var(--glass-border)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.045),var(--glass-shadow)!important;
+  backdrop-filter:blur(22px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(125%)!important;
+}
+html[data-theme] .stat,
+html[data-theme] .kv .item,
+html[data-theme] .table-wrap{
+  background:var(--glass-stat)!important;
+  border-color:var(--glass-border)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035)!important;
+  backdrop-filter:blur(20px) saturate(120%)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(120%)!important;
+}
+html[data-theme] .card.soft,
+html[data-theme] .soft{
+  background:var(--glass-card-soft)!important;
+  background-image:none!important;
+  backdrop-filter:blur(18px) saturate(120%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(120%)!important;
+}
+html[data-theme] .settings-popover,
+html[data-theme] .modal{
+  background:var(--glass-card)!important;
+  border-color:var(--glass-border)!important;
+  backdrop-filter:blur(28px) saturate(130%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(130%)!important;
+}
+html[data-theme] .field input,
+html[data-theme] .field select,
+html[data-theme] .field textarea,
+html[data-theme] .toolbar input,
+html[data-theme] .toolbar select,
+html[data-theme] .table input,
+html[data-theme] .table select,
+html[data-theme] .inline-area{
+  background:var(--glass-input)!important;
+  border-color:var(--glass-border)!important;
+  backdrop-filter:blur(14px)!important;
+  -webkit-backdrop-filter:blur(14px)!important;
+}
+html[data-theme] .ghost,
+html[data-theme] .icon-button,
+html[data-theme] .danger-btn,
+html[data-theme] .success-btn,
+html[data-theme] .settings-toggle,
+html[data-theme] .theme-choice,
+html[data-theme] .pill{
+  backdrop-filter:blur(12px) saturate(120%)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(120%)!important;
+}
+html[data-theme] .ghost,
+html[data-theme] .icon-button,
+html[data-theme] .settings-toggle{
+  background:var(--glass-card-soft)!important;
+  border-color:var(--glass-border)!important;
+}
+html[data-theme] .nav a:hover,
+html[data-theme] .admin-menu-toggle:hover,
+html[data-theme] .theme-choice:hover{
+  backdrop-filter:blur(10px)!important;
+  -webkit-backdrop-filter:blur(10px)!important;
+}
+html[data-theme] .sidebar-bottom{
+  background:var(--glass-sidebar)!important;
+  border-color:var(--glass-border)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body>canvas.igpls-particle-layer{animation:none!important;transition:none!important}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-theme] .card,
+  html[data-theme] .login-card,
+  html[data-theme] .admin-action,
+  html[data-theme] .stat,
+  html[data-theme] .kv .item,
+  html[data-theme] .sidebar,
+  html[data-theme] .topbar{background-color:var(--panel)!important}
+}
+
+/* Final layer guard: this file is injected after the page stylesheet. */
+html[data-theme] .app-shell,
+html[data-theme] .login-shell{position:relative!important;z-index:2!important}
+html[data-theme="ume"] body::before,
+html[data-theme="winter"] body::before,
+html[data-theme="catacomb"] body::before{z-index:-1!important}
+html[data-theme] body::after,
+html[data-theme="catacomb"] body::after{z-index:0!important}
+body>canvas.igpls-particle-layer{z-index:1!important}

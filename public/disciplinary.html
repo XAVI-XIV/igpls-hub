@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ro">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/style.css"><link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Disciplinar</title></head>
+<body>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js"></script>
+<script>
+(async function(){
+  const {bootApp,setContent,esc,fmtDateTime,DEMO}=window.IGPLS_MODULES.app;
+  const {supabase}=window.IGPLS_MODULES.supabase;
+  const user=await bootApp('Disciplinar');
+  if(!user)return;
+  const memberId=user.member?.id||user.member_id;
+  let warnings=[],fines=[];
+  async function load(){
+    setContent('<div class="card"><p class="muted">Se încarcă istoricul disciplinar…</p></div>');
+    try{
+      if(DEMO){
+        warnings=[{id:'demo-fw',level:1,status:'ACTIVE',reason:'Exemplu demo',issued_at:new Date().toISOString()}];
+        fines=[{id:'demo-fine',amount:500,status:'UNPAID',reason:'Exemplu demo',issued_at:new Date().toISOString(),paid_at:null}];
+      }else{
+        const results=await Promise.all([
+          supabase.from('faction_warnings').select('id,level,status,reason,issued_at').eq('member_id',memberId).order('issued_at',{ascending:false}),
+          supabase.from('fines').select('id,amount,status,reason,issued_at,paid_at').eq('member_id',memberId).order('issued_at',{ascending:false})
+        ]);
+        for(const result of results)if(result.error)throw result.error;
+        warnings=results[0].data||[];
+        fines=results[1].data||[];
+      }
+      render();
+    }catch(error){
+      setContent('<div class="card"><h2>Istoricul disciplinar nu a putut fi încărcat</h2><p class="muted">'+esc(error.message||'Eroare necunoscută.')+'</p><button class="ghost" id="retry">Reîncearcă</button></div>');
+      document.getElementById('retry')?.addEventListener('click',load);
+    }
+  }
+  function render(){
+    const active=warnings.filter(x=>String(x.status||'').toUpperCase()==='ACTIVE');
+    const unpaid=fines.filter(x=>String(x.status||'').toUpperCase()==='UNPAID');
+    const fineTotal=unpaid.reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const warningHtml=warnings.map(x=>'<tr><td>FW '+esc(x.level??'—')+'</td><td><span class="pill '+(String(x.status).toUpperCase()==='ACTIVE'?'warn':'info')+'">'+esc(x.status||'—')+'</span></td><td>'+esc(x.reason||'—')+'</td><td>'+fmtDateTime(x.issued_at)+'</td></tr>').join('');
+    const fineHtml=fines.map(x=>'<tr><td>$'+esc(Number(x.amount||0).toLocaleString('ro-RO'))+'</td><td><span class="pill '+(String(x.status).toUpperCase()==='UNPAID'?'danger':'success')+'">'+esc(x.status||'—')+'</span></td><td>'+esc(x.reason||'—')+'</td><td>'+fmtDateTime(x.issued_at)+'</td><td>'+fmtDateTime(x.paid_at)+'</td></tr>').join('');
+    setContent('<div class="hero"><div><div class="eyebrow">Dosar personal</div><h1>Istoric disciplinar</h1><p>Faction Warns și amenzi asociate contului tău.</p></div></div>'+
+      '<div class="grid stats"><div class="card stat"><div class="label">FW active</div><div class="value">'+active.length+'</div></div><div class="card stat"><div class="label">Amenzi neachitate</div><div class="value">'+unpaid.length+'</div></div><div class="card stat"><div class="label">Total neachitat</div><div class="value">$'+fineTotal.toLocaleString('ro-RO')+'</div></div></div>'+
+      '<div class="section-title"><h2>Faction Warns</h2><span class="muted">'+warnings.length+' înregistrări</span></div><div class="card table-wrap"><table class="table"><thead><tr><th>Nivel</th><th>Status</th><th>Motiv</th><th>Data</th></tr></thead><tbody>'+(warningHtml||'<tr><td colspan="4"><div class="empty">Nu există Faction Warns.</div></td></tr>')+'</tbody></table></div>'+
+      '<div class="section-title"><h2>Amenzi</h2><span class="muted">'+fines.length+' înregistrări</span></div><div class="card table-wrap"><table class="table"><thead><tr><th>Sumă</th><th>Status</th><th>Motiv</th><th>Emisă</th><th>Achitată</th></tr></thead><tbody>'+(fineHtml||'<tr><td colspan="5"><div class="empty">Nu există amenzi.</div></td></tr>')+'</tbody></table></div>');
+    const tab=new URLSearchParams(location.search).get('tab');
+    if(tab==='fines')document.querySelector('.section-title:nth-of-type(2)')?.scrollIntoView({block:'start'});
+  }
+  await load();
+})();
+</script></body></html>
