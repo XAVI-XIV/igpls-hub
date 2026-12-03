@@ -5,6 +5,11 @@ var index_default = {
     const response = await env.ASSETS.fetch(request);
     if (!response.ok) return response;
     const headers = new Headers(response.headers);
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    headers.set("X-Frame-Options", "DENY");
+    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    if (url.protocol === "https:") headers.set("Strict-Transport-Security", "max-age=31536000");
     if (url.pathname.endsWith(".js")) headers.set("Content-Type", "text/javascript; charset=utf-8");
     if (url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith("config.js")) {
       headers.set("Cache-Control", "no-store");
