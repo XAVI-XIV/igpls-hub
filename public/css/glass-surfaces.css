@@ -240,3 +240,51 @@ html[data-theme] .app-shell > .main{
 }
 html[data-theme] .app-shell > .sidebar{position:sticky!important;z-index:1!important}
 html[data-theme] .app-shell > .main{min-width:0!important}
+
+/* Unified particle engine v1: canvas and UI share the app-shell backdrop root. */
+html[data-theme] .app-shell{
+  position:relative!important;
+  isolation:isolate!important;
+  z-index:1!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme] .app-shell > canvas.igpls-particle-layer{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  z-index:0!important;
+  opacity:1!important;
+  display:block!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+}
+html[data-theme] .app-shell > .sidebar{
+  z-index:2!important;
+}
+html[data-theme] .app-shell > .main{
+  position:relative!important;
+  z-index:auto!important;
+  isolation:auto!important;
+  min-width:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme] .app-shell > .main > .content,
+html[data-theme] .app-shell > .main > #pageContent{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme] .app-shell > .sidebar,
+html[data-theme] .app-shell > .main > .topbar,
+html[data-theme] .app-shell .card,
+html[data-theme] .app-shell .stat,
+html[data-theme] .app-shell .quick-action,
+html[data-theme] .app-shell .admin-action{
+  backdrop-filter:blur(22px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(125%)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] .igpls-particle-layer{display:none!important}
+}
