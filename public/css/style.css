@@ -1055,3 +1055,162 @@ html[data-theme="ume"] .dashboard{
   background:transparent!important;
   background-color:transparent!important;
 }
+
+
+/* Winter Frost — brighter ice-glass surfaces with restrained seasonal details */
+.swatch-winter{background:linear-gradient(135deg,#d9eaf4 0 48%,#8bc9d9 48% 72%,#426b5c 72%)}
+html[data-theme="winter"]{
+  color-scheme:dark;
+  --bg:#172533;
+  --panel:rgba(207,229,242,.12);
+  --panel2:rgba(216,236,247,.16);
+  --panel-solid:#263a4b;
+  --border:rgba(226,244,255,.22);
+  --border-strong:rgba(226,244,255,.36);
+  --text:#edf7fc;
+  --muted:#b3c9d8;
+  --accent:#a9e3f2;
+  --accent-strong:#d4f3fc;
+  --sidebar-bg:rgba(29,46,61,.64);
+  --topbar-bg:rgba(35,54,70,.52);
+  --card-bg:linear-gradient(145deg,rgba(210,232,245,.14),rgba(176,207,225,.075));
+  --input-bg:rgba(16,30,42,.42);
+  --nav-text:#c6d9e6;
+  --nav-hover-bg:rgba(185,230,245,.11);
+  --nav-hover-text:#f3fbff;
+  --nav-active-bg:rgba(185,230,245,.16);
+  --nav-active-text:#d9f6ff;
+  --theme-line:rgba(226,244,255,.24);
+  --shadow:0 18px 48px rgba(5,15,25,.24);
+  --primary-text:#18303d;
+  --winter-green:#9bcbb4;
+  --winter-red:#e6a3a9;
+  --winter-gold:#e9d4a0;
+}
+html[data-theme="winter"] body::before{
+  z-index:0!important;
+  background:
+    radial-gradient(ellipse at 14% 0%,rgba(196,231,247,.20),transparent 40%),
+    radial-gradient(ellipse at 84% 12%,rgba(153,204,220,.16),transparent 37%),
+    radial-gradient(ellipse at 72% 95%,rgba(118,161,148,.10),transparent 38%),
+    linear-gradient(150deg,#263a4b 0%,#1d3040 46%,#172633 100%);
+}
+html[data-theme="winter"] .app-shell{
+  position:relative;
+  z-index:2;
+  background:transparent!important;
+}
+html[data-theme="winter"] .main,
+html[data-theme="winter"] .content,
+html[data-theme="winter"] #pageContent,
+html[data-theme="winter"] .page-content,
+html[data-theme="winter"] .main-content,
+html[data-theme="winter"] .workspace,
+html[data-theme="winter"] .dashboard{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme="winter"] .sidebar{
+  background:rgba(29,46,61,.58);
+  border-color:rgba(226,244,255,.16);
+  backdrop-filter:blur(30px) saturate(155%);
+  -webkit-backdrop-filter:blur(30px) saturate(155%);
+}
+html[data-theme="winter"] .topbar{
+  background:rgba(35,54,70,.48);
+  border-color:rgba(226,244,255,.16);
+  backdrop-filter:blur(28px) saturate(160%);
+  -webkit-backdrop-filter:blur(28px) saturate(160%);
+}
+html[data-theme="winter"] .card,
+html[data-theme="winter"] .login-card,
+html[data-theme="winter"] .admin-action,
+html[data-theme="winter"] .uniform-item,
+html[data-theme="winter"] .check-row,
+html[data-theme="winter"] .member-picker{
+  background:linear-gradient(145deg,rgba(218,239,249,.15),rgba(171,205,224,.085));
+  border-color:rgba(226,244,255,.20);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 12px 34px rgba(5,15,25,.17);
+  backdrop-filter:blur(26px) saturate(155%);
+  -webkit-backdrop-filter:blur(26px) saturate(155%);
+}
+html[data-theme="winter"] .stat,
+html[data-theme="winter"] .kv .item,
+html[data-theme="winter"] .table-wrap{
+  background:rgba(198,225,240,.10);
+  border-color:rgba(226,244,255,.18);
+  backdrop-filter:blur(22px) saturate(150%);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+}
+html[data-theme="winter"] .card.soft,
+html[data-theme="winter"] .soft{
+  background:rgba(207,230,242,.07);
+}
+html[data-theme="winter"] .settings-popover,
+html[data-theme="winter"] .modal{
+  background:rgba(36,56,72,.84);
+  border-color:rgba(226,244,255,.24);
+  box-shadow:0 20px 52px rgba(5,15,25,.28);
+  backdrop-filter:blur(32px) saturate(160%);
+  -webkit-backdrop-filter:blur(32px) saturate(160%);
+}
+html[data-theme="winter"] .field input,
+html[data-theme="winter"] .field select,
+html[data-theme="winter"] .field textarea,
+html[data-theme="winter"] .toolbar input,
+html[data-theme="winter"] .toolbar select,
+html[data-theme="winter"] .table input,
+html[data-theme="winter"] .table select,
+html[data-theme="winter"] .inline-area{
+  background:rgba(15,29,41,.40);
+  border-color:rgba(226,244,255,.20);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+html[data-theme="winter"] .field input:focus,
+html[data-theme="winter"] .field select:focus,
+html[data-theme="winter"] .field textarea:focus,
+html[data-theme="winter"] .toolbar input:focus,
+html[data-theme="winter"] .toolbar select:focus{
+  border-color:rgba(169,227,242,.72);
+  box-shadow:0 0 0 3px rgba(169,227,242,.14);
+}
+html[data-theme="winter"] .primary{
+  background:linear-gradient(100deg,#b8e9f4,#d7f0f7);
+  color:#1b3442;
+}
+html[data-theme="winter"] .brand-mini::after{
+  content:"🎄";
+  margin-left:auto;
+  font-size:14px;
+  opacity:.78;
+  filter:saturate(.72);
+}
+html[data-theme="winter"] .page-title::after{
+  content:"❄";
+  display:inline-block;
+  margin-left:9px;
+  color:var(--accent);
+  font-size:.82em;
+  opacity:.72;
+}
+html[data-theme="winter"] .nav-section{
+  color:#a5c2d1;
+}
+html[data-theme="winter"] .brand-mark,
+html[data-theme="winter"] .brand-mini .mini-shield{
+  border-color:rgba(169,227,242,.52);
+  color:var(--accent);
+}
+html[data-theme="winter"] ::selection{background:rgba(169,227,242,.32);color:#fff}
+.igpls-winter-snow{
+  position:fixed!important;
+  inset:0!important;
+  width:100%;
+  height:100%;
+  pointer-events:none!important;
+  z-index:3!important;
+  opacity:.82;
+  visibility:visible!important;
+}
+@media(prefers-reduced-motion:reduce){.igpls-winter-snow{display:none!important}}
