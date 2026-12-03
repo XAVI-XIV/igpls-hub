@@ -32,10 +32,10 @@ function igplsStartUmePetals(){
   const count=isCatacomb?Math.max(34,Math.min(72,Math.round(window.innerWidth/22))):Math.max(16,Math.min(27,Math.round(window.innerWidth/58)));
   igplsUmePetals=Array.from({length:count},()=>({
     x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,
-    size:isCatacomb?.6+Math.random()*1.8:3.2+Math.random()*5.4,speed:isCatacomb?7+Math.random()*16:13+Math.random()*22,
-    drift:isCatacomb?3+Math.random()*10:9+Math.random()*19,phase:Math.random()*Math.PI*2,
-    spin:(Math.random()-.5)*(isCatacomb?.45:1.25),angle:Math.random()*Math.PI*2,
-    alpha:isCatacomb?.08+Math.random()*.22:.22+Math.random()*.32,tint:Math.random()
+    size:isCatacomb ? 0.6+Math.random()*1.8 : 3.2+Math.random()*5.4,speed:isCatacomb ? 7+Math.random()*16 : 13+Math.random()*22,
+    drift:isCatacomb ? 3+Math.random()*10 : 9+Math.random()*19,phase:Math.random()*Math.PI*2,
+    spin:(Math.random()-.5)*(isCatacomb ? 0.45 : 1.25),angle:Math.random()*Math.PI*2,
+    alpha:isCatacomb ? 0.08+Math.random()*0.22 : 0.22+Math.random()*0.32,tint:Math.random()
   }));
   const draw=now=>{
     if(!igplsUmeCanvas||!['ume','catacomb'].includes(document.documentElement.dataset.theme)){igplsUmeStopFrame();return}
