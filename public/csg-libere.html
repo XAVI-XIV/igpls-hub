@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="favicon.svg">
+  <title>IGPLS-HUB — CSG Libere</title>
+</head>
+<body>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script>
+<script src="js/igpls-runtime-27stable.js"></script>
+<script>
+(async function(){
+  const app=window.IGPLS_MODULES.app;
+  const {bootApp,setContent,esc,roleCan,DEMO}=app;
+  const {getMembers}=window.IGPLS_MODULES.db;
+  const u=await bootApp('CSG Libere');
+  if(!u)return;
+  if(!roleCan(u,'COMMAND','HUB_ADMIN')){
+    setContent('<div class="card"><h2>Acces restricționat</h2><p class="muted">Doar COMMAND și HUB ADMIN pot accesa CSG Libere.</p></div>');
+    return;
+  }
+  const pool=Array.from({length:10},(_,prefix)=>Array.from({length:20},(_,i)=>String(prefix)+String(i+1).padStart(2,'0'))).flat();
+  const normalize=value=>String(value||'').trim().toUpperCase();
+  let members=[];
+  let search='';
+  let prefix='';
+  function freeNumbers(){
+    const taken=new Set(members.flatMap(m=>[m.csg,m.callsign]).map(normalize).filter(Boolean));
+    return pool.filter(number=>!taken.has(number));
+  }
+  function render(){
+    const free=freeNumbers();
+    const filtered=free.filter(number=>(!prefix||number.startsWith(prefix))&&number.includes(search));
+    setContent(
+      '<div class="hero"><div><div class="eyebrow">Administrație · Personal</div><h1>CSG Libere</h1><p>Numere disponibile pentru CSG sau Callsign. Un număr este ocupat dacă apare în oricare dintre cele două câmpuri ale unui membru ne-arhivat.</p></div><span class="pill info">'+free.length+' / '+pool.length+' libere</span></div>'+
+      '<div class="card csg-availability-card"><div class="toolbar csg-toolbar"><input id="csgSearch" type="search" placeholder="Caută număr (ex. 301)" value="'+esc(search)+'"><select id="csgPrefix"><option value="">Toate prefixele</option>'+Array.from({length:10},(_,i)=>'<option value="'+i+'" '+(prefix===String(i)?'selected':'')+'>'+i+'01–'+i+'20</option>').join('')+'</select><button class="ghost" id="copyFree" type="button">Copiază lista</button><button class="ghost" id="reloadCsg" type="button">Reîncarcă</button></div>'+
+      '<div class="csg-number-grid">'+filtered.map(number=>'<span class="csg-number" title="Disponibil">'+number+'</span>').join('')+'</div>'+
+      (filtered.length?'':'<div class="empty">Nu există numere disponibile pentru filtrul selectat.</div>')+
+      '<p class="muted csg-footnote">Interval: 001–020, 101–120, 201–220, …, 901–920. Membrii arhivați nu blochează numerele; orice membru ne-arhivat le blochează dacă are CSG sau Callsign egal.</p></div>'
+    );
+    document.getElementById('csgSearch').oninput=e=>{search=e.target.value.trim();render()};
+    document.getElementById('csgPrefix').onchange=e=>{prefix=e.target.value;render()};
+    document.getElementById('reloadCsg').onclick=load;
+    document.getElementById('copyFree').onclick=async function(){
+      try{await navigator.clipboard.writeText(filtered.join(', '));this.textContent='Copiat!';}
+      catch(e){alert('Clipboard indisponibil. Selectează numerele și copiază manual.');}
+    };
+  }
+  async function load(){
+    try{
+      members=DEMO?[]:await getMembers({activeOnly:true});
+      render();
+    }catch(error){
+      setContent('<div class="card"><h2>Lista CSG nu a putut fi încărcată</h2><p class="muted">'+esc(error.message||'Eroare necunoscută.')+'</p><button class="ghost" id="retryCsg">Reîncearcă</button></div>');
+      document.getElementById('retryCsg').onclick=load;
+    }
+  }
+  load();
+})();
+</script>
+</body>
+</html>
