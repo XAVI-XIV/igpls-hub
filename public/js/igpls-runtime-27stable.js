@@ -106,6 +106,7 @@ function igplsSetTheme(theme){const next=IGPLS_THEMES.includes(theme)?theme:'fro
 function igplsLoadTheme(){let saved='frost';try{const value=localStorage.getItem(IGPLS_THEME_KEY);if(IGPLS_THEMES.includes(value))saved=value}catch(e){}document.documentElement.dataset.theme=saved;return saved}
 igplsLoadTheme();
 igplsSyncUmePetals();
+igplsSyncWinterSnow();
 window.IGPLS_THEME={setTheme:igplsSetTheme,getTheme:()=>document.documentElement.dataset.theme||'frost'};
 function igplsShowRuntimeError(message){
   console.error('IGPLS page runtime error:',message);
