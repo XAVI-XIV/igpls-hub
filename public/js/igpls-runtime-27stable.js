@@ -530,7 +530,7 @@ document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof 
 async function applyBlackout(user){
   if(DEMO||!supabase)return;
   try{const {data,error}=await supabase.from('system_settings').select('blackout_enabled,blackout_message').eq('id',1).maybeSingle();if(error||!data?.blackout_enabled)return;if(['SUPERVISOR','COMMAND','HUB_ADMIN'].includes(user.role))return;const d=document.createElement('div');d.className='blackout';d.innerHTML=`<div class="box"><div class="eyebrow">IGPLS-HUB</div><h1>BLACKOUT</h1><p>${esc(data.blackout_message||'PLEASE CONTACT THE ADMINISTRATIVE TEAM.')}</p></div>`;document.body.appendChild(d)}catch(e){console.warn('Blackout check failed',e)}}
-function setContent(html){const el=document.getElementById('pageContent');if(el)el.innerHTML=html}
+function setContent(html){const el=document.getElementById('pageContent');if(!el)return;el.innerHTML=html;if(!el.dataset.initialContentRendered){el.dataset.initialContentRendered='1';window.scrollTo(0,0);document.getElementById('sidebar')?.querySelector('.sidebar-scroll')?.scrollTo(0,0)}}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
 function safe(v){return esc(v||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2212%22 fill=%22%2317222d%22/%3E%3C/svg%3E')}
 
