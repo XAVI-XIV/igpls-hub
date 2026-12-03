@@ -157,7 +157,7 @@ function igplsWinterStopFrame(){if(igplsWinterFrame)cancelAnimationFrame(igplsWi
 function igplsSyncWinterSnow(){if(document.documentElement.dataset.theme==='winter')igplsStartWinterSnow();else igplsStopWinterSnow()}
 igplsSyncWinterSnow();
 function igplsSetTheme(theme){const next=IGPLS_THEMES.includes(theme)?theme:'ume';document.documentElement.dataset.theme=next;try{localStorage.setItem(IGPLS_THEME_KEY,next)}catch(e){}igplsSyncUmePetals();igplsSyncWinterSnow();return next}
-function igplsLoadTheme(){let saved='ume';try{const value=localStorage.getItem(IGPLS_THEME_KEY);if(IGPLS_THEMES.includes(value))saved=value}catch(e){}document.documentElement.dataset.theme=saved;return saved}
+function igplsLoadTheme(){let saved='winter';try{const value=localStorage.getItem(IGPLS_THEME_KEY);if(IGPLS_THEMES.includes(value))saved=value}catch(e){}document.documentElement.dataset.theme=saved;return saved}
 igplsLoadTheme();
 igplsSyncUmePetals();
 igplsSyncWinterSnow();
