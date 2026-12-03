@@ -1997,10 +1997,11 @@ html[data-theme="catacomb"] .page-content{
     flex-direction:column!important;
   }
   .topbar{
-    flex:0 0 62px!important;
+    flex:0 0 auto!important;
   }
-  .content{
-    flex:1 1 auto!important;
+  .content,
+  #pageContent{
+    flex:1 1 0%!important;
     height:auto!important;
     min-height:0!important;
     max-height:none!important;
@@ -2008,10 +2009,5 @@ html[data-theme="catacomb"] .page-content{
     overflow-y:auto!important;
     overscroll-behavior:contain;
     scrollbar-gutter:stable;
-  }
-  #pageContent{
-    height:auto!important;
-    min-height:0!important;
-    overflow:visible!important;
   }
 }
