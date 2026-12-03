@@ -12,8 +12,8 @@ if(u){
   else{
     const results=await Promise.allSettled([
       supabase.from('announcements').select('id,title,body,priority,active,created_at').eq('active',true).order('created_at',{ascending:false}).limit(6),
-      supabase.from('events').select('id,title,description,start_at,end_at,location,mandatory').order('start_at',{ascending:true}).limit(100),
-      supabase.from('training').select('id,training_type,training_date,result').eq('member_id',m.id).order('training_date',{ascending:true}).limit(100),
+      supabase.from('events').select('id,title,description,start_at,end_at,location,mandatory').gte('start_at',new Date().toISOString()).order('start_at',{ascending:true}).limit(100),
+      supabase.from('training').select('id,training_type,training_date,result').eq('member_id',m.id).gte('training_date',new Date().toISOString()).order('training_date',{ascending:true}).limit(100),
       supabase.from('fines').select('amount').eq('member_id',m.id).eq('status','UNPAID'),
       supabase.from('faction_warnings').select('level').eq('member_id',m.id).eq('status','ACTIVE'),
       supabase.from('bonuses').select('amount,awarded_at').eq('member_id',m.id).gte('awarded_at',new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString()),
