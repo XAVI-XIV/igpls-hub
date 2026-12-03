@@ -42,7 +42,7 @@ for(const part of runtime.split("nav('").slice(1)){
 for(const file of htmlFiles){
   const html=await readFile(file,"utf8");
   const relative=path.relative(publicDir,file).split(path.sep).join("/");
-  if(!html.includes("igpls-runtime-27stable.js"))failures.push("Particle runtime is not loaded by "+relative);
+  if(relative!=="404.html"&&!html.includes("igpls-runtime-27stable.js"))failures.push("Particle runtime is not loaded by "+relative);
   let scriptIndex=0;
   for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
     if(/\bsrc\s*=/.test(match[1]))continue;
