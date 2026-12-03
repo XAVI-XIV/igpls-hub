@@ -265,7 +265,7 @@ html[data-theme] .app-shell > .sidebar{
 }
 html[data-theme] .app-shell > .main{
   position:relative!important;
-  z-index:auto!important;
+  z-index:1!important;
   isolation:auto!important;
   min-width:0!important;
   background:transparent!important;
