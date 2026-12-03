@@ -101,6 +101,7 @@ function igplsStartWinterSnow(){
 }
 function igplsWinterStopFrame(){if(igplsWinterFrame)cancelAnimationFrame(igplsWinterFrame);igplsWinterFrame=0}
 function igplsSyncWinterSnow(){if(document.documentElement.dataset.theme==='winter')igplsStartWinterSnow();else igplsStopWinterSnow()}
+igplsSyncWinterSnow();
 function igplsSetTheme(theme){const next=IGPLS_THEMES.includes(theme)?theme:'frost';document.documentElement.dataset.theme=next;try{localStorage.setItem(IGPLS_THEME_KEY,next)}catch(e){}igplsSyncUmePetals();igplsSyncWinterSnow();return next}
 function igplsLoadTheme(){let saved='frost';try{const value=localStorage.getItem(IGPLS_THEME_KEY);if(IGPLS_THEMES.includes(value))saved=value}catch(e){}document.documentElement.dataset.theme=saved;return saved}
 igplsLoadTheme();
@@ -558,8 +559,9 @@ function renderShell(user,title){
   const adminMenu=document.getElementById('adminMenu');
   if(adminToggle){adminToggle.onclick=()=>{const open=adminMenu.classList.toggle('open');adminToggle.setAttribute('aria-expanded',open?'true':'false');auditLater('UI_CLICK','NAV',null,{control:'ADMINISTRARE',open})};if(document.querySelector(`#adminMenuItems a[href="${active}"]`)||active==='admin.html'||active==='archived-members.html'||active==='csg-libere.html')adminMenu.classList.add('open')}
   document.addEventListener('click',e=>{const el=e.target.closest('a,button');if(!el||el.id==='logout')return;const text=(el.innerText||el.getAttribute('aria-label')||el.getAttribute('title')||'').trim().replace(/\s+/g,' ');if(!text)return;auditLater('UI_CLICK',el.tagName==='A'?'NAV':'UI',null,{control:text.slice(0,120),href:el.getAttribute('href')||null,page:location.pathname})},{capture:true});document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
-  // renderShell replaces the body contents, which can detach the early-created Ume canvas.
+  // renderShell replaces body contents, so restore theme-specific canvas layers after the shell is rebuilt.
   igplsSyncUmePetals();
+  igplsSyncWinterSnow();
 }
 async function applyBlackout(user){
   if(DEMO||!supabase)return;
