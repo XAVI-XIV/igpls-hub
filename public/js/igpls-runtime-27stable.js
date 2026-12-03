@@ -549,7 +549,7 @@ function renderShell(user,title){
   document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')===active)a.classList.add('active')});
   document.getElementById('logout').onclick=async()=>{await logAction('LOGOUT','AUTH',null,{path:location.pathname});await signOut()};
   const settingsToggle=document.getElementById('settingsToggle'),settingsPopover=document.getElementById('settingsPopover'),settingsClose=document.getElementById('settingsClose');
-  const syncThemeChoices=()=>{const current=window.IGPLS_THEME?.getTheme()||'frost';settingsPopover.querySelectorAll('[data-theme-choice]').forEach(button=>{const selected=button.dataset.themeChoice===current;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',selected?'true':'false')})};
+  const syncThemeChoices=()=>{const current=window.IGPLS_THEME?.getTheme()||'ume';settingsPopover.querySelectorAll('[data-theme-choice]').forEach(button=>{const selected=button.dataset.themeChoice===current;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',selected?'true':'false')})};
   const closeSettings=()=>{settingsPopover.classList.add('hidden');settingsToggle.setAttribute('aria-expanded','false')};
   settingsToggle.onclick=()=>{const open=settingsPopover.classList.contains('hidden');settingsPopover.classList.toggle('hidden',!open);settingsToggle.setAttribute('aria-expanded',open?'true':'false');if(open)syncThemeChoices();auditLater('UI_CLICK','SETTINGS',null,{control:'theme-settings',open})};
   settingsClose.onclick=closeSettings;
