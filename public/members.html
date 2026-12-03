@@ -22,7 +22,7 @@ if(u){
     render();
   }
   const memberOptions=(exclude='')=>rows.filter(x=>x.id!==exclude&&x.status!=='Arhivat').map(x=>`<option value="${esc(x.id)}">${esc(x.full_name)} — ${esc(x.csg)}</option>`).join('');
-  const csgPool=Array.from({length:10},(_,prefix)=>Array.from({length:20},(_,i)=>String(prefix)+String(i+1).padStart(2,'0'))).flat();
+  const csgPool=Array.from({length:6},(_,prefix)=>Array.from({length:20},(_,i)=>String(prefix)+String(i+1).padStart(2,'0'))).flat();
   const normAssignment=value=>String(value||'').trim().toUpperCase();
   function availableNumbers(exclude=''){const taken=new Set(rows.filter(m=>m.id!==exclude).flatMap(m=>[m.csg,m.callsign]).map(normAssignment).filter(Boolean));return csgPool.filter(n=>!taken.has(n))}
   function validateAssignment(csg,callsign,exclude=''){const free=availableNumbers(exclude);if(!csgPool.includes(csg))throw new Error('CSG trebuie să fie în intervalul x01–x20.');if(!free.includes(csg))throw new Error('Acest CSG este deja atribuit.');if(callsign&&/^\d+$/.test(callsign)){if(!csgPool.includes(callsign))throw new Error('Callsign numeric trebuie să fie în intervalul x01–x20.');if(callsign!==csg&&!free.includes(callsign))throw new Error('Acest callsign este deja atribuit.')}}
