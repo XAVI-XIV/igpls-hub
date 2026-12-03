@@ -23,7 +23,7 @@ var index_default = {
       const html = await response.text();
       const withGlass = html.replace(
         /<\/head>/i,
-        '<link rel="stylesheet" href="/css/glass-surfaces.css?v=1"></head>'
+        '<link rel="stylesheet" href="/css/glass-surfaces.css?v=2"></head>'
       );
       headers.delete("Content-Length");
       headers.delete("Content-Encoding");
