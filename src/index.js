@@ -6,8 +6,10 @@ var index_default = {
     if (!response.ok) return response;
     const headers = new Headers(response.headers);
     if (url.pathname.endsWith(".js")) headers.set("Content-Type", "text/javascript; charset=utf-8");
-    if (url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith("config.js") || url.pathname.endsWith("igpls-runtime-27stable.js")) {
+    if (url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith("config.js")) {
       headers.set("Cache-Control", "no-store");
+    } else if (url.pathname.endsWith("igpls-runtime-27stable.js")) {
+      headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
     }
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   }
