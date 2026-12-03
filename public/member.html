@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="favicon.svg">
+  <title>IGPLS-HUB — Fișa membrului</title>
+</head>
+<body>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script>
+<script src="js/igpls-runtime-27stable.js"></script>
+<script>
+(async()=>{
+  const {bootApp,setContent,esc,fmtDate,statusPill,DEMO}=window.IGPLS_MODULES.app;
+  const {getMembers}=window.IGPLS_MODULES.db;
+  const user=await bootApp('Fișa membrului');
+  if(!user)return;
+  const id=new URLSearchParams(location.search).get('id');
+  if(!id){setContent('<div class="card"><h2>Membru nespecificat</h2><p class="muted">Alege un membru din lista personalului.</p><a class="ghost" href="members.html">Înapoi la membri</a></div>');return;}
+  try{
+    const roster=DEMO?[user.member]:await getMembers({activeOnly:true});
+    const member=roster.find(x=>String(x.id)===String(id));
+    if(!member||member.status==='Arhivat'){setContent('<div class="card"><h2>Membrul nu a fost găsit</h2><p class="muted">Fișa nu este disponibilă sau membrul nu mai este activ.</p><a class="ghost" href="members.html">Înapoi la membri</a></div>');return;}
+    const licenses=Array.isArray(member.licenses)?member.licenses:[];
+    const licenseList=licenses.map(x=>'<div class="list-item"><div><strong>'+esc(x.license?.name||'Licență')+'</strong><div class="muted">'+(x.expires_at?'Expiră '+fmtDate(x.expires_at):'Fără expirare')+'</div></div><span class="pill '+(x.display_status==='Expirat'?'danger':'success')+'">'+esc(x.display_status||'Activ')+'</span></div>').join('');
+    setContent('<div class="hero"><div><div class="eyebrow">Personnel record</div><h1>'+esc(member.full_name||'Membru')+'</h1><p>'+esc(member.rank_name||'—')+' · CSG '+esc(member.csg||'—')+'</p></div><a class="ghost" href="members.html">← Lista membri</a></div><div class="card"><div class="profile-head">'+(member.profile_photo?'<img class="avatar" src="'+esc(member.profile_photo)+'" alt="" onerror="this.style.display=\'none\'">':'')+'<div><h2>'+esc(member.short_name||member.full_name||'—')+'</h2><p class="muted">'+esc(member.callsign||'Fără callsign')+'</p></div></div><div class="kv" style="margin-top:18px"><div class="item"><div class="k">Status</div><div class="v">'+statusPill(member.status)+'</div></div><div class="item"><div class="k">Rang</div><div class="v">'+esc(member.rank_name||'—')+'</div></div><div class="item"><div class="k">Nivel</div><div class="v">'+esc(member.job_level??'—')+'</div></div><div class="item"><div class="k">Departament</div><div class="v">'+esc(member.department_name||member.department?.name||'—')+'</div></div><div class="item"><div class="k">Divizie</div><div class="v">'+esc(member.division_name||member.division?.name||'—')+'</div></div><div class="item"><div class="k">Angajat</div><div class="v">'+fmtDate(member.hire_date)+'</div></div><div class="item"><div class="k">Ultima promovare</div><div class="v">'+fmtDate(member.last_promotion_date)+'</div></div><div class="item"><div class="k">Faction Warns</div><div class="v">'+esc(member.active_warnings??0)+'/3</div></div><div class="item"><div class="k">Amenzi neachitate</div><div class="v">$'+esc(member.outstanding_fines??0)+'</div></div></div></div><div class="section-title"><h2>Licențe</h2></div><div class="card list">'+(licenseList||'<div class="empty">Nu există licențe.</div>')+'</div>');
+  }catch(error){setContent('<div class="card"><h2>Fișa nu a putut fi încărcată</h2><p class="muted">'+esc(error.message||'Eroare necunoscută.')+'</p><a class="ghost" href="members.html">Înapoi la membri</a></div>');}
+})();
+</script>
+</body>
+</html>

@@ -18,6 +18,19 @@ async function walk(dir){
 }
 const allFiles=await walk(publicDir);
 const htmlFiles=allFiles.filter(file=>file.endsWith(".html"));
+const memberRoute=path.join(publicDir,"member.html");
+try{await access(memberRoute);}catch{failures.push("Missing dynamic member detail route: public/member.html");}
+const membersPage=await readFile(path.join(publicDir,"members.html"),"utf8").catch(()=> "");
+if(membersPage.includes("member.html?id=")&&!allFiles.includes(memberRoute))failures.push("Members directory links to member.html?id= but the route is missing.");
+if(membersPage.includes("r.licenses.map("))failures.push("Members directory maps licenses without a demo-safe fallback.");
+const runtimePath=path.join(publicDir,"js","igpls-runtime-27stable.js");
+const runtime=await readFile(runtimePath,"utf8").catch(()=> "");
+for(const part of runtime.split("nav('").slice(1)){
+  const page=part.split("'")[0];
+  if(!page.endsWith(".html"))continue;
+  const target=path.join(publicDir,page);
+  try{await access(target);}catch{failures.push("Missing runtime-generated navigation page: "+page);}
+}
 for(const file of htmlFiles){
   const html=await readFile(file,"utf8");
   const relative=path.relative(publicDir,file).split(path.sep).join("/");
@@ -47,6 +60,7 @@ for(const file of htmlFiles){
   }
 }
 const worker=await readFile(path.join(root,"src/index.js"),"utf8");
+for(const header of ["X-Content-Type-Options","Referrer-Policy","X-Frame-Options","Permissions-Policy","Content-Security-Policy","Strict-Transport-Security"])if(!worker.includes(header))failures.push("Worker missing security header: "+header);
 const check=spawnSync(process.execPath,["--input-type=module","--check"],{input:worker,encoding:"utf8"});
 if(check.status!==0)failures.push("Worker syntax: "+(check.stderr||check.stdout).trim());
 if(failures.length){

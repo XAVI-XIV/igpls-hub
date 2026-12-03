@@ -1,0 +1,385 @@
+/* Shared frosted-glass surfaces: consistent translucency and blur in every palette. */
+html[data-theme="ume"]{
+  --glass-card:rgba(48,35,54,.62);
+  --glass-card-soft:rgba(42,31,49,.52);
+  --glass-sidebar:rgba(38,28,44,.68);
+  --glass-topbar:rgba(43,32,49,.60);
+  --glass-stat:rgba(42,31,49,.56);
+  --glass-input:rgba(24,17,29,.48);
+  --glass-border:rgba(231,174,208,.20);
+  --glass-shadow:0 12px 34px rgba(10,4,12,.18);
+}
+html[data-theme="winter"]{
+  --glass-card:rgba(205,229,242,.16);
+  --glass-card-soft:rgba(205,229,242,.10);
+  --glass-sidebar:rgba(29,46,61,.62);
+  --glass-topbar:rgba(35,54,70,.56);
+  --glass-stat:rgba(198,225,240,.13);
+  --glass-input:rgba(15,29,41,.48);
+  --glass-border:rgba(226,244,255,.24);
+  --glass-shadow:0 12px 34px rgba(5,15,25,.18);
+}
+html[data-theme="catacomb"]{
+  --glass-card:rgba(19,18,22,.68);
+  --glass-card-soft:rgba(18,17,21,.56);
+  --glass-sidebar:rgba(8,8,11,.72);
+  --glass-topbar:rgba(9,9,12,.64);
+  --glass-stat:rgba(16,15,19,.62);
+  --glass-input:rgba(5,5,8,.52);
+  --glass-border:rgba(190,195,207,.14);
+  --glass-shadow:0 16px 42px rgba(0,0,0,.30);
+}
+/* Shared containers */
+html[data-theme] .sidebar{
+  background:var(--glass-sidebar)!important;
+  border-color:var(--glass-border)!important;
+  backdrop-filter:blur(24px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(125%)!important;
+}
+html[data-theme] .topbar{
+  background:var(--glass-topbar)!important;
+  border-color:var(--glass-border)!important;
+  backdrop-filter:blur(24px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(125%)!important;
+}
+html[data-theme] .card,
+html[data-theme] .login-card,
+html[data-theme] .admin-action,
+html[data-theme] .form-type-card,
+html[data-theme] .form-requests-card,
+html[data-theme] .uniform-item,
+html[data-theme] .check-row,
+html[data-theme] .member-picker,
+html[data-theme] .csg-availability-card{
+  background:var(--glass-card)!important;
+  background-image:none!important;
+  border-color:var(--glass-border)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.045),var(--glass-shadow)!important;
+  backdrop-filter:blur(22px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(125%)!important;
+}
+html[data-theme] .stat,
+html[data-theme] .kv .item,
+html[data-theme] .table-wrap{
+  background:var(--glass-stat)!important;
+  border-color:var(--glass-border)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035)!important;
+  backdrop-filter:blur(20px) saturate(120%)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(120%)!important;
+}
+html[data-theme] .card.soft,
+html[data-theme] .soft{
+  background:var(--glass-card-soft)!important;
+  background-image:none!important;
+  backdrop-filter:blur(18px) saturate(120%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(120%)!important;
+}
+html[data-theme] .settings-popover,
+html[data-theme] .modal{
+  background:var(--glass-card)!important;
+  border-color:var(--glass-border)!important;
+  backdrop-filter:blur(28px) saturate(130%)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(130%)!important;
+}
+html[data-theme] .field input,
+html[data-theme] .field select,
+html[data-theme] .field textarea,
+html[data-theme] .toolbar input,
+html[data-theme] .toolbar select,
+html[data-theme] .table input,
+html[data-theme] .table select,
+html[data-theme] .inline-area{
+  background:var(--glass-input)!important;
+  border-color:var(--glass-border)!important;
+  backdrop-filter:blur(14px)!important;
+  -webkit-backdrop-filter:blur(14px)!important;
+}
+/* Controls have a visible glass layer, not a solid fill or invisible flat surface. */
+html[data-theme] .ghost,
+html[data-theme] .icon-button,
+html[data-theme] .danger-btn,
+html[data-theme] .success-btn,
+html[data-theme] .settings-toggle,
+html[data-theme] .theme-choice,
+html[data-theme] .pill{
+  backdrop-filter:blur(12px) saturate(120%)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(120%)!important;
+}
+html[data-theme] .ghost,
+html[data-theme] .icon-button,
+html[data-theme] .settings-toggle{
+  background:var(--glass-card-soft)!important;
+  border-color:var(--glass-border)!important;
+}
+html[data-theme] .nav a:hover,
+html[data-theme] .admin-menu-toggle:hover,
+html[data-theme] .theme-choice:hover{
+  backdrop-filter:blur(10px)!important;
+  -webkit-backdrop-filter:blur(10px)!important;
+}
+html[data-theme] .sidebar-bottom{
+  background:transparent!important;
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html[data-theme] .card,
+  html[data-theme] .login-card,
+  html[data-theme] .admin-action,
+  html[data-theme] .stat,
+  html[data-theme] .kv .item,
+  html[data-theme] .sidebar,
+  html[data-theme] .topbar{
+    background-color:var(--panel)!important;
+  }
+}
+
+/* Particle depth correction: particles are part of the background, never an overlay. */
+html[data-theme] body::before{z-index:0!important}
+html[data-theme] .igpls-ume-petals,
+html[data-theme] .igpls-winter-snow{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1!important;
+  pointer-events:none!important;
+  opacity:.62!important;
+}
+html[data-theme] .app-shell{
+  position:relative!important;
+  z-index:2!important;
+  background:transparent!important;
+}
+/* Bring all themes to a similar medium-translucent glass level. */
+html[data-theme="ume"]{
+  --glass-card:rgba(48,35,54,.52);
+  --glass-card-soft:rgba(42,31,49,.42);
+  --glass-sidebar:rgba(38,28,44,.58);
+  --glass-topbar:rgba(43,32,49,.52);
+  --glass-stat:rgba(42,31,49,.44);
+  --glass-input:rgba(24,17,29,.42);
+}
+html[data-theme="winter"]{
+  --glass-card:rgba(205,229,242,.24);
+  --glass-card-soft:rgba(205,229,242,.16);
+  --glass-sidebar:rgba(29,46,61,.52);
+  --glass-topbar:rgba(35,54,70,.46);
+  --glass-stat:rgba(198,225,240,.20);
+  --glass-input:rgba(15,29,41,.40);
+}
+html[data-theme="catacomb"]{
+  --glass-card:rgba(19,18,22,.56);
+  --glass-card-soft:rgba(18,17,21,.44);
+  --glass-sidebar:rgba(8,8,11,.62);
+  --glass-topbar:rgba(9,9,12,.54);
+  --glass-stat:rgba(16,15,19,.46);
+  --glass-input:rgba(5,5,8,.42);
+}
+/* Make interactive tiles and secondary buttons participate in the same glass layer. */
+html[data-theme] .admin-action,
+html[data-theme] .quick-action,
+html[data-theme] .shortcut-card,
+html[data-theme] .section-card,
+html[data-theme] .event-card,
+html[data-theme] .notice-card,
+html[data-theme] .permission-card{
+  background:var(--glass-card)!important;
+  background-image:none!important;
+  border-color:var(--glass-border)!important;
+  backdrop-filter:blur(22px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(125%)!important;
+}
+
+/* Unified particle depth: use Catacomb's proven behind-the-shell stacking in every theme. */
+html[data-theme] .igpls-ume-petals,
+html[data-theme] .igpls-winter-snow{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1!important;
+  pointer-events:none!important;
+}
+html[data-theme="ume"] .igpls-ume-petals{opacity:.42!important}
+html[data-theme="winter"] .igpls-winter-snow{opacity:.42!important}
+html[data-theme="catacomb"] .igpls-ume-petals{opacity:.62!important}
+html[data-theme="ume"] .app-shell,
+html[data-theme="winter"] .app-shell,
+html[data-theme="catacomb"] .app-shell{
+  position:relative!important;
+  z-index:2!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme="ume"] .main,
+html[data-theme="winter"] .main,
+html[data-theme="catacomb"] .main,
+html[data-theme="ume"] .content,
+html[data-theme="winter"] .content,
+html[data-theme="catacomb"] .content,
+html[data-theme="ume"] #pageContent,
+html[data-theme="winter"] #pageContent,
+html[data-theme="catacomb"] #pageContent{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+
+/* Actual backdrop fix: keep animated canvas inside the same stacking context as glass. */
+html[data-theme] .app-shell{
+  isolation:isolate!important;
+  position:relative!important;
+  z-index:2!important;
+  background:transparent!important;
+}
+html[data-theme] .app-shell > .igpls-ume-petals,
+html[data-theme] .app-shell > .igpls-winter-snow{
+  position:fixed!important;
+  inset:0!important;
+  z-index:0!important;
+  pointer-events:none!important;
+}
+html[data-theme] .app-shell > .sidebar,
+html[data-theme] .app-shell > .main{
+  position:relative!important;
+  z-index:1!important;
+}
+html[data-theme] .app-shell > .sidebar{position:sticky!important;z-index:1!important}
+html[data-theme] .app-shell > .main{min-width:0!important}
+
+/* Unified particle engine v1: canvas and UI share the app-shell backdrop root. */
+html[data-theme] .app-shell{
+  position:relative!important;
+  isolation:isolate!important;
+  z-index:1!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme] .app-shell > canvas.igpls-particle-layer{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  z-index:0!important;
+  opacity:1!important;
+  display:block!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+}
+html[data-theme] .app-shell > .sidebar{
+  z-index:2!important;
+}
+html[data-theme] .app-shell > .main{
+  position:relative!important;
+  z-index:1!important;
+  isolation:auto!important;
+  min-width:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme] .app-shell > .main > .content,
+html[data-theme] .app-shell > .main > #pageContent{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme] .app-shell > .sidebar,
+html[data-theme] .app-shell > .main > .topbar,
+html[data-theme] .app-shell .card,
+html[data-theme] .app-shell .stat,
+html[data-theme] .app-shell .quick-action,
+html[data-theme] .app-shell .admin-action{
+  backdrop-filter:blur(22px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(125%)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme] .igpls-particle-layer{display:none!important}
+}
+
+/* Also support the login screen before the authenticated app shell exists. */
+html[data-theme] canvas.igpls-particle-layer{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  opacity:1!important;
+}
+
+/* Final particle architecture: body-level background canvas, app above it. */
+html[data-theme] body > canvas.igpls-particle-layer{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  z-index:0!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+html[data-theme] body > .app-shell{
+  position:relative!important;
+  z-index:1!important;
+  isolation:auto!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme] body > .app-shell > .sidebar{
+  position:sticky!important;
+  z-index:2!important;
+}
+html[data-theme] body > .app-shell > .main{
+  position:relative!important;
+  z-index:1!important;
+  min-width:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+
+/* Stable particle layering: canvas is a child of the app shell, never the body. */
+html[data-theme] body > .app-shell{
+  position:relative!important;
+  isolation:isolate!important;
+  z-index:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme] body > .app-shell > canvas.igpls-particle-layer{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  z-index:0!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+html[data-theme] body > .app-shell > .sidebar{
+  position:sticky!important;
+  z-index:2!important;
+}
+html[data-theme] body > .app-shell > .main{
+  position:relative!important;
+  z-index:1!important;
+  isolation:auto!important;
+  min-width:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+/* Login pages have no app shell; keep their form above all decorative layers. */
+html[data-theme] body.login-page > .login-shell{
+  position:relative!important;
+  z-index:2!important;
+}
+
+/* Emergency layout recovery: disable the canvas while preserving normal app flow. */
+html[data-theme] canvas.igpls-particle-layer{display:none!important;visibility:hidden!important}
+html[data-theme] body > .app-shell{
+  position:relative!important;
+  z-index:auto!important;
+  isolation:auto!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme] body > .app-shell > .main{
+  position:relative!important;
+  z-index:auto!important;
+  isolation:auto!important;
+  min-width:0!important;
+}

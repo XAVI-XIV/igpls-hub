@@ -25,7 +25,7 @@
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js"></script>
 <script>
 (async()=>{
-const {bootApp, setContent, esc, money, fmtDate, roleCan}=window.IGPLS_MODULES['app'];
+const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MODULES['app'];
 
   const {supabase, isConfigured}=window.IGPLS_MODULES['supabase'];
 
@@ -91,9 +91,9 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan}=window.IGPLS_MODULES['
         </div>
 
         <div class="veronica-tabs">
-          <button class="${state.activeTab==='ranks'?'active':''}" data-tab="ranks">🎖 Ranguri & salarii</button>
-          <button class="${state.activeTab==='admins'?'active':''}" data-tab="admins">👑 Echipa administrativă</button>
-          <button class="${state.activeTab==='blackout'?'active':''}" data-tab="blackout">⬛ BLACKOUT</button>
+          <button class="${state.activeTab==='ranks'?'active':''}" data-tab="ranks">${icon('award',16)} Ranguri & salarii</button>
+          <button class="${state.activeTab==='admins'?'active':''}" data-tab="admins">${icon('users',16)} Echipa administrativă</button>
+          <button class="${state.activeTab==='blackout'?'active':''}" data-tab="blackout">${icon('power',16)} BLACKOUT</button>
         </div>
 
         <div id="veronicaPanel"></div>`;
@@ -163,20 +163,30 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan}=window.IGPLS_MODULES['
 
       const btn = document.getElementById('saveRanks');
       btn.disabled = true; btn.textContent = 'Se salvează...';
+      const applied=[];
       try {
         for (const r of parsed) {
-          const { error } = await supabase.from('ranks').update({name:r.name, job_level:r.job_level, salary:r.salary, active:r.active}).eq('id',r.id);
-          if (error) throw error;
-          try {
-            const { logAction } = await Promise.resolve(window.IGPLS_MODULES['audit']);
-            await logAction('RANK_UPDATED','RANK',r.id,{name:r.name,job_level:r.job_level,salary:r.salary,active:r.active});
-          } catch {}
+          const previous=state.ranks.find(x=>x.id===r.id);
+          if(!previous)throw new Error('Un rang nu mai există. Reîncarcă lista înainte de a salva.');
+          const {data,error}=await supabase.from('ranks').update({name:r.name,job_level:r.job_level,salary:r.salary,active:r.active}).eq('id',r.id).select('id').maybeSingle();
+          if(error)throw error;
+          if(!data)throw new Error('Rangul '+r.name+' nu a fost actualizat; poate fi șters sau nu ai permisiunea.');
+          applied.push(previous);
         }
-        document.getElementById('rankNotice').innerHTML = notice('Rangurile și salariile au fost salvate.', 'info');
+        for(const r of parsed){
+          try{const {logAction}=await Promise.resolve(window.IGPLS_MODULES['audit']);await logAction('RANK_UPDATED','RANK',r.id,{name:r.name,job_level:r.job_level,salary:r.salary,active:r.active});}catch{}
+        }
+        document.getElementById('rankNotice').innerHTML=notice('Rangurile și salariile au fost salvate.','info');
         await refresh(false);
-      } catch (e) {
+      } catch(e) {
         console.error(e);
-        document.getElementById('rankNotice').innerHTML = notice(e.message || 'Nu s-au putut salva rangurile.', 'error');
+        const rollbackErrors=[];
+        for(const old of applied.reverse()){
+          const {data,error}=await supabase.from('ranks').update({name:old.name,job_level:old.job_level,salary:old.salary,active:old.active}).eq('id',old.id).select('id').maybeSingle();
+          if(error||!data)rollbackErrors.push(old.name+': '+(error?.message||'rollback fără rând actualizat'));
+        }
+        try{await refresh(false)}catch{}
+        document.getElementById('rankNotice').innerHTML=notice((e.message||'Nu s-au putut salva rangurile.')+(rollbackErrors.length?' Unele modificări anterioare nu au putut fi anulate: '+rollbackErrors.join('; '):' Modificările efectuate anterior au fost anulate.'),'error');
       } finally {
         if (document.getElementById('saveRanks')) { document.getElementById('saveRanks').disabled = false; document.getElementById('saveRanks').textContent = 'Salvează modificările'; }
       }
@@ -240,23 +250,32 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan}=window.IGPLS_MODULES['
       }
 
       const btn = document.getElementById('saveAdmins'); btn.disabled=true; btn.textContent='Se salvează...';
+      const applied=[];
       try {
-        for (const c of changes) {
+        for(const c of changes){
           const existing=state.accounts.find(a=>a.id===c.id);
-          const {error} = await supabase.from('user_accounts').update({role:c.role,enabled:c.enabled}).eq('id',c.id);
-          if(error) throw error;
-          if(existing && (existing.role!==c.role || existing.enabled!==c.enabled)) {
-            try {
-              const { logAction } = await Promise.resolve(window.IGPLS_MODULES['audit']);
-              await logAction('ACCOUNT_ROLE_UPDATED','USER_ACCOUNT',c.id,{from_role:existing.role,to_role:c.role,from_enabled:existing.enabled,to_enabled:c.enabled});
-            } catch {}
-          }
+          if(!existing)throw new Error('Un cont nu mai există. Reîncarcă lista înainte de a salva.');
+          if(existing.role===c.role&&existing.enabled===c.enabled)continue;
+          const {data,error}=await supabase.from('user_accounts').update({role:c.role,enabled:c.enabled}).eq('id',c.id).select('id').maybeSingle();
+          if(error)throw error;
+          if(!data)throw new Error('Contul '+c.id+' nu a fost actualizat; poate fi șters sau nu ai permisiunea.');
+          applied.push(existing);
         }
-        document.getElementById('adminNotice').innerHTML = notice('Echipa administrativă a fost actualizată.', 'info');
+        for(const old of applied){
+          const change=changes.find(x=>x.id===old.id);
+          try{const {logAction}=await Promise.resolve(window.IGPLS_MODULES['audit']);await logAction('ACCOUNT_ROLE_UPDATED','USER_ACCOUNT',old.id,{from_role:old.role,to_role:change.role,from_enabled:old.enabled,to_enabled:change.enabled});}catch{}
+        }
+        document.getElementById('adminNotice').innerHTML=notice('Echipa administrativă a fost actualizată.','info');
         await refresh(false);
       } catch(e) {
         console.error(e);
-        document.getElementById('adminNotice').innerHTML = notice(e.message || 'Nu s-au putut salva rolurile.', 'error');
+        const rollbackErrors=[];
+        for(const old of applied.reverse()){
+          const {data,error}=await supabase.from('user_accounts').update({role:old.role,enabled:old.enabled}).eq('id',old.id).select('id').maybeSingle();
+          if(error||!data)rollbackErrors.push(old.id+': '+(error?.message||'rollback fără rând actualizat'));
+        }
+        try{await refresh(false)}catch{}
+        document.getElementById('adminNotice').innerHTML=notice((e.message||'Nu s-au putut salva rolurile.')+(rollbackErrors.length?' Unele modificări anterioare nu au putut fi anulate: '+rollbackErrors.join('; '):' Modificările efectuate anterior au fost anulate.'),'error');
       } finally {
         if(document.getElementById('saveAdmins')){document.getElementById('saveAdmins').disabled=false;document.getElementById('saveAdmins').textContent='Salvează echipa administrativă';}
       }
