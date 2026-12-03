@@ -16,6 +16,24 @@ var index_default = {
     } else if (url.pathname.endsWith("igpls-runtime-27stable.js")) {
       headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
     }
+
+    // Inject the shared glass layer after page styles so it normalizes every theme.
+    const isHtml = response.ok && (url.pathname === "/" || url.pathname.endsWith(".html"));
+    if (isHtml) {
+      const html = await response.text();
+      const withGlass = html.replace(
+        /<\/head>/i,
+        '<link rel="stylesheet" href="/css/glass-surfaces.css?v=1"></head>'
+      );
+      headers.delete("Content-Length");
+      headers.delete("Content-Encoding");
+      headers.delete("ETag");
+      return new Response(withGlass, {
+        status: response.status,
+        statusText: response.statusText,
+        headers
+      });
+    }
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   }
 };
