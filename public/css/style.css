@@ -876,3 +876,22 @@ html[data-theme="slate"] body::before{background:radial-gradient(ellipse at 12% 
 html[data-theme="light"] .nav-section,html[data-theme="light"] .user-mini .rank,html[data-theme="light"] .brand-mini span{color:var(--muted)}
 html[data-theme="light"] .field label,html[data-theme="light"] .table th{color:var(--muted)}
 html[data-theme="light"] .settings-popover{box-shadow:0 18px 48px rgba(32,48,75,.18)}
+/* Home: upcoming schedule + community invite split */
+.home-community-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.home-upcoming-list{min-width:0}
+.home-discord-banner{position:relative;isolation:isolate;display:flex;align-items:stretch;min-width:0;min-height:220px;overflow:hidden;border:1px solid rgba(112,151,210,.26);border-radius:var(--radius,18px);background:#0b1730;text-decoration:none;color:#f2f6ff;box-shadow:0 12px 32px rgba(0,0,0,.12);transition:border-color .18s ease,transform .18s ease}
+.home-discord-banner:hover{border-color:rgba(107,150,255,.62);transform:translateY(-1px)}
+.home-discord-banner:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.home-discord-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.home-discord-content{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;padding:clamp(20px,2.4vw,32px)}
+.home-discord-brand{display:flex;align-items:center;gap:18px;min-width:0}
+.home-discord-logo{width:clamp(42px,4.4vw,64px);height:clamp(42px,4.4vw,64px);flex:0 0 auto;color:#fff;filter:drop-shadow(0 3px 12px rgba(0,0,0,.22))}
+.home-discord-copy{display:flex;flex-direction:column;gap:6px;min-width:0;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.home-discord-eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;color:#a8c4f4}
+.home-discord-copy strong{font-size:clamp(22px,2.2vw,32px);line-height:1.05;letter-spacing:-.04em;font-weight:800}
+.home-discord-copy>span:last-child{font-size:12px;line-height:1.5;color:#c5d5ef}
+.home-discord-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:13px 17px;background:#5865f2;color:#fff;font-size:13px;font-weight:750;box-shadow:0 8px 20px rgba(40,55,180,.25);white-space:nowrap;transition:background .18s ease,transform .18s ease}
+.home-discord-banner:hover .home-discord-action{background:#4752c4;transform:translateY(-1px)}
+.discord-external{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:1050px){.home-community-grid{grid-template-columns:minmax(0,1fr)}.home-discord-banner{min-height:190px}}
+@media(max-width:560px){.home-discord-content{flex-direction:column;align-items:flex-start;gap:18px;padding:22px}.home-discord-brand{gap:14px}.home-discord-copy>span:last-child{max-width:230px}.home-discord-action{align-self:flex-start}.home-discord-banner{min-height:230px}}
