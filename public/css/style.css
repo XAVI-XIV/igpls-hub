@@ -2181,3 +2181,15 @@ html[data-theme="catacomb"] .igpls-particle-drift--b::after{opacity:.06!importan
 @media(prefers-reduced-motion:reduce){
   .login-card .field input,.login-card .primary{transition:none}
 }
+
+
+/* Restore the actual particle animations when reduced-motion rules disable all animations.
+   animation-play-state alone cannot undo animation:none!important. */
+@media(prefers-reduced-motion:reduce){
+  html[data-theme="ume"] .igpls-theme-particles .igpls-particle-drift--a{animation:igpls-ume-drift-a 34s linear infinite!important}
+  html[data-theme="ume"] .igpls-theme-particles .igpls-particle-drift--b{animation:igpls-ume-drift-b 49s linear infinite!important}
+  html[data-theme="winter"] .igpls-theme-particles .igpls-particle-drift--a{animation:igpls-winter-drift-a 25s linear infinite!important}
+  html[data-theme="winter"] .igpls-theme-particles .igpls-particle-drift--b{animation:igpls-winter-drift-b 39s linear infinite!important}
+  html[data-theme="catacomb"] .igpls-theme-particles .igpls-particle-drift--a{animation:igpls-ash-drift-a 44s linear infinite!important}
+  html[data-theme="catacomb"] .igpls-theme-particles .igpls-particle-drift--b{animation:igpls-ash-drift-b 61s linear infinite!important}
+}
