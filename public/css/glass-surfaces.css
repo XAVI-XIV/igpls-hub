@@ -1,35 +1,53 @@
-/* Shared frosted-glass surfaces: consistent translucency and blur in every palette. */
+/* Theme glass surfaces + a single background particle plane.
+   Keep the canvas behind normal page content; translucent surfaces reveal it naturally. */
 html[data-theme="ume"]{
-  --glass-card:rgba(48,35,54,.62);
-  --glass-card-soft:rgba(42,31,49,.52);
-  --glass-sidebar:rgba(38,28,44,.68);
-  --glass-topbar:rgba(43,32,49,.60);
-  --glass-stat:rgba(42,31,49,.56);
-  --glass-input:rgba(24,17,29,.48);
+  --glass-card:rgba(48,35,54,.50);
+  --glass-card-soft:rgba(42,31,49,.34);
+  --glass-sidebar:rgba(38,28,44,.56);
+  --glass-topbar:rgba(43,32,49,.42);
+  --glass-stat:rgba(42,31,49,.40);
+  --glass-input:rgba(24,17,29,.40);
   --glass-border:rgba(231,174,208,.20);
   --glass-shadow:0 12px 34px rgba(10,4,12,.18);
 }
 html[data-theme="winter"]{
-  --glass-card:rgba(205,229,242,.16);
-  --glass-card-soft:rgba(205,229,242,.10);
-  --glass-sidebar:rgba(29,46,61,.62);
-  --glass-topbar:rgba(35,54,70,.56);
-  --glass-stat:rgba(198,225,240,.13);
-  --glass-input:rgba(15,29,41,.48);
+  --glass-card:rgba(205,229,242,.23);
+  --glass-card-soft:rgba(205,229,242,.14);
+  --glass-sidebar:rgba(29,46,61,.54);
+  --glass-topbar:rgba(35,54,70,.44);
+  --glass-stat:rgba(198,225,240,.18);
+  --glass-input:rgba(15,29,41,.40);
   --glass-border:rgba(226,244,255,.24);
   --glass-shadow:0 12px 34px rgba(5,15,25,.18);
 }
 html[data-theme="catacomb"]{
-  --glass-card:rgba(19,18,22,.68);
-  --glass-card-soft:rgba(18,17,21,.56);
-  --glass-sidebar:rgba(8,8,11,.72);
-  --glass-topbar:rgba(9,9,12,.64);
-  --glass-stat:rgba(16,15,19,.62);
-  --glass-input:rgba(5,5,8,.52);
+  --glass-card:rgba(19,18,22,.58);
+  --glass-card-soft:rgba(18,17,21,.42);
+  --glass-sidebar:rgba(8,8,11,.62);
+  --glass-topbar:rgba(9,9,12,.52);
+  --glass-stat:rgba(16,15,19,.48);
+  --glass-input:rgba(5,5,8,.42);
   --glass-border:rgba(190,195,207,.14);
   --glass-shadow:0 16px 42px rgba(0,0,0,.30);
 }
-/* Shared containers */
+/* The isolated negative-z canvas sits above the body backdrop, below all UI. */
+html,body{background-color:transparent}
+body{isolation:isolate}
+body>canvas.igpls-particle-layer{
+  position:fixed!important;inset:0!important;
+  width:100vw!important;height:100vh!important;
+  z-index:-1!important;display:block!important;
+  visibility:visible!important;opacity:1!important;
+  pointer-events:none!important;background:transparent!important;
+}
+/* Do not create a new app-shell stacking context: backdrop-filter must sample the canvas. */
+html[data-theme] .app-shell,
+html[data-theme] .main,
+html[data-theme] .content,
+html[data-theme] #pageContent{
+  background:transparent!important;background-color:transparent!important;
+}
+html[data-theme] .login-page{background:transparent!important}
 html[data-theme] .sidebar{
   background:var(--glass-sidebar)!important;
   border-color:var(--glass-border)!important;
@@ -94,7 +112,6 @@ html[data-theme] .inline-area{
   backdrop-filter:blur(14px)!important;
   -webkit-backdrop-filter:blur(14px)!important;
 }
-/* Controls have a visible glass layer, not a solid fill or invisible flat surface. */
 html[data-theme] .ghost,
 html[data-theme] .icon-button,
 html[data-theme] .danger-btn,
@@ -118,7 +135,11 @@ html[data-theme] .theme-choice:hover{
   -webkit-backdrop-filter:blur(10px)!important;
 }
 html[data-theme] .sidebar-bottom{
-  background:transparent!important;
+  background:var(--glass-sidebar)!important;
+  border-color:var(--glass-border)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  body>canvas.igpls-particle-layer{animation:none!important;transition:none!important}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   html[data-theme] .card,
@@ -127,22 +148,5 @@ html[data-theme] .sidebar-bottom{
   html[data-theme] .stat,
   html[data-theme] .kv .item,
   html[data-theme] .sidebar,
-  html[data-theme] .topbar{
-    background-color:var(--panel)!important;
-  }
+  html[data-theme] .topbar{background-color:var(--panel)!important}
 }
-
-
-/* Unified particle glass architecture: the canvas is between the page backdrop and translucent app surfaces. */
-html[data-theme="ume"]{--glass-card:rgba(38,28,43,.52);--glass-card-soft:rgba(42,31,49,.38);--glass-sidebar:rgba(31,23,36,.58);--glass-topbar:rgba(39,29,44,.48);--glass-stat:rgba(35,25,40,.42);--glass-input:rgba(21,15,25,.38)}
-html[data-theme="winter"]{--glass-card:rgba(205,229,242,.20);--glass-card-soft:rgba(205,229,242,.12);--glass-sidebar:rgba(29,46,61,.48);--glass-topbar:rgba(35,54,70,.42);--glass-stat:rgba(198,225,240,.16);--glass-input:rgba(15,29,41,.34)}
-html[data-theme="catacomb"]{--glass-card:rgba(19,18,22,.58);--glass-card-soft:rgba(18,17,21,.42);--glass-sidebar:rgba(8,8,11,.62);--glass-topbar:rgba(9,9,12,.52);--glass-stat:rgba(16,15,19,.48);--glass-input:rgba(5,5,8,.42)}
-html[data-theme] body>canvas.igpls-particle-layer{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:1!important;display:block!important;visibility:visible!important;opacity:.88!important;pointer-events:none!important;background:transparent!important}
-html[data-theme] body>.app-shell{position:relative!important;z-index:2!important;isolation:auto!important;background:transparent!important;background-color:transparent!important}
-html[data-theme] body>.app-shell>.main{position:relative!important;z-index:1!important;isolation:auto!important;min-width:0!important;background:transparent!important;background-color:transparent!important}
-html[data-theme] body>.app-shell>.sidebar{position:sticky!important;z-index:2!important}
-html[data-theme] body>.app-shell>.main>.topbar{z-index:10!important}
-html[data-theme] body>.app-shell>.main>.content,html[data-theme] body>.app-shell>.main>#pageContent{background:transparent!important;background-color:transparent!important}
-html[data-theme] body>.login-page{position:relative!important;z-index:2!important;background:transparent!important}
-html[data-theme] body>.login-page>.login-shell{position:relative!important;z-index:3!important}
-@media(prefers-reduced-motion:reduce){html[data-theme] body>canvas.igpls-particle-layer{display:none!important}}
