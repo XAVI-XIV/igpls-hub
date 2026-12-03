@@ -367,3 +367,19 @@ html[data-theme] body.login-page > .login-shell{
   position:relative!important;
   z-index:2!important;
 }
+
+/* Emergency layout recovery: disable the canvas while preserving normal app flow. */
+html[data-theme] canvas.igpls-particle-layer{display:none!important;visibility:hidden!important}
+html[data-theme] body > .app-shell{
+  position:relative!important;
+  z-index:auto!important;
+  isolation:auto!important;
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme] body > .app-shell > .main{
+  position:relative!important;
+  z-index:auto!important;
+  isolation:auto!important;
+  min-width:0!important;
+}
