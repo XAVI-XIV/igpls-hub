@@ -37,6 +37,8 @@ form.addEventListener('submit',async e=>{
   button.disabled=true;
   button.textContent='SE CONECTEAZĂ…';
   try{
+    window.IGPLS_MODULES['supabase'].clearApiSession();
+    await supabase.auth.signOut();
     const {error}=await supabase.auth.signInWithPassword({email:emailValue,password:passwordValue});
     if(error){
       console.error('Supabase login error:',error);
