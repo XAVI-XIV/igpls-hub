@@ -1,24 +1,5 @@
 window.IGPLS_MODULES=Object.create(null);
 
-/* Prevent browser-restored document and nested sidebar positions from reopening mid-page. */
-function igplsResetScrollPositions(){
-  const root=document.scrollingElement||document.documentElement;
-  root.scrollTop=0;root.scrollLeft=0;
-  document.documentElement.scrollTop=0;
-  if(document.body)document.body.scrollTop=0;
-  const sidebar=document.querySelector('.sidebar-scroll');
-  if(sidebar){sidebar.scrollTop=0;sidebar.scrollLeft=0;}
-}
-function igplsScheduleScrollReset(){
-  igplsResetScrollPositions();
-  setTimeout(igplsResetScrollPositions,120);
-  setTimeout(igplsResetScrollPositions,600);
-  setTimeout(igplsResetScrollPositions,1200);
-}
-try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch{}
-window.addEventListener('pageshow',igplsScheduleScrollReset);
-
-
 /* IGPLS particle engine v2: one canvas and one lifecycle for all themes. */
 const IGPLS_THEME_KEY='igpls.theme';
 const IGPLS_THEMES=['ume','winter','catacomb'];
@@ -544,13 +525,12 @@ function renderShell(user,title){
 document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
   // renderShell replaces body contents, so restore theme-specific canvas layers after the shell is rebuilt.
   igplsParticleSync();
-  igplsScheduleScrollReset();
   
 }
 async function applyBlackout(user){
   if(DEMO||!supabase)return;
   try{const {data,error}=await supabase.from('system_settings').select('blackout_enabled,blackout_message').eq('id',1).maybeSingle();if(error||!data?.blackout_enabled)return;if(['SUPERVISOR','COMMAND','HUB_ADMIN'].includes(user.role))return;const d=document.createElement('div');d.className='blackout';d.innerHTML=`<div class="box"><div class="eyebrow">IGPLS-HUB</div><h1>BLACKOUT</h1><p>${esc(data.blackout_message||'PLEASE CONTACT THE ADMINISTRATIVE TEAM.')}</p></div>`;document.body.appendChild(d)}catch(e){console.warn('Blackout check failed',e)}}
-function setContent(html){const el=document.getElementById('pageContent');if(!el)return;el.innerHTML=html;if(!el.dataset.initialContentRendered){el.dataset.initialContentRendered='1';window.scrollTo(0,0);document.getElementById('sidebar')?.querySelector('.sidebar-scroll')?.scrollTo(0,0)}}
+function setContent(html){const el=document.getElementById('pageContent');if(el)el.innerHTML=html}
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
 function safe(v){return esc(v||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2212%22 fill=%22%2317222d%22/%3E%3C/svg%3E')}
 
