@@ -1951,6 +1951,7 @@ html[data-theme="catacomb"] .brand-mini .mini-shield{
   box-shadow:0 0 0 4px rgba(210,215,225,.015),0 8px 24px rgba(0,0,0,.4)!important;
 }
 html[data-theme="catacomb"] .igpls-ume-petals{
+  display:block!important;
   z-index:1!important;
   opacity:.88!important;
   visibility:visible!important;
