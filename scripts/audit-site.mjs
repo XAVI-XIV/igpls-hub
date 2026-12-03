@@ -60,7 +60,7 @@ for(const file of htmlFiles){
   }
 }
 const worker=await readFile(path.join(root,"src/index.js"),"utf8");
-for(const header of ["X-Content-Type-Options","Referrer-Policy","X-Frame-Options","Permissions-Policy"])if(!worker.includes(header))failures.push("Worker missing security header: "+header);
+for(const header of ["X-Content-Type-Options","Referrer-Policy","X-Frame-Options","Permissions-Policy","Content-Security-Policy","Strict-Transport-Security"])if(!worker.includes(header))failures.push("Worker missing security header: "+header);
 const check=spawnSync(process.execPath,["--input-type=module","--check"],{input:worker,encoding:"utf8"});
 if(check.status!==0)failures.push("Worker syntax: "+(check.stderr||check.stdout).trim());
 if(failures.length){
