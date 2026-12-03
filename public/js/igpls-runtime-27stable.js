@@ -42,7 +42,7 @@ function igplsStartUmePetals(){
   }));
   const draw=now=>{
     if(!igplsUmeCanvas||!['ume','catacomb'].includes(document.documentElement.dataset.theme)){igplsUmeStopFrame();return}
-    if(document.hidden){igplsUmeLast=now;igplsUmeFrame=requestAnimationFrame(draw);return}
+    if(document.hidden){igplsUmeLast=0;igplsUmeStopFrame();return}
     const dt=Math.min((now-igplsUmeLast)/1000||0,.04);igplsUmeLast=now;
     const w=window.innerWidth,h=window.innerHeight;
     ctx.clearRect(0,0,w,h);
@@ -119,7 +119,7 @@ function igplsStartWinterSnow(){
   }));
   const draw=now=>{
     if(!igplsWinterCanvas||document.documentElement.dataset.theme!=='winter'){igplsWinterStopFrame();return}
-    if(document.hidden){igplsWinterLast=now;igplsWinterFrame=requestAnimationFrame(draw);return}
+    if(document.hidden){igplsWinterLast=0;igplsWinterStopFrame();return}
     const dt=Math.min((now-igplsWinterLast)/1000||0,.04);igplsWinterLast=now;const w=window.innerWidth,h=window.innerHeight;ctx.clearRect(0,0,w,h);
     for(const f of igplsWinterFlakes){
       f.phase+=dt*.35;f.rotation+=f.spin*dt;f.y+=f.speed*dt;f.x+=Math.sin(f.phase)*f.drift*dt;
@@ -199,6 +199,7 @@ const {authClient, isConfigured, configError, config}=window.IGPLS_MODULES['auth
 const APP_TOKEN_KEY='igpls.app_token';
 const APP_EXP_KEY='igpls.app_token_exp';
 const APP_META_KEY='igpls.app_meta';
+const APP_USER_KEY='igpls.app_user_id';
 const localHost=['localhost','127.0.0.1'].includes(location.hostname);
 const localBypass=localHost&&config.devBypass===true;
 const apiEnabled=!localBypass&&config.apiRequired!==false;
@@ -215,6 +216,7 @@ function clearApiSession(){
   sessionStorage.removeItem(APP_TOKEN_KEY);
   sessionStorage.removeItem(APP_EXP_KEY);
   sessionStorage.removeItem(APP_META_KEY);
+  sessionStorage.removeItem(APP_USER_KEY);
 }
 
 function cachedBootstrap(){
@@ -229,19 +231,18 @@ async function readResponse(response){
 
 async function ensureApiSession(force=false){
   if(!apiEnabled)return null;
-  const cached=cachedBootstrap();
-  if(!force&&token()&&tokenExp()>Date.now()+15000&&cached)return cached;
   if(!authClient)throw new Error('Supabase nu este configurat.');
   if(!config.apiBaseUrl)throw new Error('API-ul IGPLS nu este configurat.');
   const {data}=await authClient.auth.getSession();
-  const access=data?.session?.access_token;
-  if(!access)throw new Error('Sesiunea Supabase nu există.');
+  const session=data?.session,access=session?.access_token,userId=session?.user?.id;
+  if(!access||!userId)throw new Error('Sesiunea Supabase nu există.');
+  const cachedUser=sessionStorage.getItem(APP_USER_KEY)||'';
+  if(cachedUser!==userId)clearApiSession();
+  const cached=cachedBootstrap();
+  if(!force&&cachedUser===userId&&token()&&tokenExp()>Date.now()+15000&&cached)return cached;
   const response=await fetch(`${String(config.apiBaseUrl).replace(/\/$/,'')}/v1/bootstrap`,{
     method:'POST',
-    headers:{
-      Authorization:`Bearer ${access}`,
-      'Content-Type':'application/json'
-    }
+    headers:{Authorization:`Bearer ${access}`,'Content-Type':'application/json'}
   });
   const body=await readResponse(response);
   if(!response.ok)throw new Error(body?.error?.message||body?.message||'API bootstrap a eșuat.');
@@ -250,6 +251,7 @@ async function ensureApiSession(force=false){
   sessionStorage.setItem(APP_TOKEN_KEY,payload.app_token);
   sessionStorage.setItem(APP_EXP_KEY,String(new Date(payload.expires_at).getTime()));
   sessionStorage.setItem(APP_META_KEY,JSON.stringify(payload));
+  sessionStorage.setItem(APP_USER_KEY,userId);
   return payload;
 }
 
@@ -613,7 +615,7 @@ function renderShell(user,title){
   const adminToggle=document.getElementById('adminMenuToggle');
   const adminMenu=document.getElementById('adminMenu');
   if(adminToggle){adminToggle.onclick=()=>{const open=adminMenu.classList.toggle('open');adminToggle.setAttribute('aria-expanded',open?'true':'false');auditLater('UI_CLICK','NAV',null,{control:'ADMINISTRARE',open})};if(document.querySelector(`#adminMenuItems a[href="${active}"]`)||active==='admin.html'||active==='archived-members.html'||active==='csg-libere.html')adminMenu.classList.add('open')}
-  document.addEventListener('click',e=>{const el=e.target.closest('a,button');if(!el||el.id==='logout')return;const text=(el.innerText||el.getAttribute('aria-label')||el.getAttribute('title')||'').trim().replace(/\s+/g,' ');if(!text)return;auditLater('UI_CLICK',el.tagName==='A'?'NAV':'UI',null,{control:text.slice(0,120),href:el.getAttribute('href')||null,page:location.pathname})},{capture:true});document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
+document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
   // renderShell replaces body contents, so restore theme-specific canvas layers after the shell is rebuilt.
   igplsSyncUmePetals();
   igplsSyncWinterSnow();
