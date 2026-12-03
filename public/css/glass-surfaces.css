@@ -52,7 +52,7 @@ html[data-theme] .login-shell{
   position:relative!important;z-index:2!important;
   background:transparent!important;background-color:transparent!important;
 }
-/* Do not create a new app-shell stacking context: backdrop-filter must sample the canvas. */
+/* Keep surface backgrounds transparent; the final layer guard raises app roots above the canvas. */
 html[data-theme] .app-shell,
 html[data-theme] .main,
 html[data-theme] .content,
