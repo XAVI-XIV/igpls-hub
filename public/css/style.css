@@ -941,3 +941,89 @@ html[data-theme="ume"] .swatch-ume{background:linear-gradient(135deg,#271d2b 0 5
 }
 html[data-theme="ume"] .app-shell{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.igpls-ume-petals{display:none!important}}
+
+/* Ume frost and canvas stacking correction */
+html[data-theme="ume"] .app-shell{
+  position:relative;
+  z-index:auto;
+  background:transparent;
+}
+html[data-theme="ume"] .main{
+  position:relative;
+  z-index:1;
+  min-width:0;
+  background:transparent;
+}
+html[data-theme="ume"] .sidebar{
+  position:sticky;
+  z-index:2;
+  background:rgba(31,23,36,.58);
+  border-color:rgba(217,139,183,.17);
+  backdrop-filter:blur(28px) saturate(135%);
+  -webkit-backdrop-filter:blur(28px) saturate(135%);
+}
+html[data-theme="ume"] .topbar{
+  background:rgba(39,29,44,.48);
+  border-color:rgba(217,139,183,.14);
+  backdrop-filter:blur(26px) saturate(140%);
+  -webkit-backdrop-filter:blur(26px) saturate(140%);
+}
+html[data-theme="ume"] .content,
+html[data-theme="ume"] .main,
+html[data-theme="ume"] .app-shell{
+  background-color:transparent;
+}
+html[data-theme="ume"] .card,
+html[data-theme="ume"] .login-card,
+html[data-theme="ume"] .admin-action,
+html[data-theme="ume"] .uniform-item,
+html[data-theme="ume"] .check-row,
+html[data-theme="ume"] .member-picker{
+  background:rgba(38,28,43,.46);
+  border-color:rgba(217,139,183,.17);
+  box-shadow:0 12px 34px rgba(10,4,12,.16);
+  backdrop-filter:blur(24px) saturate(140%);
+  -webkit-backdrop-filter:blur(24px) saturate(140%);
+}
+html[data-theme="ume"] .stat,
+html[data-theme="ume"] .kv .item{
+  background:rgba(35,25,40,.44);
+  border-color:rgba(217,139,183,.15);
+  backdrop-filter:blur(22px) saturate(135%);
+  -webkit-backdrop-filter:blur(22px) saturate(135%);
+}
+html[data-theme="ume"] .card.soft,
+html[data-theme="ume"] .soft{
+  background:rgba(45,32,49,.28);
+}
+html[data-theme="ume"] .table-wrap{
+  background:rgba(28,20,33,.32);
+  border-color:rgba(217,139,183,.14);
+  backdrop-filter:blur(18px) saturate(130%);
+  -webkit-backdrop-filter:blur(18px) saturate(130%);
+}
+html[data-theme="ume"] .settings-popover,
+html[data-theme="ume"] .modal{
+  background:rgba(33,24,38,.78);
+  border-color:rgba(217,139,183,.22);
+  backdrop-filter:blur(28px) saturate(145%);
+  -webkit-backdrop-filter:blur(28px) saturate(145%);
+}
+html[data-theme="ume"] .field input,
+html[data-theme="ume"] .field select,
+html[data-theme="ume"] .field textarea,
+html[data-theme="ume"] .toolbar input,
+html[data-theme="ume"] .toolbar select{
+  background:rgba(21,15,25,.38);
+  border-color:rgba(217,139,183,.18);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+html[data-theme="ume"] .igpls-ume-petals{
+  z-index:0;
+  opacity:.86;
+}
+html[data-theme="ume"] .sidebar,
+html[data-theme="ume"] .main{
+  isolation:isolate;
+}
