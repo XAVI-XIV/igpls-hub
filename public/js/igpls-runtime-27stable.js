@@ -1,90 +1,58 @@
 window.IGPLS_MODULES=Object.create(null);
 
-/* IGPLS particle engine v2: one canvas and one lifecycle for all themes. */
+/* IGPLS surface particle layer v3: CSS-driven details inside controls and panels. */
 const IGPLS_THEME_KEY='igpls.theme';
 const IGPLS_THEMES=['ume','winter','catacomb'];
-const igplsParticleReduced=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)')}catch{return {matches:false}}})();
-let igplsParticleCanvas=null,igplsParticleContext=null,igplsParticleItems=[],igplsParticleFrame=0,igplsParticleLast=0,igplsParticleTheme='',igplsParticleWidth=1,igplsParticleHeight=1,igplsParticleDpr=1,igplsParticleWarned=false;
-function igplsParticleConfig(theme){
-  if(theme==='winter')return {count:46,fall:[18,36],sway:[5,16],size:[2.2,5.2],alpha:[.38,.76],spin:.32};
-  if(theme==='catacomb')return {count:38,fall:[4,13],sway:[2,8],size:[.8,2.8],alpha:[.18,.46],spin:.12};
-  return {count:38,fall:[15,29],sway:[9,23],size:[8,17],alpha:[.32,.66],spin:.62};
-}
-function igplsParticleRand(r){return r[0]+Math.random()*(r[1]-r[0])}
+const igplsParticleSurfaceSelector='.card,.admin-action,.stat,.table-wrap,.uniform-item,.check-row,.member-picker,.primary,.ghost,.secondary,.theme-choice,.quick-link,.home-discord-banner,.settings-popover,.modal,.login-card,.admin-menu-toggle,.settings-toggle,.logout';
 function igplsParticleThemeNow(){const t=document.documentElement.dataset.theme;return IGPLS_THEMES.includes(t)?t:'winter'}
-function igplsParticleEnsure(){
-  if(!document.body)return false;
-  try{
-    if(!igplsParticleCanvas){
-      const c=document.createElement('canvas');c.className='igpls-particle-layer';
-      c.setAttribute('aria-hidden','true');c.setAttribute('role','presentation');c.setAttribute('tabindex','-1');
-      const ctx=c.getContext('2d',{alpha:true,desynchronized:true});if(!ctx)return false;
-      igplsParticleCanvas=c;igplsParticleContext=ctx;
-    }
-    if(igplsParticleCanvas.parentElement!==document.body)document.body.appendChild(igplsParticleCanvas);
-    return true;
-  }catch(e){if(!igplsParticleWarned){igplsParticleWarned=true;console.warn('[IGPLS particles] Canvas unavailable; app continues.',e)}return false}
+function igplsParticleEnsureSurface(el){
+  if(!(el instanceof Element)||!el.matches(igplsParticleSurfaceSelector)||el.querySelector(':scope > .igpls-surface-particles'))return;
+  const style=getComputedStyle(el);
+  el.classList.add('igpls-particle-surface');
+  if(style.position==='static')el.classList.add('igpls-particle-positioned');
+  const layer=document.createElement('span');layer.className='igpls-surface-particles';layer.setAttribute('aria-hidden','true');
+  layer.innerHTML='<span class="igpls-particle-drift igpls-particle-drift--a"></span><span class="igpls-particle-drift igpls-particle-drift--b"></span>';
+  el.prepend(layer);
 }
-function igplsParticleResize(){
-  if(!igplsParticleCanvas||!igplsParticleContext)return;
-  igplsParticleWidth=Math.max(1,innerWidth||document.documentElement.clientWidth||1);
-  igplsParticleHeight=Math.max(1,innerHeight||document.documentElement.clientHeight||1);
-  igplsParticleDpr=Math.min(Math.max(devicePixelRatio||1,1),1.5);
-  igplsParticleCanvas.width=Math.round(igplsParticleWidth*igplsParticleDpr);
-  igplsParticleCanvas.height=Math.round(igplsParticleHeight*igplsParticleDpr);
-  igplsParticleCanvas.style.width=igplsParticleWidth+'px';igplsParticleCanvas.style.height=igplsParticleHeight+'px';
-  igplsParticleContext.setTransform(igplsParticleDpr,0,0,igplsParticleDpr,0,0);
-  const c=igplsParticleConfig(igplsParticleTheme);
-  igplsParticleItems=Array.from({length:c.count},()=>({x:Math.random()*igplsParticleWidth,y:Math.random()*igplsParticleHeight,size:igplsParticleRand(c.size),opacity:igplsParticleRand(c.alpha),fall:igplsParticleRand(c.fall),sway:igplsParticleRand(c.sway),phase:Math.random()*Math.PI*2,rotation:Math.random()*Math.PI*2,spin:(Math.random()-.5)*c.spin,shape:Math.floor(Math.random()*5),tone:Math.random()}));
+function igplsParticleSync(root=document.body){
+  if(!root)return;
+  if(root instanceof Element)igplsParticleEnsureSurface(root);
+  root.querySelectorAll?.(igplsParticleSurfaceSelector).forEach(igplsParticleEnsureSurface);
 }
-function igplsParticleDraw(ctx,p){
-  if(igplsParticleTheme==='ume'){
-    const w=p.size*(.42+(p.shape%3)*.12),h=p.size*(.72+(p.shape%2)*.22),color=p.tone>.72?'255,229,240':p.tone>.36?'226,158,195':'188,112,159';
-    ctx.fillStyle='rgba('+color+','+p.opacity+')';ctx.beginPath();ctx.moveTo(0,-h);ctx.bezierCurveTo(w,-h*.58,w*.92,h*.32,0,h);ctx.bezierCurveTo(-w*.92,h*.32,-w,-h*.58,0,-h);ctx.fill();
-    if(p.shape===1||p.shape===4){ctx.strokeStyle='rgba(255,239,246,'+(p.opacity*.42)+')';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(0,-h*.62);ctx.quadraticCurveTo(w*.08,0,0,h*.62);ctx.stroke()}
-  }else if(igplsParticleTheme==='winter'){
-    const r=p.size,arms=p.shape===1?8:6;ctx.strokeStyle='rgba(235,248,255,'+p.opacity+')';ctx.lineWidth=Math.max(.65,r*.22);ctx.lineCap='round';ctx.beginPath();
-    for(let i=0;i<arms;i++){const a=i*Math.PI*2/arms,dx=Math.cos(a),dy=Math.sin(a),len=r*(p.shape===3?1.35:1.65),bx=dx*len*.62,by=dy*len*.62;ctx.moveTo(0,0);ctx.lineTo(dx*len,dy*len);for(const side of [-1,1]){const b=a+side*.78;ctx.moveTo(bx,by);ctx.lineTo(bx+Math.cos(b)*r*.62,by+Math.sin(b)*r*.62)}}
-    ctx.stroke();ctx.fillStyle='rgba(255,255,255,'+(p.opacity*.72)+')';ctx.beginPath();ctx.arc(0,0,Math.max(.35,r*.16),0,Math.PI*2);ctx.fill();
-  }else{
-    const color=p.tone>.82?'215,217,224':p.tone>.48?'145,150,160':'91,96,106';ctx.fillStyle='rgba('+color+','+p.opacity+')';ctx.beginPath();ctx.ellipse(0,0,p.size*(.72+(p.shape%3)*.36),p.size*(.55+(p.shape%2)*.28),p.rotation*.18,0,Math.PI*2);ctx.fill();
-    if(p.tone>.94){ctx.fillStyle='rgba(235,230,232,'+(p.opacity*.55)+')';ctx.beginPath();ctx.arc(p.size*1.6,-p.size*.5,Math.max(.35,p.size*.28),0,Math.PI*2);ctx.fill()}
+function igplsParticleSetTheme(theme=igplsParticleThemeNow()){
+  const next=IGPLS_THEMES.includes(theme)?theme:'winter';
+  document.documentElement.dataset.theme=next;
+  igplsParticleSync();
+  return next;
+}
+function igplsSetTheme(theme){
+  const next=IGPLS_THEMES.includes(theme)?theme:'ume';
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem(IGPLS_THEME_KEY,next)}catch{}
+  igplsParticleSync();
+  return next;
+}
+function igplsLoadTheme(){
+  let saved='winter';
+  try{const v=localStorage.getItem(IGPLS_THEME_KEY);if(IGPLS_THEMES.includes(v))saved=v}catch{}
+  document.documentElement.dataset.theme=saved;
+  return saved;
+}
+igplsLoadTheme();
+window.IGPLS_THEME={setTheme:igplsSetTheme,getTheme:igplsParticleThemeNow};
+const igplsParticleObserver=new MutationObserver(records=>{
+  for(const record of records){
+    if(record.type==='childList')record.addedNodes.forEach(node=>{if(node instanceof Element)igplsParticleSync(node)});
+    else if(record.type==='attributes')igplsParticleEnsureSurface(record.target);
   }
-}
-function igplsParticleRender(){
-  const ctx=igplsParticleContext;if(!ctx||!igplsParticleCanvas)return;
-  ctx.clearRect(0,0,igplsParticleWidth,igplsParticleHeight);
-  for(const p of igplsParticleItems){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);igplsParticleDraw(ctx,p);ctx.restore()}
-}
-function igplsParticleStop(){if(igplsParticleFrame)cancelAnimationFrame(igplsParticleFrame);igplsParticleFrame=0;igplsParticleLast=0}
-function igplsParticleTick(now){
-  igplsParticleFrame=0;if(!igplsParticleCanvas||!igplsParticleContext||document.hidden)return;
-  const theme=igplsParticleThemeNow();if(theme!==igplsParticleTheme){igplsParticleSetTheme(theme);return}
-  if(igplsParticleReduced.matches){igplsParticleRender();return}
-  const dt=igplsParticleLast?Math.min(Math.max((now-igplsParticleLast)/1000,0),.05):0;igplsParticleLast=now;
-  for(const p of igplsParticleItems){p.phase+=dt*.55;p.rotation+=p.spin*dt;p.y+=p.fall*dt;p.x+=(Math.sin(p.phase)*p.sway+Math.cos(p.phase*.63)*2.1)*dt;if(p.y>igplsParticleHeight+30){p.y=-30;p.x=Math.random()*igplsParticleWidth}if(p.x<-35)p.x=igplsParticleWidth+25;else if(p.x>igplsParticleWidth+35)p.x=-25}
-  igplsParticleRender();igplsParticleFrame=requestAnimationFrame(igplsParticleTick);
-}
-function igplsParticleStart(){
-  try{
-    if(!igplsParticleEnsure())return;igplsParticleCanvas.style.display='block';
-    const theme=igplsParticleThemeNow();if(theme!==igplsParticleTheme||!igplsParticleItems.length){igplsParticleTheme=theme;igplsParticleResize()}
-    if(document.hidden||igplsParticleReduced.matches){igplsParticleStop();igplsParticleRender();return}
-    if(!igplsParticleFrame){igplsParticleLast=0;igplsParticleFrame=requestAnimationFrame(igplsParticleTick)}
-  }catch(e){if(!igplsParticleWarned){igplsParticleWarned=true;console.warn('[IGPLS particles] Animation stopped safely; app continues.',e)}igplsParticleStop()}
-}
-function igplsParticleSetTheme(theme=igplsParticleThemeNow()){igplsParticleStop();igplsParticleTheme=IGPLS_THEMES.includes(theme)?theme:'winter';igplsParticleItems=[];igplsParticleStart()}
-function igplsParticleSync(){igplsParticleStart()}
-function igplsSetTheme(theme){const next=IGPLS_THEMES.includes(theme)?theme:'ume';document.documentElement.dataset.theme=next;try{localStorage.setItem(IGPLS_THEME_KEY,next)}catch{}igplsParticleSetTheme(next);return next}
-function igplsLoadTheme(){let saved='winter';try{const v=localStorage.getItem(IGPLS_THEME_KEY);if(IGPLS_THEMES.includes(v))saved=v}catch{}document.documentElement.dataset.theme=saved;return saved}
-igplsLoadTheme();window.IGPLS_THEME={setTheme:igplsSetTheme,getTheme:igplsParticleThemeNow};
-window.addEventListener('resize',()=>{try{if(!igplsParticleCanvas)return;igplsParticleResize();igplsParticleRender();if(!document.hidden&&!igplsParticleReduced.matches&&!igplsParticleFrame)igplsParticleFrame=requestAnimationFrame(igplsParticleTick)}catch(e){if(!igplsParticleWarned){igplsParticleWarned=true;console.warn('[IGPLS particles] Resize skipped safely.',e)}}},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)igplsParticleStop();else igplsParticleSync()});
-const igplsParticleObserver=new MutationObserver(()=>{const t=igplsParticleThemeNow();if(t!==igplsParticleTheme)igplsParticleSetTheme(t)});
-igplsParticleObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-const igplsParticleMotionChanged=()=>{if(igplsParticleReduced.matches){igplsParticleStop();igplsParticleRender()}else igplsParticleSync()};
-if(igplsParticleReduced.addEventListener)igplsParticleReduced.addEventListener('change',igplsParticleMotionChanged);else if(igplsParticleReduced.addListener)igplsParticleReduced.addListener(igplsParticleMotionChanged);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',igplsParticleSync,{once:true});else igplsParticleSync();
+});
+if(document.body){
+  igplsParticleSync();
+  igplsParticleObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+}else document.addEventListener('DOMContentLoaded',()=>{
+  igplsParticleSync();
+  igplsParticleObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+},{once:true});
 
 window.IGPLS_MODULES['auth-core']=(()=>{
 
