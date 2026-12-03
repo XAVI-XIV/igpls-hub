@@ -14,13 +14,14 @@
 <script>
 (async()=>{
   const {bootApp,setContent,esc,fmtDate,statusPill,DEMO}=window.IGPLS_MODULES.app;
-  const {getMemberById}=window.IGPLS_MODULES.db;
+  const {getMembers}=window.IGPLS_MODULES.db;
   const user=await bootApp('Fișa membrului');
   if(!user)return;
   const id=new URLSearchParams(location.search).get('id');
   if(!id){setContent('<div class="card"><h2>Membru nespecificat</h2><p class="muted">Alege un membru din lista personalului.</p><a class="ghost" href="members.html">Înapoi la membri</a></div>');return;}
   try{
-    const member=DEMO&&user.member?.id===id?user.member:await getMemberById(id);
+    const roster=DEMO?[user.member]:await getMembers({activeOnly:true});
+    const member=roster.find(x=>String(x.id)===String(id));
     if(!member||member.status==='Arhivat'){setContent('<div class="card"><h2>Membrul nu a fost găsit</h2><p class="muted">Fișa nu este disponibilă sau membrul nu mai este activ.</p><a class="ghost" href="members.html">Înapoi la membri</a></div>');return;}
     const licenses=Array.isArray(member.licenses)?member.licenses:[];
     const licenseList=licenses.map(x=>'<div class="list-item"><div><strong>'+esc(x.license?.name||'Licență')+'</strong><div class="muted">'+(x.expires_at?'Expiră '+fmtDate(x.expires_at):'Fără expirare')+'</div></div><span class="pill '+(x.display_status==='Expirat'?'danger':'success')+'">'+esc(x.display_status||'Activ')+'</span></div>').join('');
