@@ -3,6 +3,8 @@ const IGPLS_THEME_KEY='igpls.theme';
 const IGPLS_THEMES=['ume','winter','catacomb'];
 let igplsUmeCanvas=null,igplsUmeCtx=null,igplsUmePetals=[],igplsUmeFrame=0,igplsUmeLast=0,igplsUmeResizeHandler=null;
 const igplsUmeReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function igplsParticleHost(){return document.querySelector('.app-shell')||document.body}
+function igplsAttachParticleCanvas(canvas){const host=igplsParticleHost();if(host===document.body)host.appendChild(canvas);else host.insertBefore(canvas,host.firstChild)}
 function igplsStopUmePetals(){
   if(igplsUmeFrame)cancelAnimationFrame(igplsUmeFrame);
   igplsUmeFrame=0;
@@ -14,11 +16,11 @@ function igplsStopUmePetals(){
 function igplsStartUmePetals(){
   if(!['ume','catacomb'].includes(document.documentElement.dataset.theme)||igplsUmeReducedMotion.matches||!document.body)return;
   // renderShell rebuilds body.innerHTML; restore the existing canvas if that detached it.
-  if(igplsUmeCanvas&&!igplsUmeCanvas.isConnected)document.body.appendChild(igplsUmeCanvas);
+  if(igplsUmeCanvas&&!igplsUmeCanvas.isConnected)igplsAttachParticleCanvas(igplsUmeCanvas);
   if(igplsUmeCanvas)return;
   const canvas=document.createElement('canvas');
   canvas.className='igpls-ume-petals';canvas.setAttribute('aria-hidden','true');canvas.setAttribute('role','presentation');
-  document.body.appendChild(canvas);
+  igplsAttachParticleCanvas(canvas);
   igplsUmeCanvas=canvas;igplsUmeCtx=canvas.getContext('2d',{alpha:true});
   if(!igplsUmeCtx){canvas.remove();igplsUmeCanvas=null;return}
   const ctx=igplsUmeCtx;
@@ -100,11 +102,11 @@ function igplsStopWinterSnow(){
 }
 function igplsStartWinterSnow(){
   if(document.documentElement.dataset.theme!=='winter'||igplsUmeReducedMotion.matches||!document.body)return;
-  if(igplsWinterCanvas&&!igplsWinterCanvas.isConnected)document.body.appendChild(igplsWinterCanvas);
+  if(igplsWinterCanvas&&!igplsWinterCanvas.isConnected)igplsAttachParticleCanvas(igplsWinterCanvas);
   if(igplsWinterCanvas)return;
   const canvas=document.createElement('canvas');
   canvas.className='igpls-winter-snow';canvas.setAttribute('aria-hidden','true');canvas.setAttribute('role','presentation');
-  document.body.appendChild(canvas);igplsWinterCanvas=canvas;igplsWinterCtx=canvas.getContext('2d',{alpha:true});
+  igplsAttachParticleCanvas(canvas);igplsWinterCanvas=canvas;igplsWinterCtx=canvas.getContext('2d',{alpha:true});
   if(!igplsWinterCtx){canvas.remove();igplsWinterCanvas=null;return}
   const ctx=igplsWinterCtx;
   const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,1.5),w=window.innerWidth,h=window.innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};
