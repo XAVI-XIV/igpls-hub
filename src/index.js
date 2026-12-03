@@ -3,7 +3,6 @@ var index_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const response = await env.ASSETS.fetch(request);
-    if (!response.ok) return response;
     const headers = new Headers(response.headers);
     headers.set("X-Content-Type-Options", "nosniff");
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -11,7 +10,7 @@ var index_default = {
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     if (url.protocol === "https:") headers.set("Strict-Transport-Security", "max-age=31536000");
     if (url.pathname.endsWith(".js")) headers.set("Content-Type", "text/javascript; charset=utf-8");
-    if (url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith("config.js")) {
+    if (!response.ok || url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith("config.js")) {
       headers.set("Cache-Control", "no-store");
     } else if (url.pathname.endsWith("igpls-runtime-27stable.js")) {
       headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
