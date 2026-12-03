@@ -12,7 +12,10 @@ function igplsStopUmePetals(){
   igplsUmeCanvas=null;igplsUmeCtx=null;igplsUmePetals=[];igplsUmeLast=0;
 }
 function igplsStartUmePetals(){
-  if(document.documentElement.dataset.theme!=='ume'||igplsUmeReducedMotion.matches||!document.body||igplsUmeCanvas)return;
+  if(document.documentElement.dataset.theme!=='ume'||igplsUmeReducedMotion.matches||!document.body)return;
+  // renderShell rebuilds body.innerHTML; restore the existing canvas if that detached it.
+  if(igplsUmeCanvas&&!igplsUmeCanvas.isConnected)document.body.appendChild(igplsUmeCanvas);
+  if(igplsUmeCanvas)return;
   const canvas=document.createElement('canvas');
   canvas.className='igpls-ume-petals';canvas.setAttribute('aria-hidden','true');canvas.setAttribute('role','presentation');
   document.body.appendChild(canvas);
@@ -517,6 +520,8 @@ function renderShell(user,title){
   const adminMenu=document.getElementById('adminMenu');
   if(adminToggle){adminToggle.onclick=()=>{const open=adminMenu.classList.toggle('open');adminToggle.setAttribute('aria-expanded',open?'true':'false');auditLater('UI_CLICK','NAV',null,{control:'ADMINISTRARE',open})};if(document.querySelector(`#adminMenuItems a[href="${active}"]`)||active==='admin.html'||active==='archived-members.html'||active==='csg-libere.html')adminMenu.classList.add('open')}
   document.addEventListener('click',e=>{const el=e.target.closest('a,button');if(!el||el.id==='logout')return;const text=(el.innerText||el.getAttribute('aria-label')||el.getAttribute('title')||'').trim().replace(/\s+/g,' ');if(!text)return;auditLater('UI_CLICK',el.tagName==='A'?'NAV':'UI',null,{control:text.slice(0,120),href:el.getAttribute('href')||null,page:location.pathname})},{capture:true});document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
+  // renderShell replaces the body contents, which can detach the early-created Ume canvas.
+  igplsSyncUmePetals();
 }
 async function applyBlackout(user){
   if(DEMO||!supabase)return;
