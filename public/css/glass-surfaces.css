@@ -131,3 +131,58 @@ html[data-theme] .sidebar-bottom{
     background-color:var(--panel)!important;
   }
 }
+
+/* Particle depth correction: particles are part of the background, never an overlay. */
+html[data-theme] body::before{z-index:0!important}
+html[data-theme] .igpls-ume-petals,
+html[data-theme] .igpls-winter-snow{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1!important;
+  pointer-events:none!important;
+  opacity:.62!important;
+}
+html[data-theme] .app-shell{
+  position:relative!important;
+  z-index:2!important;
+  background:transparent!important;
+}
+/* Bring all themes to a similar medium-translucent glass level. */
+html[data-theme="ume"]{
+  --glass-card:rgba(48,35,54,.52);
+  --glass-card-soft:rgba(42,31,49,.42);
+  --glass-sidebar:rgba(38,28,44,.58);
+  --glass-topbar:rgba(43,32,49,.52);
+  --glass-stat:rgba(42,31,49,.44);
+  --glass-input:rgba(24,17,29,.42);
+}
+html[data-theme="winter"]{
+  --glass-card:rgba(205,229,242,.24);
+  --glass-card-soft:rgba(205,229,242,.16);
+  --glass-sidebar:rgba(29,46,61,.52);
+  --glass-topbar:rgba(35,54,70,.46);
+  --glass-stat:rgba(198,225,240,.20);
+  --glass-input:rgba(15,29,41,.40);
+}
+html[data-theme="catacomb"]{
+  --glass-card:rgba(19,18,22,.56);
+  --glass-card-soft:rgba(18,17,21,.44);
+  --glass-sidebar:rgba(8,8,11,.62);
+  --glass-topbar:rgba(9,9,12,.54);
+  --glass-stat:rgba(16,15,19,.46);
+  --glass-input:rgba(5,5,8,.42);
+}
+/* Make interactive tiles and secondary buttons participate in the same glass layer. */
+html[data-theme] .admin-action,
+html[data-theme] .quick-action,
+html[data-theme] .shortcut-card,
+html[data-theme] .section-card,
+html[data-theme] .event-card,
+html[data-theme] .notice-card,
+html[data-theme] .permission-card{
+  background:var(--glass-card)!important;
+  background-image:none!important;
+  border-color:var(--glass-border)!important;
+  backdrop-filter:blur(22px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(125%)!important;
+}
