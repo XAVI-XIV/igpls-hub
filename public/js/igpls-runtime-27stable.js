@@ -119,24 +119,9 @@ function igplsParticleApplyTheme(){
   if(!document.hidden){igplsParticleLast=0;igplsParticleFrame=requestAnimationFrame(igplsParticleTick)}
 }
 function igplsParticleSync(){
-  if(!document.body)return;
-  if(!igplsParticleObserver){
-    igplsParticleObserver=new MutationObserver(()=>igplsParticleSync());
-    igplsParticleObserver.observe(document.documentElement,{childList:true,subtree:true});
-  }
-  if(!igplsParticleThemeObserver){
-    igplsParticleThemeObserver=new MutationObserver(()=>{const t=document.documentElement.dataset.theme||'winter';if(t!==igplsParticleTheme)igplsParticleApplyTheme();else igplsParticleSync()});
-    igplsParticleThemeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  }
-  if(!igplsParticleHost()){
-    igplsParticleStopFrame();
-    if(igplsParticleCanvas?.parentElement)igplsParticleCanvas.remove();
-    return;
-  }
-  if(igplsParticleMotion.matches){igplsParticleStopFrame();if(igplsParticleCanvas)igplsParticleCanvas.style.display='none';return}
-  const theme=document.documentElement.dataset.theme||'winter';
-  if(theme!==igplsParticleTheme||!igplsParticleFrame&&!document.hidden)igplsParticleApplyTheme();
-  else igplsParticleEnsureCanvas();
+  igplsParticleStopFrame();
+  if(igplsParticleCanvas?.parentElement)igplsParticleCanvas.remove();
+  igplsParticleCanvas=null;igplsParticleCtx=null;igplsParticles=[];
 }
 function igplsParticleStop(){igplsParticleStopFrame();if(igplsParticleCanvas)igplsParticleCanvas.style.display='none'}
 function igplsStopUmePetals(){igplsParticleStop()}
