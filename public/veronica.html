@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .veronica-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+    .veronica-tabs button{border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--text);border-radius:10px;padding:10px 14px}
+    .veronica-tabs button.active{background:rgba(73,215,255,.10);border-color:rgba(73,215,255,.35);color:#d8fbff}
+    .toolbar-end{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+    .table input,.table select{padding:8px 9px;border-radius:9px;border:1px solid var(--border);background:#080e14;color:var(--text);min-width:0;width:100%}
+    .table input[type=number]{max-width:110px}
+    .table input[type=checkbox]{width:auto;transform:scale(1.15)}
+    .switch-row{display:flex;align-items:center;gap:9px}
+    .rank-name{min-width:180px}
+    .rank-level{width:90px}
+    .rank-salary{width:130px}
+    .danger-zone{border-color:rgba(255,107,129,.24)}
+    .notice{margin-top:12px}
+    @media(max-width:700px){.rank-name{min-width:140px}.rank-salary{width:110px}}
+  </style>
+<link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Veronica</title></head>
+<body>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js"></script>
+<script>
+(async()=>{
+const {bootApp, setContent, esc, money, fmtDate, roleCan}=window.IGPLS_MODULES['app'];
+
+  const {supabase, isConfigured}=window.IGPLS_MODULES['supabase'];
+
+
+  const user = await bootApp('VERONICA-SYSTEM');
+  if (!user) throw new Error('Not authenticated');
+
+  if (!roleCan(user, 'HUB_ADMIN')) {
+    setContent(`
+      <div class="card">
+        <div class="eyebrow">VERONICA-SYSTEM</div>
+        <h2>Acces restricționat</h2>
+        <p class="muted">Acest modul este disponibil exclusiv echipei HUB ADMIN.</p>
+      </div>`);
+  } else if (!isConfigured || !supabase) {
+    setContent(`
+      <div class="card">
+        <div class="eyebrow">VERONICA-SYSTEM</div>
+        <h2>Supabase neconfigurat</h2>
+        <p class="muted">Completează config.js cu URL-ul și publishable key-ul Supabase. Pentru preview demo, setează demoMode: true.</p>
+      </div>`);
+  } else {
+    const state = { ranks: [], accounts: [], members: [], settings: { blackout_enabled:false, blackout_message:'PLEASE CONTACT THE ADMINISTRATIVE TEAM.' }, activeTab:'ranks' };
+
+    const roleOptions = ['MEMBER','SUPERVISOR','COMMAND','HUB_ADMIN'];
+    const staffRoles = new Set(['SUPERVISOR','COMMAND','HUB_ADMIN']);
+
+    function notice(msg, kind='info') {
+      return `<div class="alert ${kind === 'error' ? 'error' : 'info'} notice">${esc(msg)}</div>`;
+    }
+
+    async function loadAll() {
+      const [ranksRes, accountsRes, membersRes, settingsRes] = await Promise.all([
+        supabase.from('ranks').select('id,name,job_level,salary,active').order('job_level', {ascending:true}),
+        supabase.from('user_accounts').select('id,auth_user_id,member_id,role,enabled,created_at').order('created_at', {ascending:true}),
+        supabase.from('members').select('id,csg,full_name,short_name,rank_id,status').order('csg', {ascending:true}),
+        supabase.from('system_settings').select('id,blackout_enabled,blackout_message').eq('id',1).maybeSingle()
+      ]);
+
+      for (const res of [ranksRes, accountsRes, membersRes]) if (res.error) throw res.error;
+      if (settingsRes.error) throw settingsRes.error;
+
+      state.ranks = ranksRes.data || [];
+      state.accounts = accountsRes.data || [];
+      state.members = membersRes.data || [];
+      state.settings = settingsRes.data || {id:1, blackout_enabled:false, blackout_message:'PLEASE CONTACT THE ADMINISTRATIVE TEAM.'};
+    }
+
+    function memberName(account) {
+      const m = state.members.find(x => x.id === account.member_id);
+      return m ? `${m.full_name} (${m.csg})` : `Membru necunoscut (${account.member_id})`;
+    }
+
+    function render() {
+      const content = document.getElementById('pageContent');
+      content.innerHTML = `
+        <div class="hero">
+          <div>
+            <div class="eyebrow">IGPLS-HUB • SYSTEM CONTROL</div>
+            <h1>VERONICA-SYSTEM</h1>
+            <p>Configurarea centrală a hub-ului. Modificările sunt aplicate numai după salvare.</p>
+          </div>
+        </div>
+
+        <div class="veronica-tabs">
+          <button class="${state.activeTab==='ranks'?'active':''}" data-tab="ranks">🎖 Ranguri & salarii</button>
+          <button class="${state.activeTab==='admins'?'active':''}" data-tab="admins">👑 Echipa administrativă</button>
+          <button class="${state.activeTab==='blackout'?'active':''}" data-tab="blackout">⬛ BLACKOUT</button>
+        </div>
+
+        <div id="veronicaPanel"></div>`;
+
+      document.querySelectorAll('[data-tab]').forEach(btn => btn.onclick = () => { state.activeTab = btn.dataset.tab; render(); });
+      renderPanel();
+    }
+
+    function renderPanel() {
+      const panel = document.getElementById('veronicaPanel');
+      if (state.activeTab === 'ranks') renderRanks(panel);
+      if (state.activeTab === 'admins') renderAdmins(panel);
+      if (state.activeTab === 'blackout') renderBlackout(panel);
+    }
+
+    function renderRanks(panel) {
+      const rows = state.ranks.map((r, i) => `
+        <tr data-rank-row="${r.id}">
+          <td><input class="rank-name" data-rank-name value="${esc(r.name)}"></td>
+          <td><input class="rank-level" data-rank-level type="number" min="1" max="8" value="${Number(r.job_level)}"></td>
+          <td><input class="rank-salary" data-rank-salary type="number" min="0" step="0.01" value="${Number(r.salary || 0)}"></td>
+          <td><label class="switch-row"><input data-rank-active type="checkbox" ${r.active ? 'checked':''}><span>${r.active ? 'Activ' : 'Inactiv'}</span></label></td>
+          <td><span class="pill info">Nivel ${Number(r.job_level)}</span></td>
+        </tr>`).join('');
+
+      panel.innerHTML = `
+        <div class="card">
+          <div class="section-title"><div><h2>Set ranks</h2><span>Numele, nivelul și salariul sunt sursa de adevăr pentru dashboard.</span></div></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Rank</th><th>Job level</th><th>Salariu</th><th>Status</th><th></th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5"><div class="empty">Nu există ranguri.</div></td></tr>`}</tbody>
+            </table>
+          </div>
+          <div class="toolbar-end">
+            <button class="ghost" id="reloadRanks">Reîncarcă</button>
+            <button class="primary" id="saveRanks" style="width:auto">Salvează modificările</button>
+          </div>
+          <div id="rankNotice"></div>
+        </div>`;
+
+      panel.querySelector('#reloadRanks').onclick = async () => { await refresh(); };
+      panel.querySelector('#saveRanks').onclick = saveRanks;
+      panel.querySelectorAll('[data-rank-active]').forEach(input => input.onchange = () => input.parentElement.querySelector('span').textContent = input.checked ? 'Activ' : 'Inactiv');
+    }
+
+    async function saveRanks() {
+      const rows = [...document.querySelectorAll('[data-rank-row]')];
+      const parsed = [];
+      for (const row of rows) {
+        const id = row.dataset.rankRow;
+        const name = row.querySelector('[data-rank-name]').value.trim();
+        const job_level = Number(row.querySelector('[data-rank-level]').value);
+        const salary = Number(row.querySelector('[data-rank-salary]').value);
+        const active = row.querySelector('[data-rank-active]').checked;
+        if (!name || !Number.isInteger(job_level) || job_level < 1 || job_level > 8 || !Number.isFinite(salary) || salary < 0) {
+          document.getElementById('rankNotice').innerHTML = notice('Verifică numele, nivelul (1–8) și salariul.', 'error');
+          return;
+        }
+        parsed.push({id,name,job_level,salary,active});
+      }
+      const levels = parsed.map(r => r.job_level);
+      if (new Set(levels).size !== levels.length) {
+        document.getElementById('rankNotice').innerHTML = notice('Fiecare job level trebuie să fie unic. Nu poți avea două ranguri cu același nivel.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('saveRanks');
+      btn.disabled = true; btn.textContent = 'Se salvează...';
+      try {
+        for (const r of parsed) {
+          const { error } = await supabase.from('ranks').update({name:r.name, job_level:r.job_level, salary:r.salary, active:r.active}).eq('id',r.id);
+          if (error) throw error;
+          try {
+            const { logAction } = await Promise.resolve(window.IGPLS_MODULES['audit']);
+            await logAction('RANK_UPDATED','RANK',r.id,{name:r.name,job_level:r.job_level,salary:r.salary,active:r.active});
+          } catch {}
+        }
+        document.getElementById('rankNotice').innerHTML = notice('Rangurile și salariile au fost salvate.', 'info');
+        await refresh(false);
+      } catch (e) {
+        console.error(e);
+        document.getElementById('rankNotice').innerHTML = notice(e.message || 'Nu s-au putut salva rangurile.', 'error');
+      } finally {
+        if (document.getElementById('saveRanks')) { document.getElementById('saveRanks').disabled = false; document.getElementById('saveRanks').textContent = 'Salvează modificările'; }
+      }
+    }
+
+    function renderAdmins(panel) {
+      const rows = state.accounts.map(a => `
+        <tr data-account-row="${a.id}">
+          <td><strong>${esc(memberName(a))}</strong></td>
+          <td><span class="pill ${staffRoles.has(a.role) ? 'info' : 'success'}">${esc(a.role)}</span></td>
+          <td>
+            <select data-account-role>
+              ${roleOptions.map(role => `<option value="${role}" ${a.role===role?'selected':''}>${role}</option>`).join('')}
+            </select>
+          </td>
+          <td><label class="switch-row"><input data-account-enabled type="checkbox" ${a.enabled?'checked':''}><span>${a.enabled?'Activ':'Dezactivat'}</span></label></td>
+          <td><small class="muted">${esc(a.auth_user_id)}</small></td>
+        </tr>`).join('');
+
+      panel.innerHTML = `
+        <div class="card">
+          <div class="section-title"><div><h2>Echipa administrativă</h2><span>Atribuie rolul aplicației și activează/dezactivează conturi.</span></div></div>
+          <div class="alert info">Rolul aplicației este separat de rank. Un membru poate rămâne Inspector și totuși poate primi drepturi HUB ADMIN.</div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Membru</th><th>Rol curent</th><th>Rol nou</th><th>Cont</th><th>Auth ID</th></tr></thead>
+              <tbody>${rows || `<tr><td colspan="5"><div class="empty">Nu există user accounts.</div></td></tr>`}</tbody>
+            </table>
+          </div>
+          <div class="toolbar-end">
+            <button class="ghost" id="reloadAdmins">Reîncarcă</button>
+            <button class="primary" id="saveAdmins" style="width:auto">Salvează echipa administrativă</button>
+          </div>
+          <div id="adminNotice"></div>
+        </div>`;
+
+      panel.querySelector('#reloadAdmins').onclick = async () => { await refresh(); };
+      panel.querySelector('#saveAdmins').onclick = saveAdmins;
+      panel.querySelectorAll('[data-account-enabled]').forEach(input => input.onchange = () => input.parentElement.querySelector('span').textContent = input.checked ? 'Activ' : 'Dezactivat');
+    }
+
+    async function saveAdmins() {
+      const rows = [...document.querySelectorAll('[data-account-row]')];
+      const changes = rows.map(row => ({
+        id: row.dataset.accountRow,
+        role: row.querySelector('[data-account-role]').value,
+        enabled: row.querySelector('[data-account-enabled]').checked
+      }));
+
+      const current = state.accounts.find(a => a.auth_user_id === user.auth_user?.id);
+      const own = changes.find(x => x.id === current?.id);
+      if (own && (own.role !== 'HUB_ADMIN' || !own.enabled)) {
+        document.getElementById('adminNotice').innerHTML = notice('Nu îți poți elimina singur ultimul acces HUB ADMIN din această pagină. Desemnează întâi un alt HUB ADMIN.', 'error');
+        return;
+      }
+
+      const remainingAdmins = changes.filter(x => x.role === 'HUB_ADMIN' && x.enabled).length;
+      if (remainingAdmins < 1) {
+        document.getElementById('adminNotice').innerHTML = notice('Trebuie să rămână cel puțin un HUB ADMIN activ.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('saveAdmins'); btn.disabled=true; btn.textContent='Se salvează...';
+      try {
+        for (const c of changes) {
+          const existing=state.accounts.find(a=>a.id===c.id);
+          const {error} = await supabase.from('user_accounts').update({role:c.role,enabled:c.enabled}).eq('id',c.id);
+          if(error) throw error;
+          if(existing && (existing.role!==c.role || existing.enabled!==c.enabled)) {
+            try {
+              const { logAction } = await Promise.resolve(window.IGPLS_MODULES['audit']);
+              await logAction('ACCOUNT_ROLE_UPDATED','USER_ACCOUNT',c.id,{from_role:existing.role,to_role:c.role,from_enabled:existing.enabled,to_enabled:c.enabled});
+            } catch {}
+          }
+        }
+        document.getElementById('adminNotice').innerHTML = notice('Echipa administrativă a fost actualizată.', 'info');
+        await refresh(false);
+      } catch(e) {
+        console.error(e);
+        document.getElementById('adminNotice').innerHTML = notice(e.message || 'Nu s-au putut salva rolurile.', 'error');
+      } finally {
+        if(document.getElementById('saveAdmins')){document.getElementById('saveAdmins').disabled=false;document.getElementById('saveAdmins').textContent='Salvează echipa administrativă';}
+      }
+    }
+
+    function renderBlackout(panel) {
+      const enabled = !!state.settings.blackout_enabled;
+      panel.innerHTML = `
+        <div class="card ${enabled ? 'danger-zone' : ''}">
+          <div class="section-title"><div><h2>BLACKOUT / Maintenance Mode</h2><span>Îngheață interacțiunea pentru membrii care nu fac parte din staff.</span></div><span class="pill ${enabled?'danger':'success'}">${enabled?'ACTIV':'INACTIV'}</span></div>
+          <div class="kv">
+            <div class="item"><div class="k">Status</div><div class="v">${enabled?'BLACKOUT ACTIV':'Hub normal'}</div></div>
+            <div class="item"><div class="k">Cine rămâne activ</div><div class="v">SUPERVISOR / COMMAND / HUB ADMIN</div></div>
+          </div>
+          <div class="field" style="margin-top:16px">
+            <label>Mesaj afișat în blackout</label>
+            <textarea id="blackoutMessage" rows="4">${esc(state.settings.blackout_message || 'PLEASE CONTACT THE ADMINISTRATIVE TEAM.')}</textarea>
+          </div>
+          <div class="toolbar-end">
+            <button class="ghost" id="saveBlackoutMessage">Salvează mesajul</button>
+            <button class="${enabled?'success-btn':'danger-btn'}" id="toggleBlackout">${enabled?'Dezactivează BLACKOUT':'Activează BLACKOUT'}</button>
+          </div>
+          <div class="alert ${enabled?'error':'info'} notice">BLACKOUT nu oprește traficul la nivel de server/DDoS; doar blochează accesul funcțional al utilizatorilor non-staff în aplicație.</div>
+          <div id="blackoutNotice"></div>
+        </div>`;
+
+      panel.querySelector('#saveBlackoutMessage').onclick = saveBlackoutMessage;
+      panel.querySelector('#toggleBlackout').onclick = toggleBlackout;
+    }
+
+    async function saveBlackoutMessage() {
+      const message = document.getElementById('blackoutMessage').value.trim() || 'PLEASE CONTACT THE ADMINISTRATIVE TEAM.';
+      const {error} = await supabase.from('system_settings').upsert({id:1,blackout_message:message},{onConflict:'id'});
+      document.getElementById('blackoutNotice').innerHTML = error ? notice(error.message,'error') : notice('Mesajul BLACKOUT a fost salvat.','info');
+      if(!error) state.settings.blackout_message = message;
+    }
+
+    async function toggleBlackout() {
+      const next = !state.settings.blackout_enabled;
+      if(next && !confirm('Sigur activezi BLACKOUT? Membrii non-staff nu vor putea folosi hub-ul.')) return;
+      const message = document.getElementById('blackoutMessage').value.trim() || 'PLEASE CONTACT THE ADMINISTRATIVE TEAM.';
+      const {error} = await supabase.from('system_settings').upsert({id:1,blackout_enabled:next,blackout_message:message},{onConflict:'id'});
+      if(error){ document.getElementById('blackoutNotice').innerHTML=notice(error.message,'error'); return; }
+      state.settings.blackout_enabled=next; state.settings.blackout_message=message; try { const { logAction } = await Promise.resolve(window.IGPLS_MODULES['audit']); await logAction(next?'BLACKOUT_ENABLED':'BLACKOUT_DISABLED','SYSTEM',null,{message}); } catch {} renderPanel();
+    }
+
+    async function refresh(rerender=true) {
+      try {
+        await loadAll();
+        if(rerender) render(); else renderPanel();
+      } catch(e) {
+        console.error(e);
+        setContent(`<div class="card"><div class="eyebrow">VERONICA-SYSTEM</div><h2>Nu pot încărca datele</h2><p class="muted">${esc(e.message || 'Eroare necunoscută.')}</p></div>`);
+      }
+    }
+
+    await refresh();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/style.css"><link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Events</title></head><body><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js"></script><script>
+(async()=>{
+	const {bootApp, setContent, esc, fmtDateTime, roleCan, DEMO, modal}=window.IGPLS_MODULES['app'];
+
+	const {supabase}=window.IGPLS_MODULES['supabase'];
+
+	const {toast}=window.IGPLS_MODULES['page-utils'];
+
+
+	const u=await bootApp('Evenimente');
+	if(u){
+	  const staff=roleCan(u,'SUPERVISOR','COMMAND','HUB_ADMIN');
+	  let events=[];
+	  async function load(){
+	    setContent('<div class="card"><div class="muted">Se încarcă evenimentele…</div></div>');
+	    try{
+	      if(DEMO){
+	        const now=Date.now();
+	        events=[
+	          {id:'demo1',title:'Ședință Generală',description:'Ședință lunară.',start_at:new Date(now+86400000).toISOString(),end_at:null,location:'Discord',mandatory:true,created_at:new Date().toISOString()},
+	          {id:'demo2',title:'Training SIAT',description:'Antrenament operațional.',start_at:new Date(now+2*86400000).toISOString(),end_at:null,location:'Academie',mandatory:false,created_at:new Date().toISOString()}
+	        ];
+	      }else{
+	        const {data,error}=await supabase.from('events').select('id,title,description,start_at,end_at,location,mandatory,created_at').order('start_at',{ascending:true});
+	        if(error) throw error;
+	        events=data||[];
+	      }
+	      render();
+	    }catch(e){
+	      setContent(`<div class="card"><h2>Evenimentele nu au putut fi încărcate</h2><p class="muted">${esc(e.message||'Eroare necunoscută.')}</p><button class="ghost" id="retryEvents">Reîncearcă</button></div>`);
+	      document.getElementById('retryEvents')?.addEventListener('click',load);
+	    }
+	  }
+	  function render(){
+	    const now=Date.now();
+	    const sorted=[...events].sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
+	    const upcoming=sorted.filter(e=>new Date(e.start_at).getTime()>=now);
+	    const recent=sorted.filter(e=>new Date(e.start_at).getTime()<now).slice(-12).reverse();
+	    const cards=[...upcoming,...recent];
+	    setContent(`<div class="hero"><div><div class="eyebrow">Calendar operațional</div><h1>Evenimente</h1><p>Ședințe, traininguri, operațiuni și programări.</p></div>${staff?'<button class="primary" id="addEvent" style="width:auto">+ Eveniment</button>':''}</div>
+	      <div class="section-title"><h2>${upcoming.length?'Următoarele evenimente':'Evenimente'}</h2><span class="muted">${upcoming.length} viitoare · ${recent.length} recente</span></div>
+	      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">${cards.map(e=>`<div class="card"><div class="actions"><span class="pill ${e.mandatory?'warn':'info'}">${e.mandatory?'OBLIGATORIU':'OPȚIONAL'}</span><span class="muted">${fmtDateTime(e.start_at)}</span></div><h3>${esc(e.title)}</h3><p class="muted">${esc(e.description||'Fără descriere.')}</p><div class="muted">${esc(e.location||'Fără locație')}</div><div class="actions" style="margin-top:14px"><button type="button" class="ghost" data-view="${esc(e.id)}">Detalii</button>${staff?`<button type="button" class="danger-btn" data-del="${esc(e.id)}" style="margin-left:8px">Șterge</button>`:''}</div></div>`).join('')||'<div class="empty">Nu există evenimente.</div>'}</div>`);
+	  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const e=events.find(x=>x.id===b.dataset.view);if(!e)return;modal(e.title,`<div class="article"><p><b>Începe:</b> ${fmtDateTime(e.start_at)}</p><p><b>Se termină:</b> ${fmtDateTime(e.end_at)}</p><p><b>Locație:</b> ${esc(e.location||'—')}</p><p><b>Participare:</b> ${e.mandatory?'Obligatorie':'Opțională'}</p><hr><p>${esc(e.description||'Fără descriere.')}</p></div>`});
+	  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const ev=events.find(x=>x.id===b.dataset.del);if(!ev)return;modal('Șterge eveniment',`<div class="article">Sigur vrei să ștergi evenimentul "<strong>${esc(ev.title)}</strong>"?</div><button class="danger-btn" id="confirmDel">Da, șterge</button>`).querySelector('#confirmDel').onclick=async()=>{const {error}=await supabase.from('events').delete().eq('id',ev.id);if(error){toast('Eroare la ștergere','error');return}auditLater('EVENT_DELETED','EVENT',ev.id,{title:ev.title});toast('Eveniment șters.');await load()}};</div>
+	  if(staff) document.getElementById('addEvent').onclick=addEvent;
+	}
+	async function addEvent(){
+	  const w=modal('Creează eveniment',`<form id="eventForm"><div class="two-col"><div class="field"><label>Titlu</label><input id="title" required></div><div class="field"><label>Locație</label><input id="loc"></div></div><div class="field"><label>Descriere</label><textarea id="desc" rows="4"></textarea></div><div class="two-col"><div class="field"><label>Începe</label><input id="start" type="datetime-local" required></div><div class="field"><label>Se termină</label><input id="end" type="datetime-local"></div></div><div class="field"><label><input id="mandatory" type="checkbox"> Eveniment obligatoriu</label></div><div id="msg"></div><button class="primary" type="submit">Salvează</button></form>`);
+	  w.querySelector('form').onsubmit=async ev=>{
+	    ev.preventDefault(); const msg=w.querySelector('#msg');
+	    try{
+	      const start=w.querySelector('#start').value, end=w.querySelector('#end').value;
+	      if(!start) throw new Error('Selectează data și ora.');
+	      const startIso=new Date(start).toISOString(), endIso=end?new Date(end).toISOString():null;
+	      if(endIso && new Date(endIso)<new Date(startIso)) throw new Error('Ora de final trebuie să fie după ora de început.');
+	      if(DEMO){events.push({id:`demo-${Date.now()}`,title:w.querySelector('#title').value.trim(),description:w.querySelector('#desc').value.trim(),start_at:startIso,end_at:endIso,location:w.querySelector('#loc').value.trim(),mandatory:w.querySelector('#mandatory').checked});w.remove();toast('Eveniment demo creat.');render();return;}
+	      const payload={title:w.querySelector('#title').value.trim(),description:w.querySelector('#desc').value.trim()||null,start_at:startIso,end_at:endIso,location:w.querySelector('#loc').value.trim()||null,mandatory:w.querySelector('#mandatory').checked,created_by:u.id};
+	      const {data,error}=await supabase.from('events').insert(payload).select('id,title,description,start_at,end_at,location,mandatory,created_at').single();
+	      if(error) throw error;
+	      if(data) events.push(data);
+	      events.sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
+	      w.remove(); toast('Eveniment creat.'); render();
+	    }catch(e){msg.innerHTML=`<div class="alert error">${esc(e.message||'Nu s-a putut salva evenimentul.')}</div>`}
+	  };
+	}
+	load();
+	}}
+})();</script></body></html>

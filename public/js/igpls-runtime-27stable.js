@@ -1,0 +1,432 @@
+window.IGPLS_MODULES=Object.create(null);
+window.IGPLS_MODULES['auth-core']=(()=>{
+
+const cfg=window.IGPLS_CONFIG||{};
+const url=String(cfg.supabaseUrl||'').trim();
+const key=String(cfg.supabaseAnonKey||'').trim();
+const supabaseLib=window.supabase;
+const createClient=typeof supabaseLib?.createClient==='function'?supabaseLib.createClient:null;
+const configured=Boolean(createClient)&&/^https:\/\/[^\s]+\.supabase\.co$/i.test(url)&&/^(sb_publishable_|eyJ)/.test(key);
+const config=cfg;
+const isConfigured=configured;
+const configError=configured?'':'Supabase nu este configurat corect. Verifică supabaseUrl, supabaseAnonKey și încărcarea bibliotecii Supabase.';
+const authClient=configured?createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+return {config: config, isConfigured: isConfigured, configError: configError, authClient: authClient};
+})();
+
+window.IGPLS_MODULES['supabase']=(()=>{
+const {authClient, isConfigured, configError, config}=window.IGPLS_MODULES['auth-core'];
+const APP_TOKEN_KEY='igpls.app_token';
+const APP_EXP_KEY='igpls.app_token_exp';
+const APP_META_KEY='igpls.app_meta';
+const localHost=['localhost','127.0.0.1'].includes(location.hostname);
+const localBypass=localHost&&config.devBypass===true;
+const apiEnabled=!localBypass&&config.apiRequired!==false;
+
+function token(){
+  return sessionStorage.getItem(APP_TOKEN_KEY)||'';
+}
+
+function tokenExp(){
+  return Number(sessionStorage.getItem(APP_EXP_KEY)||0);
+}
+
+function clearApiSession(){
+  sessionStorage.removeItem(APP_TOKEN_KEY);
+  sessionStorage.removeItem(APP_EXP_KEY);
+  sessionStorage.removeItem(APP_META_KEY);
+}
+
+function cachedBootstrap(){
+  try{return JSON.parse(sessionStorage.getItem(APP_META_KEY)||'null')}catch{return null}
+}
+
+async function readResponse(response){
+  const text=await response.text();
+  if(!text)return {};
+  try{return JSON.parse(text)}catch{return {message:text}};
+}
+
+async function ensureApiSession(force=false){
+  if(!apiEnabled)return null;
+  const cached=cachedBootstrap();
+  if(!force&&token()&&tokenExp()>Date.now()+15000&&cached)return cached;
+  if(!authClient)throw new Error('Supabase nu este configurat.');
+  if(!config.apiBaseUrl)throw new Error('API-ul IGPLS nu este configurat.');
+  const {data}=await authClient.auth.getSession();
+  const access=data?.session?.access_token;
+  if(!access)throw new Error('Sesiunea Supabase nu există.');
+  const response=await fetch(`${String(config.apiBaseUrl).replace(/\/$/,'')}/v1/bootstrap`,{
+    method:'POST',
+    headers:{
+      Authorization:`Bearer ${access}`,
+      'Content-Type':'application/json'
+    }
+  });
+  const body=await readResponse(response);
+  if(!response.ok)throw new Error(body?.error?.message||body?.message||'API bootstrap a eșuat.');
+  const payload=body?.data||body;
+  if(!payload?.app_token||!payload?.expires_at)throw new Error('API bootstrap a returnat o sesiune incompletă.');
+  sessionStorage.setItem(APP_TOKEN_KEY,payload.app_token);
+  sessionStorage.setItem(APP_EXP_KEY,String(new Date(payload.expires_at).getTime()));
+  sessionStorage.setItem(APP_META_KEY,JSON.stringify(payload));
+  return payload;
+}
+
+async function request(path,options={},retry=true){
+  if(!apiEnabled)throw new Error('API-ul nu este activ în această sesiune.');
+  await ensureApiSession();
+  if(!authClient)throw new Error('Supabase nu este configurat.');
+  const {data}=await authClient.auth.getSession();
+  const access=data?.session?.access_token;
+  if(!access)throw new Error('Sesiunea Supabase a expirat.');
+  const headers=new Headers(options.headers||{});
+  headers.set('Authorization',`Bearer ${access}`);
+  headers.set('X-IGPLS-App-Token',token());
+  let init={...options,headers};
+  const body=options.body;
+  if(body instanceof Uint8Array||body instanceof ArrayBuffer||body instanceof Blob){
+  }else if(body&&typeof body==='object'){
+    headers.set('Content-Type','application/json');
+    init={...options,headers,body:JSON.stringify(body)};
+  }
+  const response=await fetch(`${String(config.apiBaseUrl).replace(/\/$/,'')}${path}`,init);
+  const parsed=await readResponse(response);
+  if((response.status===401||response.status===403)&&retry){
+    clearApiSession();
+    await ensureApiSession(true);
+    return request(path,init,false);
+  }
+  if(!response.ok){
+    const error=parsed?.error||parsed;
+    return {
+      data:null,
+      error:{
+        message:error?.message||'API request failed',
+        code:error?.code||String(response.status),
+        status:response.status,
+        details:error?.details||null,
+        hint:error?.hint||null
+      }
+    };
+  }
+  return {data:parsed?.data??parsed,error:null};
+}
+
+class Query{
+  constructor(table){
+    this.table=table;
+    this.method='select';
+    this.payload=null;
+    this.filters=[];
+    this.ordering=[];
+    this.limitValue=null;
+    this.offsetValue=null;
+    this.selectValue=null;
+    this.singleMode=false;
+    this.maybeSingleMode=false;
+    this.onConflict=null;
+  }
+  select(fields='*'){this.selectValue=fields||'*';return this}
+  eq(field,value){this.filters.push(['eq',field,value]);return this}
+  neq(field,value){this.filters.push(['neq',field,value]);return this}
+  gte(field,value){this.filters.push(['gte',field,value]);return this}
+  lte(field,value){this.filters.push(['lte',field,value]);return this}
+  is(field,value){this.filters.push(['is',field,value]);return this}
+  in(field,value){this.filters.push(['in',field,Array.isArray(value)?value:[]]);return this}
+  order(field,options={}){this.ordering.push([field,options?.ascending!==false]);return this}
+  limit(value){this.limitValue=Number(value);return this}
+  range(from,to){
+    this.offsetValue=Number(from);
+    this.limitValue=Number(to)-Number(from)+1;
+    return this;
+  }
+  single(){this.singleMode=true;return this}
+  maybeSingle(){this.maybeSingleMode=true;return this}
+  insert(payload){this.method='insert';this.payload=payload;return this}
+  update(payload){this.method='update';this.payload=payload;return this}
+  upsert(payload,options={}){
+    this.method='upsert';
+    this.payload=payload;
+    this.onConflict=options?.onConflict||null;
+    return this;
+  }
+  delete(){this.method='delete';return this}
+  async execute(){
+    const body={
+      operation:this.method,
+      payload:this.payload,
+      filters:this.filters,
+      order:this.ordering,
+      limit:this.limitValue,
+      offset:this.offsetValue,
+      select:this.selectValue,
+      single:this.singleMode,
+      maybeSingle:this.maybeSingleMode,
+      onConflict:this.onConflict
+    };
+    return request(`/v1/data/${encodeURIComponent(this.table)}`,{method:'POST',body});
+  }
+  then(resolve,reject){return this.execute().then(resolve,reject)}
+  catch(reject){return this.execute().catch(reject)}
+  finally(fn){return this.execute().finally(fn)}
+}
+
+function storageFacade(){
+  return {
+    from(bucket){
+      return {
+        async upload(path,file,options={}){
+          if(!apiEnabled)return authClient.storage.from(bucket).upload(path,file,options);
+          const headers={
+            'X-IGPLS-Bucket':bucket,
+            'X-IGPLS-Path':path,
+            'Content-Type':options.contentType||file.type||'application/octet-stream',
+            'Cache-Control':String(options.cacheControl||'3600')
+          };
+          return request('/v1/storage/upload',{method:'POST',headers,body:file});
+        },
+        getPublicUrl(path){
+          if(!apiEnabled)return authClient.storage.from(bucket).getPublicUrl(path);
+          const url=`${String(config.supabaseUrl).replace(/\/$/,'')}/storage/v1/object/public/${encodeURIComponent(bucket)}/${String(path).split('/').map(encodeURIComponent).join('/')}`;
+          return {data:{publicUrl:url},error:null};
+        }
+      };
+    }
+  };
+}
+
+function createDataFacade(){
+  return {
+    from(table){
+      if(!apiEnabled)return authClient.from(table);
+      return new Query(table);
+    },
+    rpc(name,args){
+      if(!apiEnabled)return authClient.rpc(name,args);
+      return request(`/v1/rpc/${encodeURIComponent(name)}`,{method:'POST',body:args||{}});
+    },
+    functions:{
+      invoke(name,options={}){
+        if(!apiEnabled)return authClient.functions.invoke(name,options);
+        return request(`/v1/functions/${encodeURIComponent(name)}`,{method:'POST',body:options?.body||{}});
+      }
+    },
+    storage:storageFacade()
+  };
+}
+
+const supabase=authClient?Object.assign(createDataFacade(),{auth:authClient.auth}):null;
+async function getAccessToken(){
+  if(!authClient)return '';
+  const {data}=await authClient.auth.getSession();
+  return data?.session?.access_token||'';
+}
+return {apiEnabled: apiEnabled, clearApiSession: clearApiSession, ensureApiSession: ensureApiSession, createDataFacade: createDataFacade, supabase: supabase, getAccessToken: getAccessToken, getApiToken: token, isConfigured: isConfigured, configError: configError, config: config};
+})();
+
+window.IGPLS_MODULES['audit']=(()=>{
+const {supabase}=window.IGPLS_MODULES['supabase'];
+let warned=false;
+async function logAction(action,entityType=null,entityId=null,details={}){
+  if(!supabase)return;
+  try{
+    const {error}=await supabase.rpc('log_action',{p_action:action,p_entity_type:entityType,p_entity_id:entityId,p_details:details||{}});
+    if(error && !warned){warned=true;console.warn('[IGPLS] Audit logging unavailable:',error.message)}
+  }catch(e){if(!warned){warned=true;console.warn('[IGPLS] Audit logging unavailable:',e.message)}}
+}
+function auditLater(...args){void logAction(...args)}
+return {logAction: logAction, auditLater: auditLater};
+})();
+
+window.IGPLS_MODULES['db']=(()=>{
+const {supabase}=window.IGPLS_MODULES['supabase'];
+const {apiEnabled, getAccessToken, ensureApiSession}=window.IGPLS_MODULES['supabase'];
+function ensureDb(){if(!supabase)throw new Error('Supabase nu este disponibil. Verifică config.js și că ai deschis aplicația prin Live Server.')}
+async function lookupMap(table,fields='id,name',order='name'){const {data,error}=await supabase.from(table).select(fields).order(order);if(error)throw error;return new Map((data||[]).map(x=>[x.id,x]))}
+async function getMembers({activeOnly=false}={}){
+  ensureDb();
+  if(apiEnabled){
+    const params=new URLSearchParams();
+    if(activeOnly)params.set('activeOnly','1');
+    await ensureApiSession(); const access=await getAccessToken(); const r=await fetch(`${String(window.IGPLS_CONFIG.apiBaseUrl).replace(/\/$/,'')}/v1/roster${params.toString()?`?${params}`:''}`,{headers:{Authorization:`Bearer ${access}`,'X-IGPLS-App-Token':sessionStorage.getItem('igpls.app_token')||''}});
+    const body=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(body?.message||body?.error?.message||'Lista membrilor nu a putut fi încărcată.');
+    return body.data||[];
+  }
+  let q=supabase.from('members').select('id,csg,full_name,short_name,callsign,profile_photo,rank_id,department_id,division_id,instructed_by,status').order('csg',{ascending:true});
+  if(activeOnly)q=q.neq('status','Arhivat');
+  const {data,error}=await q;if(error)throw error;
+  const results=await Promise.all([lookupMap('ranks','id,name,job_level,salary,active','job_level'),lookupMap('departments','id,name,active'),lookupMap('divisions','id,name,department_id,active'),supabase.from('member_private').select('*'),supabase.from('faction_warnings').select('member_id,level,status').eq('status','ACTIVE'),supabase.from('fines').select('member_id,amount,status').eq('status','UNPAID'),supabase.from('member_licenses').select('member_id,license_id,status,issued_at,expires_at'),supabase.from('licenses').select('id,name,description,active').order('name')]);
+  let [ranks,departments,divisions,privRes,warnRes,fineRes,licenseLinks,licenseRows]=results;
+  if(privRes.error&&/leave_start_date|leave_end_date/i.test(privRes.error.message||''))privRes=await supabase.from('member_private').select('member_id,game_id,discord_handle,hire_date,last_promotion_date,notes');
+  for(const x of [privRes,warnRes,fineRes,licenseLinks,licenseRows])if(x.error)throw x.error;
+  const pm=new Map((privRes.data||[]).map(x=>[x.member_id,x]));const wm=new Map();for(const row of warnRes.data||[])wm.set(row.member_id,(wm.get(row.member_id)||0)+Number(row.level||0));const fm=new Map();for(const row of fineRes.data||[])fm.set(row.member_id,(fm.get(row.member_id)||0)+Number(row.amount||0));const licMap=new Map((licenseRows.data||[]).map(x=>[x.id,x]));const licByMember=new Map();for(const link of licenseLinks.data||[]){const arr=licByMember.get(link.member_id)||[],lic=licMap.get(link.license_id);if(lic)arr.push({...link,license:lic,display_status:(link.status||'VALID')!=='VALID'||(link.expires_at&&new Date(link.expires_at+'T23:59:59').getTime()<Date.now())?'Expirat':'Activ'});licByMember.set(link.member_id,arr)}
+  return(data||[]).map(m=>{const pr=pm.get(m.id)||{},rank=ranks.get(m.rank_id)||null,department=departments.get(m.department_id)||null,division=divisions.get(m.division_id)||null,licenses=licByMember.get(m.id)||[];return{...m,...pr,rank,department,division,rank_name:rank?.name||'—',job_level:rank?.job_level??'—',salary:Number(rank?.salary??0),department_name:department?.name||'—',division_name:division?.name||'—',active_warnings:Number(wm.get(m.id)||0),outstanding_fines:Number(fm.get(m.id)||0),licenses,license_names:licenses.map(x=>x.license?.name).filter(Boolean).join(', ')}});
+}
+async function getMemberById(memberId){
+  ensureDb();
+  if(apiEnabled){
+    await ensureApiSession(); const access=await getAccessToken(); const token=sessionStorage.getItem('igpls.app_token')||'';
+    const {data,error}=await (async()=>{const r=await fetch(`${String(window.IGPLS_CONFIG.apiBaseUrl).replace(/\/$/,'')}/v1/member/${encodeURIComponent(memberId)}`,{headers:{Authorization:`Bearer ${access}`,'X-IGPLS-App-Token':token}});const b=await r.json().catch(()=>({}));return{data:b.data,error:r.ok?null:{message:b?.message||b?.error?.message||'Membrul nu a putut fi încărcat.'}}})();
+    if(error)throw new Error(error.message);return data||null;
+  }
+  const rows=await getMembers({activeOnly:false});return rows.find(x=>x.id===memberId)||null;
+}
+async function getLicensesForMember(memberId){ensureDb();const {data,error}=await supabase.from('member_licenses').select('status,issued_at,expires_at,license_id').eq('member_id',memberId);if(error)throw error;const ids=(data||[]).map(x=>x.license_id);if(!ids.length)return[];const {data:licenses,error:le}=await supabase.from('licenses').select('id,name,description,active').in('id',ids);if(le)throw le;const map=new Map((licenses||[]).map(x=>[x.id,x]));return (data||[]).map(x=>({...x,license:map.get(x.license_id),display_status:(x.status||'VALID')!=='VALID'||(x.expires_at&&new Date(x.expires_at+'T23:59:59').getTime()<Date.now())?'Expirat':'Activ'}))}
+async function readTable(table,select='*',filters=[]){ensureDb();let q=supabase.from(table).select(select);for(const [field,op,val] of filters){if(op==='eq')q=q.eq(field,val);else if(op==='neq')q=q.neq(field,val);else if(op==='gte')q=q.gte(field,val);else if(op==='lte')q=q.lte(field,val);else if(op==='is')q=q.is(field,val);else if(op==='in')q=q.in(field,val)}const {data,error}=await q;if(error)throw error;return data||[]}
+return {getMembers: getMembers, getMemberById: getMemberById, getLicensesForMember: getLicensesForMember, readTable: readTable};
+})();
+
+window.IGPLS_MODULES['auth']=(()=>{
+const {supabase, isConfigured}=window.IGPLS_MODULES['supabase'];
+const {ensureApiSession, clearApiSession}=window.IGPLS_MODULES['supabase'];
+const {getMemberById}=window.IGPLS_MODULES['db'];
+const {auditLater}=window.IGPLS_MODULES['audit'];
+async function getSession(){
+  if(!supabase) return {session:null};
+  const {data,error}=await supabase.auth.getSession();
+  if(error) throw error;
+  return data;
+}
+
+async function getCurrentUserBundle(){
+  if(!supabase) return null;
+  const {data:{user},error:userError}=await supabase.auth.getUser();
+  if(userError) throw userError;
+  if(!user) return null;
+  const bootstrap=await ensureApiSession();
+  const account={
+    id:bootstrap?.user_account_id||null,
+    auth_user_id:user.id,
+    member_id:bootstrap?.member_id||null,
+    role:bootstrap?.role||null,
+    enabled:bootstrap?.enabled!==false,
+    created_at:bootstrap?.created_at||null
+  };
+  if(!account.id||!account.member_id||!account.role){
+    throw new Error('Contul de autentificare nu este asociat unui membru IGPLS. Creează legătura în user_accounts.');
+  }
+  if(!account.enabled){
+    throw new Error('Contul tău este dezactivat. Contactează echipa administrativă.');
+  }
+
+  const member = await getMemberById(account.member_id);
+  if(!member) throw new Error('Membrul asociat contului nu mai există sau nu poate fi încărcat. Contactează un HUB ADMIN.');
+
+  const [fineRes,warnRes]=await Promise.all([
+    supabase.from('fines').select('id,amount,status,reason,issued_at,paid_at').eq('member_id',account.member_id).eq('status','UNPAID').order('issued_at',{ascending:false}),
+    supabase.from('faction_warnings').select('id,level,status,reason,issued_at').eq('member_id',account.member_id).eq('status','ACTIVE').order('issued_at',{ascending:false})
+  ]);
+  for(const r of [fineRes,warnRes]) if(r?.error) throw r.error;
+
+  auditLater('LOGIN_SUCCESS','AUTH',null,{member_id:account.member_id,role:account.role});
+  return {
+    ...account,
+    member,
+    finance:{fines:fineRes.data||[],outstanding:(fineRes.data||[]).reduce((s,x)=>s+Number(x.amount||0),0)},
+    warnings:warnRes.data||[],
+    auth_user:user
+  };
+}
+
+async function requireAuth(){
+  if(!isConfigured){
+    const target=`index.html?error=${encodeURIComponent('Supabase nu este configurat. Verifică fișierul config.js.')}`;
+    if(!location.pathname.endsWith('index.html') && location.pathname !== '/') location.href=target;
+    return null;
+  }
+  try{
+    const session = await getSession();
+    if(!session?.session){ location.href='index.html'; return null; }
+    await ensureApiSession();
+    return await getCurrentUserBundle();
+  }catch(e){
+    console.error(e);
+    if(location.pathname.endsWith('index.html') || location.pathname === '/' ) return null;
+    const target=`index.html?error=${encodeURIComponent(e.message||'Autentificare nereușită')}`;
+    location.href=target; return null;
+  }
+}
+
+async function signOut(){ clearApiSession(); if(supabase) await supabase.auth.signOut(); location.href='index.html'; }
+
+function localDemoBundle(){
+  return {
+    role:'HUB_ADMIN',id:'demo-user',member:{id:'demo-member',csg:'DEMO-001',game_id:'DEMO',full_name:'Demo User',short_name:'Demo',rank_name:'Chestor-General',job_level:8,callsign:'DEMO',salary:0,status:'Activ',hire_date:null,last_promotion_date:null,profile_photo:'',department:'Demo',division:'Demo'},finance:{outstanding:0,fines:[]},warnings:[]
+  };
+}
+return {getSession: getSession, getCurrentUserBundle: getCurrentUserBundle, requireAuth: requireAuth, signOut: signOut, localDemoBundle: localDemoBundle};
+})();
+
+window.IGPLS_MODULES['app']=(()=>{
+const {supabase, isConfigured, configError}=window.IGPLS_MODULES['supabase'];
+const {requireAuth, signOut, localDemoBundle}=window.IGPLS_MODULES['auth'];
+const {auditLater, logAction}=window.IGPLS_MODULES['audit'];
+const demoAllowed=['localhost','127.0.0.1'].includes(location.hostname)||location.protocol==='file:';
+const cfgDemo=window.IGPLS_CONFIG?.demoMode===true;
+const queryDemo=new URLSearchParams(location.search).get('demo')==='1';
+const DEMO=demoAllowed&&(cfgDemo||queryDemo);
+function ensureConfigured(){if(!DEMO&&!isConfigured)throw new Error(configError||'Supabase nu este configurat.')}
+async function bootApp(pageTitle='IGPLS-HUB'){
+  let user=null;
+  try{user=DEMO?localDemoBundle():await requireAuth()}catch(e){console.error(e);renderFatal(e?.message||'A apărut o eroare la încărcarea contului.');return null}
+  if(!user)return null;
+  document.title=`${pageTitle} — IGPLS-HUB`;
+  renderShell(user,pageTitle);
+  await applyBlackout(user);
+  auditLater('PAGE_VIEW','PAGE',null,{page:pageTitle,path:location.pathname});
+  return user;
+}
+function renderFatal(message){document.body.innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;padding:30px;background:#070b10;color:#eef5fb;font-family:system-ui"><div style="max-width:700px;background:#0d131b;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:26px"><div style="color:#49d7ff;font-weight:800;letter-spacing:.14em;font-size:12px">IGPLS-HUB</div><h1>Nu s-a putut încărca pagina</h1><p style="color:#8fa1b3">${esc(message)}</p><p style="color:#8fa1b3">Verifică asocierea contului cu un membru în <b>user_accounts</b> și permisiunile Supabase.</p></div></div>`}
+function nav(href,icon,label){return `<a href="${href}" data-nav-label="${esc(label)}"><span class="icon">${icon}</span>${label}</a>`}
+function renderShell(user,title){
+  const staffAllowed=['SUPERVISOR','COMMAND','HUB_ADMIN'].includes(user.role);
+  const adminAllowed=['COMMAND','HUB_ADMIN'].includes(user.role);
+  const hubAdmin=user.role==='HUB_ADMIN';
+  document.body.innerHTML=`<div class="app-shell"><aside class="sidebar" id="sidebar"><div class="brand-mini"><div class="mini-shield">IG</div><div><strong>IGPLS-HUB</strong><span>Internal Operations</span></div></div><div class="sidebar-scroll"><div class="nav-section">General</div><nav class="nav">${nav('home.html','⌂','ACASĂ')}${nav('events.html','◫','EVENIMENTE')}${nav('members.html','♙','LISTA MEMBRII')}${nav('wiki.html','▤','WIKI')}${nav('rules.html','§','REGULI')}${nav('forms.html','✎','FORMS')}${nav('bonuses.html','◈','BONUSURI')}${nav('vestiar.html','◫','VESTIAR')}${nav('profile.html','◉','PROFILUL MEU')}${nav('notifications.html','◌','NOTIFICĂRI')}</nav>${staffAllowed?`<div class="nav-section">Operațional</div><nav class="nav">${nav('patrols.html','▣','PATRULE')}${nav('training.html','◆','TRAINING')}${nav('siat.html','✦','SIAT')}</nav>`:`<div class="nav-section">Operațional</div><nav class="nav">${nav('patrols.html','▣','PATRULE')}</nav>`}${adminAllowed?`<div class="nav-section">Administrație</div><div class="admin-menu" id="adminMenu"><button class="admin-menu-toggle" id="adminMenuToggle" aria-expanded="false"><span><span class="icon">⚙</span> ADMINISTRARE</span><span class="chevron">▾</span></button><div class="admin-menu-items" id="adminMenuItems">${nav('admin.html','▸','Panou administrare')}${nav('archived-members.html','▥','Membri arhivați')}</div></div>${hubAdmin?`<div class="admin-standalone">${nav('veronica.html','◈','Veronica-System')}</div>`:''}`:''}</div><div class="sidebar-bottom"><div class="user-mini"><img class="avatar" src="${safe(user.member?.profile_photo)}" onerror="this.style.display='none'" alt=""><div><div class="name">${esc(user.member?.short_name||user.member?.full_name||'User')}</div><div class="rank">${esc(user.member?.rank_name||user.role||'')}</div></div></div><button class="ghost logout" id="logout">Deconectare</button></div></aside><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="ghost mobile-menu" id="mobileMenu">☰</button><div class="page-title">${esc(title)}</div></div><div class="top-actions"><a class="ghost" href="notifications.html" data-nav-label="Notificări">🔔</a><a class="ghost" href="profile.html" data-nav-label="Profil">${esc(user.member?.short_name||'Profil')}</a></div></header><div class="content" id="pageContent"></div></main></div>`;
+  const active=location.pathname.split('/').pop()||'home.html';
+  document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')===active)a.classList.add('active')});
+  document.getElementById('logout').onclick=async()=>{await logAction('LOGOUT','AUTH',null,{path:location.pathname});await signOut()};
+  document.getElementById('mobileMenu').onclick=()=>{document.getElementById('sidebar').classList.toggle('open');auditLater('UI_CLICK','NAV',null,{control:'mobile-menu'})};
+  const adminToggle=document.getElementById('adminMenuToggle');
+  const adminMenu=document.getElementById('adminMenu');
+  if(adminToggle){adminToggle.onclick=()=>{const open=adminMenu.classList.toggle('open');adminToggle.setAttribute('aria-expanded',open?'true':'false');auditLater('UI_CLICK','NAV',null,{control:'ADMINISTRARE',open})};if(document.querySelector(`#adminMenuItems a[href="${active}"]`)||active==='admin.html'||active==='archived-members.html')adminMenu.classList.add('open')}
+  document.addEventListener('click',e=>{const el=e.target.closest('a,button');if(!el||el.id==='logout')return;const text=(el.innerText||el.getAttribute('aria-label')||el.getAttribute('title')||'').trim().replace(/\s+/g,' ');if(!text)return;auditLater('UI_CLICK',el.tagName==='A'?'NAV':'UI',null,{control:text.slice(0,120),href:el.getAttribute('href')||null,page:location.pathname})},{capture:true});document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
+}
+async function applyBlackout(user){
+  if(DEMO||!supabase)return;
+  try{const {data,error}=await supabase.from('system_settings').select('blackout_enabled,blackout_message').eq('id',1).maybeSingle();if(error||!data?.blackout_enabled)return;if(['SUPERVISOR','COMMAND','HUB_ADMIN'].includes(user.role))return;const d=document.createElement('div');d.className='blackout';d.innerHTML=`<div class="box"><div class="eyebrow">IGPLS-HUB</div><h1>BLACKOUT</h1><p>${esc(data.blackout_message||'PLEASE CONTACT THE ADMINISTRATIVE TEAM.')}</p></div>`;document.body.appendChild(d)}catch(e){console.warn('Blackout check failed',e)}}
+function setContent(html){const el=document.getElementById('pageContent');if(el)el.innerHTML=html}
+function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+function safe(v){return esc(v||'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%2212%22 fill=%22%2317222d%22/%3E%3C/svg%3E')}
+
+function money(n){return new Intl.NumberFormat('ro-RO',{maximumFractionDigits:0}).format(Number(n||0))}
+function fmtDate(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('ro-RO')}
+function fmtDateTime(v){if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('ro-RO',{dateStyle:'medium',timeStyle:'short'})}
+function roleCan(user,...roles){return roles.includes(user.role)}
+function statusLabel(status){const raw=String(status||'');return raw.toLowerCase()==='învoit'?'Concediu':raw}
+function statusPill(status){const raw=String(status||'');const s=raw.toLowerCase();const label=statusLabel(raw);return `<span class="pill ${s==='activ'?'success':s==='suspendat'||s==='arhivat'?'danger':s==='inactiv'?'warn':'warn'}">${esc(label||'—')}</span>`}
+function modal(title,body){const id=`m_${Math.random().toString(36).slice(2)}`,wrap=document.createElement('div');wrap.className='modal-backdrop';wrap.id=id;wrap.innerHTML=`<div class="modal"><div class="modal-head"><h3>${esc(title)}</h3><button class="ghost" data-close>✕</button></div><div>${body}</div></div>`;document.body.appendChild(wrap);wrap.querySelector('[data-close]').onclick=()=>wrap.remove();wrap.addEventListener('click',e=>{if(e.target===wrap)wrap.remove()});return wrap}
+return {DEMO: DEMO, ensureConfigured: ensureConfigured, bootApp: bootApp, applyBlackout: applyBlackout, setContent: setContent, esc: esc, safe: safe, money: money, fmtDate: fmtDate, fmtDateTime: fmtDateTime, roleCan: roleCan, statusLabel: statusLabel, statusPill: statusPill, modal: modal};
+})();
+
+window.IGPLS_MODULES['page-utils']=(()=>{
+const {esc, fmtDateTime, fmtDate, money, modal, statusPill, DEMO}=window.IGPLS_MODULES['app'];
+const {supabase}=window.IGPLS_MODULES['supabase'];
+const qs=(s,r=document)=>r.querySelector(s);
+const toast=(msg,kind='info')=>{const d=document.createElement('div');d.className=`alert ${kind==='error'?'error':'info'}`;d.textContent=msg;d.style.position='fixed';d.style.right='20px';d.style.bottom='20px';d.style.zIndex='1000';d.style.maxWidth='420px';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)};
+async function insert(table,values){if(DEMO){toast('Demo: acțiunea a fost simulată.');return null}const {data,error}=await supabase.from(table).insert(values).select().single();if(error)throw error;return data}
+async function update(table,id,values){if(DEMO){toast('Demo: modificarea a fost simulată.');return null}const {data,error}=await supabase.from(table).update(values).eq('id',id).select().single();if(error)throw error;return data}
+async function remove(table,id){if(DEMO){toast('Demo: ștergerea a fost simulată.');return null}const {error}=await supabase.from(table).delete().eq('id',id);if(error)throw error}
+function optionize(rows,value='id',label=x=>x.name){return rows.map(x=>`<option value="${esc(x[value])}">${esc(label(x))}</option>`).join('')}
+return {qs: qs, toast: toast, insert: insert, update: update, remove: remove, optionize: optionize, esc: esc, fmtDateTime: fmtDateTime, fmtDate: fmtDate, money: money, modal: modal, statusPill: statusPill};
+})();
+
+window.IGPLS_MODULES['storage']=(()=>{
+const {supabase}=window.IGPLS_MODULES['supabase'];
+function validProfileImage(file){if(!file)return false;const name=String(file.name||'').toLowerCase(),type=String(file.type||'').toLowerCase();return /\.(jpg|png)$/.test(name)&&(type==='image/jpeg'||type==='image/png')}
+async function validImageSignature(file){const head=await file.slice(0,16).arrayBuffer(),b=new Uint8Array(head),jpeg=b.length>=3&&b[0]===255&&b[1]===216&&b[2]===255,png=b.length>=8&&b[0]===137&&b[1]===80&&b[2]===78&&b[3]===71&&b[4]===13&&b[5]===10&&b[6]===26&&b[7]===10;return jpeg||png}
+async function uploadProfilePhoto(memberId,file){if(!supabase)throw new Error('Supabase nu este configurat.');if(!memberId)throw new Error('Membrul pentru fotografie nu a fost identificat.');if(!file)throw new Error('Selectează o imagine.');if(file.size>5242880)throw new Error('Imaginea este prea mare. Limita este 5 MB.');if(!validProfileImage(file))throw new Error('Sunt acceptate doar imaginile JPG sau PNG.');if(!(await validImageSignature(file)))throw new Error('Fișierul nu pare a fi o imagine JPG sau PNG validă.');const ext=String(file.name).toLowerCase().endsWith('.png')?'png':'jpg',path=`members/${memberId}-${crypto.randomUUID()}.${ext}`,contentType=ext==='png'?'image/png':'image/jpeg';const {error:uploadError}=await supabase.storage.from('igpls-profiles').upload(path,file,{upsert:false,contentType,cacheControl:'31536000'});if(uploadError)throw new Error(`Încărcarea fotografiei a eșuat: ${uploadError.message}`);const {data}=supabase.storage.from('igpls-profiles').getPublicUrl(path),url=data.publicUrl;const {error:updateError}=await supabase.rpc('set_profile_photo',{p_member_id:memberId,p_profile_photo:url});if(updateError)throw new Error(`Fotografia a fost încărcată, dar profilul nu a putut fi actualizat: ${updateError.message}`);return url}
+return {uploadProfilePhoto: uploadProfilePhoto};
+})();

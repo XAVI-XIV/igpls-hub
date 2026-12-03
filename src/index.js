@@ -1,0 +1,17 @@
+// src/index.js
+var index_default = {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const response = await env.ASSETS.fetch(request);
+    if (!response.ok) return response;
+    const headers = new Headers(response.headers);
+    if (url.pathname.endsWith(".js")) headers.set("Content-Type", "text/javascript; charset=utf-8");
+    if (url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith("config.js") || url.pathname.endsWith("igpls-runtime-27stable.js")) {
+      headers.set("Cache-Control", "no-store");
+    }
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
+};
+export {
+  index_default as default
+};
