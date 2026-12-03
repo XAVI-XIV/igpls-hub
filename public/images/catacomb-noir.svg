@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+<defs>
+ <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#343139"/><stop offset=".45" stop-color="#17151b"/><stop offset="1" stop-color="#030305"/></linearGradient>
+ <linearGradient id="bone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5acb4"/><stop offset=".45" stop-color="#6b626d"/><stop offset="1" stop-color="#29252d"/></linearGradient>
+ <linearGradient id="page" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5a525a"/><stop offset="1" stop-color="#18151b"/></linearGradient>
+ <radialGradient id="vignette"><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".95"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<!-- distant cathedral and moon -->
+<circle cx="1190" cy="210" r="155" fill="#9b929f" opacity=".045"/>
+<circle cx="1190" cy="210" r="126" stroke="#9b929f" stroke-width="2" opacity=".13"/>
+<g fill="#09080b" stroke="#343039" stroke-width="5" opacity=".94">
+ <path d="M0 1000V470L70 420 140 470V350L220 280 300 350V520L390 440 470 520V1000Z"/>
+ <path d="M0 470L70 420 140 470V1000H0Z" fill="#030305"/>
+ <path d="M220 280V145L260 75 300 145V350M300 350V220L340 160 380 220V500"/>
+ <path d="M0 420H140M220 280H300M300 350H380" stroke="#59515d" opacity=".5"/>
+ <path d="M1120 1000V480L1190 410 1260 480V1000Z"/>
+ <path d="M1260 1000V350L1340 270 1420 350V1000Z"/>
+ <path d="M1420 1000V500L1510 430 1600 500V1000Z" fill="#030305"/>
+ <path d="M1190 410V260L1230 190 1260 260V480M1340 270V115L1380 45 1420 115V350M1510 430V300L1550 230 1600 300"/>
+ <path d="M1120 480H1260M1260 350H1420M1420 500H1600" stroke="#5d5561" opacity=".45"/>
+</g>
+<!-- pointed windows -->
+<g stroke="#615966" stroke-width="3" opacity=".28">
+ <path d="M70 990V550C70 480 140 480 140 550V990M260 990V420C260 350 340 350 340 420V990M1190 990V520C1190 450 1260 450 1260 520V990M1340 990V390C1340 320 1420 320 1420 390V990"/>
+ <path d="M70 650h70m-70 90h70m120-250h80m-80 90h80m-80 90h80m850-210h70m-70 90h70m80-220h80m-80 90h80"/>
+</g>
+<!-- central ribbed arch -->
+<g stroke="#4b454f" stroke-width="8" opacity=".38">
+ <path d="M540 1000V560C540 290 700 150 800 150s260 140 260 410v440"/>
+ <path d="M610 1000V590C610 380 720 250 800 250s190 130 190 340v410"/>
+ <path d="M680 1000V620C680 450 750 350 800 350s120 100 120 270v380"/>
+ <path d="M540 560c90-60 170-90 260-90s170 30 260 90M610 590c70-45 130-65 190-65s120 20 190 65"/>
+</g>
+<!-- huge winged shinigami silhouette -->
+<g opacity=".95">
+ <path d="M1010 270C1160 170 1390 140 1580 250c-150 0-260 55-360 160 170-45 290-15 380 90-190-55-330-10-460 95 120-15 220 20 310 105-180-45-340-10-490 100 45-135 60-270 50-400Z" fill="#050406" stroke="#39333e" stroke-width="5"/>
+ <path d="M1030 290c125-85 270-110 420-65-130 20-225 65-325 145 135-25 235 5 325 65-150-35-270 5-390 90 75-115 70-160-30-235Z" fill="#18151c" stroke="#4a424e" stroke-width="3"/>
+ <path d="M1080 405c130-55 255-50 390 20-140-15-250 20-360 100 105-10 205 20 290 80-160-35-280 15-410 100 65-105 95-200 90-300Z" fill="#08070a"/>
+ <path d="M1110 560c-100 100-160 230-190 390l95-115 35 135 70-190 80 110 30-210 85 80-25-230Z" fill="#030305" stroke="#302a35" stroke-width="4"/>
+ <!-- hood/head -->
+ <path d="M1090 260c-70 10-115 75-105 150l40 120 105-15 75-120c20-80-30-145-115-135Z" fill="#08070a" stroke="#554b58" stroke-width="5"/>
+ <path d="M1010 360c30-60 80-80 140-45l35 75-65 55-100-15Z" fill="#1b1720" stroke="#625765" stroke-width="4"/>
+ <!-- bone mask -->
+ <path d="M1025 360c25-25 65-35 100-10l20 60-35 70-55 0-45-55Z" fill="url(#bone)" opacity=".72"/>
+ <path d="M1038 395l34-16 5 35-39 8Zm70-16 32 15-5 27-32-8Z" fill="#050406"/>
+ <path d="M1065 455l35-5-17 32Z" fill="#09070a"/>
+ <path d="M1040 475l-65 115 25 15 75-95m40-30 65 105-25 15-75-95" fill="#09070a" stroke="#4a414e" stroke-width="5"/>
+ <!-- long clawed fingers -->
+ <path d="M980 590l-35 155 18 5 43-130m115-30 45 160-18 5-52-135" stroke="#77707b" stroke-width="7" stroke-linecap="round"/>
+ <path d="M963 748l-22 60 18 4 25-56m166-8 22 60-18 4-25-56" fill="#6c6470"/>
+ <!-- feather texture -->
+ <g stroke="#514957" stroke-width="3" opacity=".55"><path d="M1190 270l110 55m-150-20 130 60m-160-25 130 70m-155-30 120 80m-140-35 100 85m-115-40 80 90m-65-95 55 95"/></g>
+</g>
+<!-- black ledger, foreground left -->
+<g transform="translate(135 575) rotate(-8 175 190)">
+ <ellipse cx="195" cy="370" rx="245" ry="45" fill="#000" opacity=".6" filter="url(#soft)"/>
+ <path d="M20 30h300l32 28v310H50L20 340Z" fill="#030304" stroke="#514954" stroke-width="6"/>
+ <path d="M38 45h274v305H50l-12-15Z" fill="#101015" stroke="#302b35" stroke-width="3"/>
+ <path d="M58 62h232v272H58Z" stroke="#6b626d" stroke-width="2" opacity=".5"/>
+ <path d="M85 95h175M85 112h130" stroke="#625967" stroke-width="3" opacity=".42"/>
+ <text x="174" y="185" text-anchor="middle" fill="#a9a0ad" font-family="Georgia,serif" font-size="33" letter-spacing="8" opacity=".72">MORTEM</text>
+ <path d="M90 208h170M90 222h150" stroke="#6c6370" stroke-width="2" opacity=".45"/>
+ <path d="M90 255c30-22 50 20 80-4s45-12 75 4" stroke="#8c8290" stroke-width="2" opacity=".4"/>
+ <path d="M90 278l150 0m-150 14h130" stroke="#6c6370" stroke-width="2" opacity=".35"/>
+ <path d="M175 300l-25 18 25-4 18 15 7-25 23-10-27-7-8-24Z" fill="#665b69" opacity=".55"/>
+</g>
+<!-- foreground feather and torn paper -->
+<g opacity=".55">
+ <path d="M1510 720c-110 60-155 150-170 280 70-90 135-125 235-145-70 0-120 10-180 45 50-70 85-120 115-180Z" fill="#070609" stroke="#4a414f" stroke-width="4"/>
+ <path d="M1510 720l-170 280m70-180-80 35m120-95-75 40" stroke="#5a515e" stroke-width="3"/>
+ <path d="M450 790l90 30-40 25 60 30-125-5 30-30-55-25Z" fill="#8a818d" opacity=".1"/>
+</g>
+<!-- red ink only as tiny seals -->
+<g fill="#672032" opacity=".65"><circle cx="420" cy="240" r="4"/><path d="M414 240h12m-6-6v12" stroke="#672032" stroke-width="2"/><circle cx="1450" cy="640" r="3"/></g>
+<rect width="1600" height="1000" fill="url(#vignette)"/>
+</svg>
