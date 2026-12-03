@@ -1,4 +1,21 @@
 window.IGPLS_MODULES=Object.create(null);
+function igplsShowRuntimeError(message){
+  console.error('IGPLS page runtime error:',message);
+  const target=document.getElementById('pageContent')||document.body;
+  if(!target)return;
+  target.innerHTML='<div class="card" id="igpls-runtime-error"><h2>Pagina nu s-a putut încărca</h2><p class="muted" id="igpls-runtime-error-message"></p><button class="ghost" id="igpls-runtime-retry">Reîncarcă pagina</button></div>';
+  const detail=document.getElementById('igpls-runtime-error-message');
+  if(detail)detail.textContent=String(message||'Eroare necunoscută.');
+  document.getElementById('igpls-runtime-retry')?.addEventListener('click',function(){location.reload()});
+}
+window.addEventListener('error',function(event){
+  if(event instanceof ErrorEvent){igplsShowRuntimeError(event.message||'Eroare JavaScript.');event.preventDefault();}
+},true);
+window.addEventListener('unhandledrejection',function(event){
+  const reason=event.reason;
+  igplsShowRuntimeError(reason&&reason.message?reason.message:String(reason||'Eroare la încărcarea datelor.'));
+  event.preventDefault();
+});
 window.IGPLS_MODULES['auth-core']=(()=>{
 
 const cfg=window.IGPLS_CONFIG||{};
