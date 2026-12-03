@@ -109,14 +109,10 @@ function igplsParticleTick(now){
 }
 function igplsParticleStopFrame(){if(igplsParticleFrame)cancelAnimationFrame(igplsParticleFrame);igplsParticleFrame=0;igplsParticleLast=0}
 function igplsParticleApplyTheme(){
-  const theme=IGPLS_THEMES.includes(document.documentElement.dataset.theme)?document.documentElement.dataset.theme:'winter';
-  igplsParticleTheme=theme;igplsParticleStopFrame();
-  if(igplsParticleMotion.matches){if(igplsParticleCanvas)igplsParticleCanvas.style.display='none';return}
-  igplsParticleEnsureCanvas();
-  if(!igplsParticleCanvas||!igplsParticleCtx)return;
-  igplsParticleCanvas.style.display='block';
-  igplsParticleResize();
-  if(!document.hidden){igplsParticleLast=0;igplsParticleFrame=requestAnimationFrame(igplsParticleTick)}
+  igplsParticleStopFrame();
+  if(igplsParticleCanvas?.parentElement)igplsParticleCanvas.remove();
+  igplsParticleCanvas=null;igplsParticleCtx=null;igplsParticles=[];
+  igplsParticleTheme=document.documentElement.dataset.theme||'winter';
 }
 function igplsParticleSync(){
   igplsParticleStopFrame();
