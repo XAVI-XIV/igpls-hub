@@ -1027,3 +1027,31 @@ html[data-theme="ume"] .sidebar,
 html[data-theme="ume"] .main{
   isolation:isolate;
 }
+
+/* Ume petal visibility: place the animation between the global backdrop and app surfaces.
+   Explicit root stacking avoids it being hidden by the page's loaded content layer. */
+html[data-theme="ume"] body::before{
+  z-index:0!important;
+}
+html[data-theme="ume"] .igpls-ume-petals{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1!important;
+  opacity:.92!important;
+  visibility:visible!important;
+}
+html[data-theme="ume"] .app-shell{
+  position:relative!important;
+  z-index:2!important;
+  background:transparent!important;
+}
+html[data-theme="ume"] .main,
+html[data-theme="ume"] .content,
+html[data-theme="ume"] #pageContent,
+html[data-theme="ume"] .page-content,
+html[data-theme="ume"] .main-content,
+html[data-theme="ume"] .workspace,
+html[data-theme="ume"] .dashboard{
+  background:transparent!important;
+  background-color:transparent!important;
+}
