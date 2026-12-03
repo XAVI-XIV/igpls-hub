@@ -218,3 +218,25 @@ html[data-theme="catacomb"] #pageContent{
   background:transparent!important;
   background-color:transparent!important;
 }
+
+/* Actual backdrop fix: keep animated canvas inside the same stacking context as glass. */
+html[data-theme] .app-shell{
+  isolation:isolate!important;
+  position:relative!important;
+  z-index:2!important;
+  background:transparent!important;
+}
+html[data-theme] .app-shell > .igpls-ume-petals,
+html[data-theme] .app-shell > .igpls-winter-snow{
+  position:fixed!important;
+  inset:0!important;
+  z-index:0!important;
+  pointer-events:none!important;
+}
+html[data-theme] .app-shell > .sidebar,
+html[data-theme] .app-shell > .main{
+  position:relative!important;
+  z-index:1!important;
+}
+html[data-theme] .app-shell > .sidebar{position:sticky!important;z-index:1!important}
+html[data-theme] .app-shell > .main{min-width:0!important}
