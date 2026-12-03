@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ro">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/style.css"><link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Promovări</title></head>
+<body>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js"></script>
+<script>
+(async function(){
+  const {bootApp,setContent,esc,fmtDate,fmtDateTime,roleCan,DEMO}=window.IGPLS_MODULES.app;
+  const {supabase}=window.IGPLS_MODULES.supabase;
+  const user=await bootApp('Promovări');
+  if(!user)return;
+  const memberId=user.member?.id||user.member_id;
+  let rows=[];
+  function value(row,keys){
+    for(const key of keys){const v=row[key];if(v!==undefined&&v!==null&&v!=='')return typeof v==='object'?(v.name||v.title||JSON.stringify(v)):String(v)}
+    return '';
+  }
+  function render(){
+    const last=user.member?.last_promotion_date;
+    const cards=rows.map(function(row){
+      const date=value(row,['promotion_date','promoted_at','effective_date','date','created_at']);
+      const from=value(row,['old_rank_name','from_rank_name','previous_rank_name','old_rank','from_rank','previous_rank']);
+      const to=value(row,['new_rank_name','to_rank_name','rank_name','new_rank','to_rank']);
+      const reason=value(row,['reason','notes','description']);
+      const extra=Object.keys(row).filter(k=>!['id','member_id','promoted_by','created_by','promotion_date','promoted_at','effective_date','date','created_at','old_rank_name','from_rank_name','previous_rank_name','old_rank','from_rank','previous_rank','new_rank_name','to_rank_name','rank_name','new_rank','to_rank','reason','notes','description'].includes(k)&&!k.endsWith('_id'));
+      return '<div class="list-item"><div><strong>'+esc(from&&to?from+' → '+to:to||from||'Promovare înregistrată')+'</strong><div class="muted">'+(date?fmtDateTime(date):'Data nu este disponibilă')+'</div>'+(reason?'<div class="muted" style="margin-top:5px">'+esc(reason)+'</div>':'')+(extra.length?'<div class="muted" style="margin-top:5px">'+extra.map(k=>esc(k.replace(/_/g,' '))+': '+esc(value(row,[k]))).join(' · ')+'</div>':'')+'</div></div>';
+    }).join('');
+    setContent('<div class="hero"><div><div class="eyebrow">Evoluție profesională</div><h1>Promovări</h1><p>Istoricul promovărilor asociat profilului tău.</p></div></div>'+
+      '<div class="card"><div class="section-title"><h2>Ultima promovare</h2><span class="pill info">'+fmtDate(last)+'</span></div><p class="muted">Data profilului este administrată în Lista membri. Istoricul de mai jos afișează înregistrările disponibile în tabelul promotions.</p></div>'+
+      '<div class="section-title"><h2>Istoric</h2><span class="muted">'+rows.length+' înregistrări</span></div><div class="card list">'+(cards||'<div class="empty">Nu există înregistrări de promovare pentru acest membru.</div>')+'</div>'+
+      (roleCan(user,'COMMAND','HUB_ADMIN')?'<div class="card soft" style="margin-top:16px"><p class="muted">Pentru actualizarea datei ultimei promovări, folosește editarea membrului.</p><a class="ghost" href="members.html">Deschide lista membrilor</a></div>':''));
+  }
+  async function load(){
+    setContent('<div class="card"><p class="muted">Se încarcă istoricul promovărilor…</p></div>');
+    try{
+      if(DEMO)rows=[];
+      else{
+        const {data,error}=await supabase.from('promotions').select('*').eq('member_id',memberId);
+        if(error)throw error;
+        rows=(data||[]).slice().sort((a,b)=>Date.parse(value(b,['promotion_date','promoted_at','effective_date','date','created_at'])||0)-Date.parse(value(a,['promotion_date','promoted_at','effective_date','date','created_at'])||0));
+      }
+      render();
+    }catch(error){
+      setContent('<div class="card"><h2>Istoricul promovărilor nu a putut fi încărcat</h2><p class="muted">'+esc(error.message||'Eroare necunoscută.')+'</p><button class="ghost" id="retry">Reîncearcă</button></div>');
+      document.getElementById('retry')?.addEventListener('click',load);
+    }
+  }
+  await load();
+})();
+</script></body></html>
