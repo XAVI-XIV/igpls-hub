@@ -25,9 +25,11 @@ if(membersPage.includes("member.html?id=")&&!allFiles.includes(memberRoute))fail
 if(membersPage.includes("r.licenses.map("))failures.push("Members directory maps licenses without a demo-safe fallback.");
 const runtimePath=path.join(publicDir,"js","igpls-runtime-27stable.js");
 const runtime=await readFile(runtimePath,"utf8").catch(()=> "");
-for(const match of runtime.matchAll(/nav\\('([^']+\\.html)'/g)){
-  const target=path.join(publicDir,match[1]);
-  try{await access(target);}catch{failures.push("Missing runtime-generated navigation page: "+match[1]);}
+for(const part of runtime.split("nav('").slice(1)){
+  const page=part.split("'")[0];
+  if(!page.endsWith(".html"))continue;
+  const target=path.join(publicDir,page);
+  try{await access(target);}catch{failures.push("Missing runtime-generated navigation page: "+page);}
 }
 for(const file of htmlFiles){
   const html=await readFile(file,"utf8");
