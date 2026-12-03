@@ -8,6 +8,7 @@ var index_default = {
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     headers.set("X-Frame-Options", "DENY");
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    headers.set("Content-Security-Policy", "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://vpagwriozrrysfgacbdc.supabase.co https://api-igpls-hub.site https://cloudflareinsights.com https://static.cloudflareinsights.com wss://vpagwriozrrysfgacbdc.supabase.co");
     if (url.protocol === "https:") headers.set("Strict-Transport-Security", "max-age=31536000");
     if (url.pathname.endsWith(".js")) headers.set("Content-Type", "text/javascript; charset=utf-8");
     if (!response.ok || url.pathname === "/" || url.pathname.endsWith(".html") || url.pathname.endsWith("config.js")) {
