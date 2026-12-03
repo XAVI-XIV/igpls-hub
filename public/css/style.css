@@ -11,3 +11,59 @@
 .sidebar-bottom{position:relative;z-index:2;background:rgba(7,11,16,.92);flex:0 0 auto}
 @media(max-width:1000px){.sidebar{height:100dvh}.sidebar-scroll{padding-bottom:22px}.admin-menu-items{max-height:32vh}}
 .status-card{display:flex;align-items:center;justify-content:space-between;gap:18px}.admin-action-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.admin-action{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:132px}.admin-action span{font-size:22px}.admin-action strong{font-size:15px}.admin-action small{color:var(--muted);font-size:12px}.vestiar-member{display:grid;grid-template-columns:1fr 1fr;gap:16px}.vestiar-column{display:flex;flex-direction:column;gap:10px}.uniform-grid{display:grid;grid-template-columns:1fr;gap:10px}.uniform-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.02)}.uniform-item span{font-family:ui-monospace,monospace;color:var(--accent)}.inline-area{width:240px;min-height:90px;resize:vertical;background:#090e14;color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px}.check-row{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.02)}.check-row input{width:18px;height:18px}.admin-standalone{margin-top:8px}.audit-pre{white-space:pre-wrap;color:#b9c9d8;background:#070b10;padding:14px;border-radius:12px;overflow:auto}.danger-btn:disabled,.primary:disabled,.ghost:disabled{opacity:.55;cursor:not-allowed}@media(max-width:850px){.vestiar-member{grid-template-columns:1fr}.inline-area{width:100%}}
+
+
+/* Shared spacing and page rhythm */
+:root{
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-7:32px;
+}
+.content{padding:clamp(16px,2.2vw,28px)}
+.content>.hero{margin-bottom:20px}
+.grid{gap:16px}
+.two-col{gap:16px}
+.card{padding:20px}
+.section-title{margin:24px 0 12px;gap:12px;min-height:24px}
+.toolbar{gap:12px;align-items:center;margin-bottom:16px}
+.toolbar input,.toolbar select{min-height:42px}
+.field{gap:8px;margin-bottom:16px}
+.field input,.field select,.field textarea{min-height:44px}
+.field textarea{min-height:110px;resize:vertical}
+.table th,.table td{padding:13px 12px}
+.admin-action-grid{gap:16px}
+.admin-action{min-height:140px;padding:22px;gap:8px}
+.admin-action small{line-height:1.5}
+.admin-status-card{margin-top:0}
+.modal{padding:24px}
+.modal-head{margin-bottom:20px}
+.modal form>.two-col{align-items:start}
+.modal form>button[type=submit]{margin-top:4px}
+.form-type-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.form-type-card{min-height:160px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:22px}
+.form-type-card h3,.form-type-card p{margin:0}
+.form-type-card p{line-height:1.55}
+.form-requests-card{padding:20px}
+.form-filter-toolbar{margin:0 0 16px}
+.toolbar-field{min-width:min(280px,100%);margin:0}
+.toolbar-field span{font-size:12px;color:var(--muted);font-weight:700}
+.toolbar-field select{min-width:240px}
+.csg-availability-card{padding:22px}
+.csg-toolbar input{flex:1;min-width:220px}
+.csg-toolbar select{min-width:170px}
+.csg-number-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px}
+.csg-number{display:grid;place-items:center;min-height:44px;border:1px solid rgba(73,215,255,.18);border-radius:11px;background:rgba(73,215,255,.045);font:750 14px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.04em;color:#d9f8ff}
+.csg-number:hover{border-color:rgba(73,215,255,.55);background:rgba(73,215,255,.09)}
+.csg-footnote{margin:18px 0 0;font-size:12px;line-height:1.6}
+@media(max-width:650px){
+  .content{padding:16px}
+  .card{padding:16px}
+  .admin-action{padding:18px}
+  .csg-toolbar input,.csg-toolbar select{width:100%;min-width:0}
+  .toolbar-field,.toolbar-field select{width:100%;min-width:0}
+  .csg-number-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+}
