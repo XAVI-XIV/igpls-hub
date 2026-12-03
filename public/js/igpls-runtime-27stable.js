@@ -12,7 +12,7 @@ function igplsStopUmePetals(){
   igplsUmeCanvas=null;igplsUmeCtx=null;igplsUmePetals=[];igplsUmeLast=0;
 }
 function igplsStartUmePetals(){
-  if(document.documentElement.dataset.theme!=='ume'||igplsUmeReducedMotion.matches||!document.body)return;
+  if(!['ume','catacomb'].includes(document.documentElement.dataset.theme)||igplsUmeReducedMotion.matches||!document.body)return;
   // renderShell rebuilds body.innerHTML; restore the existing canvas if that detached it.
   if(igplsUmeCanvas&&!igplsUmeCanvas.isConnected)document.body.appendChild(igplsUmeCanvas);
   if(igplsUmeCanvas)return;
@@ -28,16 +28,17 @@ function igplsStartUmePetals(){
     canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
   };
   resize();igplsUmeResizeHandler=resize;window.addEventListener('resize',resize,{passive:true});
-  const count=Math.max(16,Math.min(27,Math.round(window.innerWidth/58)));
+  const isCatacomb=document.documentElement.dataset.theme==='catacomb';
+  const count=isCatacomb?Math.max(34,Math.min(72,Math.round(window.innerWidth/22))):Math.max(16,Math.min(27,Math.round(window.innerWidth/58)));
   igplsUmePetals=Array.from({length:count},()=>({
     x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,
-    size:3.2+Math.random()*5.4,speed:13+Math.random()*22,
-    drift:9+Math.random()*19,phase:Math.random()*Math.PI*2,
-    spin:(Math.random()-.5)*1.25,angle:Math.random()*Math.PI*2,
-    alpha:.22+Math.random()*.32,tint:Math.random()
+    size:isCatacomb?.6+Math.random()*1.8:3.2+Math.random()*5.4,speed:isCatacomb?7+Math.random()*16:13+Math.random()*22,
+    drift:isCatacomb?3+Math.random()*10:9+Math.random()*19,phase:Math.random()*Math.PI*2,
+    spin:(Math.random()-.5)*(isCatacomb?.45:1.25),angle:Math.random()*Math.PI*2,
+    alpha:isCatacomb?.08+Math.random()*.22:.22+Math.random()*.32,tint:Math.random()
   }));
   const draw=now=>{
-    if(!igplsUmeCanvas||document.documentElement.dataset.theme!=='ume'){igplsUmeStopFrame();return}
+    if(!igplsUmeCanvas||!['ume','catacomb'].includes(document.documentElement.dataset.theme)){igplsUmeStopFrame();return}
     if(document.hidden){igplsUmeLast=now;igplsUmeFrame=requestAnimationFrame(draw);return}
     const dt=Math.min((now-igplsUmeLast)/1000||0,.04);igplsUmeLast=now;
     const w=window.innerWidth,h=window.innerHeight;
@@ -48,21 +49,29 @@ function igplsStartUmePetals(){
       if(p.y>h+18){p.y=-18;p.x=Math.random()*w}
       if(p.x<-24)p.x=w+20;if(p.x>w+24)p.x=-20;
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
-      const color=p.tint>.78?'245,206,222':p.tint>.42?'217,139,183':'190,119,164';
-      ctx.fillStyle='rgba('+color+','+p.alpha+')';
-      ctx.beginPath();ctx.moveTo(0,-p.size);
-      ctx.bezierCurveTo(p.size*.72,-p.size*.62,p.size*.78,p.size*.35,0,p.size);
-      ctx.bezierCurveTo(-p.size*.78,p.size*.35,-p.size*.72,-p.size*.62,0,-p.size);
-      ctx.fill();ctx.restore();
+      if(document.documentElement.dataset.theme==='catacomb'){
+        const color=p.tint>.82?'205,204,213':p.tint>.45?'139,142,153':'82,86,98';
+        ctx.fillStyle='rgba('+color+','+p.alpha+')';
+        ctx.beginPath();ctx.arc(0,0,p.size,0,Math.PI*2);ctx.fill();
+        if(p.tint>.9){ctx.fillStyle='rgba(220,218,226,'+(p.alpha*.45)+')';ctx.fillRect(-p.size*2,-.35,p.size*4,.7)}
+      }else{
+        const color=p.tint>.78?'245,206,222':p.tint>.42?'217,139,183':'190,119,164';
+        ctx.fillStyle='rgba('+color+','+p.alpha+')';
+        ctx.beginPath();ctx.moveTo(0,-p.size);
+        ctx.bezierCurveTo(p.size*.72,-p.size*.62,p.size*.78,p.size*.35,0,p.size);
+        ctx.bezierCurveTo(-p.size*.78,p.size*.35,-p.size*.72,-p.size*.62,0,-p.size);
+        ctx.fill();
+      }
+      ctx.restore();
     }
     igplsUmeFrame=requestAnimationFrame(draw);
   };
   igplsUmeFrame=requestAnimationFrame(draw);
 }
 function igplsUmeStopFrame(){if(igplsUmeFrame)cancelAnimationFrame(igplsUmeFrame);igplsUmeFrame=0}
-function igplsSyncUmePetals(){if(document.documentElement.dataset.theme==='ume')igplsStartUmePetals();else igplsStopUmePetals()}
+function igplsSyncUmePetals(){if(['ume','catacomb'].includes(document.documentElement.dataset.theme))igplsStartUmePetals();else igplsStopUmePetals()}
 igplsUmeReducedMotion.addEventListener?.('change',()=>{if(igplsUmeReducedMotion.matches){igplsStopUmePetals();igplsStopWinterSnow()}else{igplsSyncUmePetals();igplsSyncWinterSnow()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(document.documentElement.dataset.theme==='ume'&&!igplsUmeFrame)igplsSyncUmePetals();if(document.documentElement.dataset.theme==='winter'&&!igplsWinterFrame)igplsSyncWinterSnow()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(['ume','catacomb'].includes(document.documentElement.dataset.theme)&&!igplsUmeFrame)igplsSyncUmePetals();if(document.documentElement.dataset.theme==='winter'&&!igplsWinterFrame)igplsSyncWinterSnow()}});
 let igplsWinterCanvas=null,igplsWinterCtx=null,igplsWinterFlakes=[],igplsWinterFrame=0,igplsWinterLast=0,igplsWinterResizeHandler=null;
 function igplsStopWinterSnow(){
   if(igplsWinterFrame)cancelAnimationFrame(igplsWinterFrame);
@@ -544,7 +553,7 @@ function renderShell(user,title){
   const staffAllowed=['SUPERVISOR','COMMAND','HUB_ADMIN'].includes(user.role);
   const adminAllowed=['COMMAND','HUB_ADMIN'].includes(user.role);
   const hubAdmin=user.role==='HUB_ADMIN';
-  document.body.innerHTML=`<div class="app-shell"><button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Închide meniul"></button><aside class="sidebar" id="sidebar"><div class="brand-mini"><img class="mini-shield" src="favicon.svg" alt="IGPLS-HUB"><div><strong>IGPLS-HUB</strong><span>Internal Operations</span></div></div><div class="sidebar-scroll"><div class="nav-section">General</div><nav class="nav">${nav('home.html','house','ACASĂ')}${nav('events.html','calendar','EVENIMENTE')}${nav('members.html','users','LISTA MEMBRII')}${nav('wiki.html','book','WIKI')}${nav('rules.html','scale','REGULI')}${nav('forms.html','file','FORMS')}${nav('bonuses.html','money','BONUSURI')}${nav('vestiar.html','shirt','VESTIAR')}${nav('profile.html','user','PROFILUL MEU')}${nav('notifications.html','bell','NOTIFICĂRI')}</nav>${staffAllowed?`<div class="nav-section">Operațional</div><nav class="nav">${nav('training.html','graduation','TRAINING')}</nav>`:''}${adminAllowed?`<div class="nav-section">Administrație</div><div class="admin-menu" id="adminMenu"><button class="admin-menu-toggle" id="adminMenuToggle" aria-expanded="false"><span><span class="icon">${icon('settings',18)}</span><span class="nav-label">ADMINISTRARE</span></span><span class="chevron">${icon('chevron',14)}</span></button><div class="admin-menu-items" id="adminMenuItems">${nav('admin.html','dashboard','Panou administrare')}${nav('archived-members.html','archive','Membri arhivați')}${nav('csg-libere.html','hash','CSG Libere')}</div></div>${hubAdmin?`<div class="admin-standalone"><nav class="nav">${nav('veronica.html','bot','VERONICA SYSTEM')}</nav></div>`:''}`:''}</div><div class="sidebar-bottom"><div class="settings-popover hidden" id="settingsPopover" role="dialog" aria-label="Setări aspect"><div class="settings-popover-head"><div><strong>Aspect</strong><small>Alege tema interfeței</small></div><button class="settings-close" id="settingsClose" type="button" aria-label="Închide setările"> ${icon("x",16)} </button></div><div class="theme-options"><button type="button" class="theme-choice" data-theme-choice="ume"><span class="theme-swatch swatch-ume"></span><span><strong>Ume (梅)</strong><small>Plum · sakura pink · petals</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-theme-choice="winter"><span class="theme-swatch swatch-winter"></span><span><strong>Winter Frost</strong><small>Ice glass · snowfall · festive</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-theme-choice="catacomb"><span class="theme-swatch swatch-catacomb"></span><span><strong>Catacomb</strong><small>Manga noir · black ledger · raven and cathedral</small></span><span class="theme-check"></span></button></div><div class="settings-popover-foot">Saved in this browser</div></div><div class="user-mini"><img class="avatar" src="${safe(user.member?.profile_photo)}" onerror="this.style.display='none'" alt=""><div><div class="name">${esc(user.member?.short_name||user.member?.full_name||'User')}</div><div class="rank">${esc(user.member?.rank_name||user.role||'')}</div></div></div><button class="ghost settings-toggle" id="settingsToggle" type="button" aria-expanded="false"><span class="icon">${icon("settings",18)}</span><span>Setări</span><span class="settings-shortcut">Appearance</span></button><button class="ghost logout" id="logout">Deconectare</button></div></aside><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="ghost mobile-menu" id="mobileMenu" type="button"><span class="icon">${icon('menu',18)}</span></button><div class="page-title">${esc(title)}</div></div><div class="top-actions"><a class="ghost icon-button" href="notifications.html" data-nav-label="Notificări" aria-label="Notificări" title="Notificări">${icon('bell',18)}</a><a class="ghost" href="profile.html" data-nav-label="Profil">${esc(user.member?.short_name||'Profil')}</a></div></header><div class="content" id="pageContent"></div></main></div>`;
+  document.body.innerHTML=`<div class="app-shell"><button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Închide meniul"></button><aside class="sidebar" id="sidebar"><div class="brand-mini"><img class="mini-shield" src="favicon.svg" alt="IGPLS-HUB"><div><strong>IGPLS-HUB</strong><span>Internal Operations</span></div></div><div class="sidebar-scroll"><div class="nav-section">General</div><nav class="nav">${nav('home.html','house','ACASĂ')}${nav('events.html','calendar','EVENIMENTE')}${nav('members.html','users','LISTA MEMBRII')}${nav('wiki.html','book','WIKI')}${nav('rules.html','scale','REGULI')}${nav('forms.html','file','FORMS')}${nav('bonuses.html','money','BONUSURI')}${nav('vestiar.html','shirt','VESTIAR')}${nav('profile.html','user','PROFILUL MEU')}${nav('notifications.html','bell','NOTIFICĂRI')}</nav>${staffAllowed?`<div class="nav-section">Operațional</div><nav class="nav">${nav('training.html','graduation','TRAINING')}</nav>`:''}${adminAllowed?`<div class="nav-section">Administrație</div><div class="admin-menu" id="adminMenu"><button class="admin-menu-toggle" id="adminMenuToggle" aria-expanded="false"><span><span class="icon">${icon('settings',18)}</span><span class="nav-label">ADMINISTRARE</span></span><span class="chevron">${icon('chevron',14)}</span></button><div class="admin-menu-items" id="adminMenuItems">${nav('admin.html','dashboard','Panou administrare')}${nav('archived-members.html','archive','Membri arhivați')}${nav('csg-libere.html','hash','CSG Libere')}</div></div>${hubAdmin?`<div class="admin-standalone"><nav class="nav">${nav('veronica.html','bot','VERONICA SYSTEM')}</nav></div>`:''}`:''}</div><div class="sidebar-bottom"><div class="settings-popover hidden" id="settingsPopover" role="dialog" aria-label="Setări aspect"><div class="settings-popover-head"><div><strong>Aspect</strong><small>Alege tema interfeței</small></div><button class="settings-close" id="settingsClose" type="button" aria-label="Închide setările"> ${icon("x",16)} </button></div><div class="theme-options"><button type="button" class="theme-choice" data-theme-choice="ume"><span class="theme-swatch swatch-ume"></span><span><strong>Ume (梅)</strong><small>Plum · sakura pink · petals</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-theme-choice="winter"><span class="theme-swatch swatch-winter"></span><span><strong>Winter Frost</strong><small>Ice glass · snowfall · festive</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-theme-choice="catacomb"><span class="theme-swatch swatch-catacomb"></span><span><strong>Catacomb</strong><small>Minimal dark · charcoal · drifting ash</small></span><span class="theme-check"></span></button></div><div class="settings-popover-foot">Saved in this browser</div></div><div class="user-mini"><img class="avatar" src="${safe(user.member?.profile_photo)}" onerror="this.style.display='none'" alt=""><div><div class="name">${esc(user.member?.short_name||user.member?.full_name||'User')}</div><div class="rank">${esc(user.member?.rank_name||user.role||'')}</div></div></div><button class="ghost settings-toggle" id="settingsToggle" type="button" aria-expanded="false"><span class="icon">${icon("settings",18)}</span><span>Setări</span><span class="settings-shortcut">Appearance</span></button><button class="ghost logout" id="logout">Deconectare</button></div></aside><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="ghost mobile-menu" id="mobileMenu" type="button"><span class="icon">${icon('menu',18)}</span></button><div class="page-title">${esc(title)}</div></div><div class="top-actions"><a class="ghost icon-button" href="notifications.html" data-nav-label="Notificări" aria-label="Notificări" title="Notificări">${icon('bell',18)}</a><a class="ghost" href="profile.html" data-nav-label="Profil">${esc(user.member?.short_name||'Profil')}</a></div></header><div class="content" id="pageContent"></div></main></div>`;
   const active=location.pathname.split('/').pop()||'home.html';
   document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')===active)a.classList.add('active')});
   document.getElementById('logout').onclick=async()=>{await logAction('LOGOUT','AUTH',null,{path:location.pathname});await signOut()};
