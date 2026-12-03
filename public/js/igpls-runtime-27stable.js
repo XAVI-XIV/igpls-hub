@@ -1,35 +1,28 @@
 window.IGPLS_MODULES=Object.create(null);
 
-/* IGPLS surface particle layer v3: CSS-driven details inside controls and panels. */
+/* IGPLS global theme particle layer v4: one page-background layer, not per-control overlays. */
 const IGPLS_THEME_KEY='igpls.theme';
 const IGPLS_THEMES=['ume','winter','catacomb'];
-const igplsParticleSurfaceSelector='.card,.admin-action,.stat,.table-wrap,.uniform-item,.check-row,.member-picker,.primary,.ghost,.secondary,.theme-choice,.quick-link,.home-discord-banner,.settings-popover,.modal,.login-card,.admin-menu-toggle,.settings-toggle,.logout';
 function igplsParticleThemeNow(){const t=document.documentElement.dataset.theme;return IGPLS_THEMES.includes(t)?t:'winter'}
-function igplsParticleEnsureSurface(el){
-  if(!(el instanceof Element)||!el.matches(igplsParticleSurfaceSelector)||el.querySelector(':scope > .igpls-surface-particles'))return;
-  const style=getComputedStyle(el);
-  el.classList.add('igpls-particle-surface');
-  if(style.position==='static')el.classList.add('igpls-particle-positioned');
-  const layer=document.createElement('span');layer.className='igpls-surface-particles';layer.setAttribute('aria-hidden','true');
+function igplsParticleEnsureLayer(){
+  if(!document.body||document.body.querySelector(':scope > .igpls-theme-particles'))return;
+  const layer=document.createElement('div');
+  layer.className='igpls-theme-particles';
+  layer.setAttribute('aria-hidden','true');
   layer.innerHTML='<span class="igpls-particle-drift igpls-particle-drift--a"></span><span class="igpls-particle-drift igpls-particle-drift--b"></span>';
-  el.prepend(layer);
-}
-function igplsParticleSync(root=document.body){
-  if(!root)return;
-  if(root instanceof Element)igplsParticleEnsureSurface(root);
-  root.querySelectorAll?.(igplsParticleSurfaceSelector).forEach(igplsParticleEnsureSurface);
+  document.body.prepend(layer);
 }
 function igplsParticleSetTheme(theme=igplsParticleThemeNow()){
   const next=IGPLS_THEMES.includes(theme)?theme:'winter';
   document.documentElement.dataset.theme=next;
-  igplsParticleSync();
+  igplsParticleEnsureLayer();
   return next;
 }
 function igplsSetTheme(theme){
   const next=IGPLS_THEMES.includes(theme)?theme:'ume';
   document.documentElement.dataset.theme=next;
   try{localStorage.setItem(IGPLS_THEME_KEY,next)}catch{}
-  igplsParticleSync();
+  igplsParticleEnsureLayer();
   return next;
 }
 function igplsLoadTheme(){
@@ -40,19 +33,8 @@ function igplsLoadTheme(){
 }
 igplsLoadTheme();
 window.IGPLS_THEME={setTheme:igplsSetTheme,getTheme:igplsParticleThemeNow};
-const igplsParticleObserver=new MutationObserver(records=>{
-  for(const record of records){
-    if(record.type==='childList')record.addedNodes.forEach(node=>{if(node instanceof Element)igplsParticleSync(node)});
-    else if(record.type==='attributes')igplsParticleEnsureSurface(record.target);
-  }
-});
-if(document.body){
-  igplsParticleSync();
-  igplsParticleObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-}else document.addEventListener('DOMContentLoaded',()=>{
-  igplsParticleSync();
-  igplsParticleObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
-},{once:true});
+if(document.body)igplsParticleEnsureLayer();
+else document.addEventListener('DOMContentLoaded',igplsParticleEnsureLayer,{once:true});
 
 window.IGPLS_MODULES['auth-core']=(()=>{
 
