@@ -769,3 +769,51 @@ code,pre,.audit-pre,.uniform-item span,.csg-number,.inline-code{font-family:var(
 .admin-action span.admin-action-icon{color:currentColor!important}
 .veronica-tabs button.active{color:var(--accent)}
 .veronica-tabs button .ui-icon{color:currentColor}
+
+
+/* Sidebar typography and standalone admin-system navigation consistency */
+.admin-menu-items a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:38px;
+  padding:8px 10px;
+  font-size:12px;
+  line-height:1.35;
+  font-weight:550;
+  letter-spacing:0;
+}
+.admin-menu-items .nav-label{font-size:inherit;line-height:inherit}
+.admin-standalone{margin:6px 0 0}
+.admin-standalone .nav{gap:3px}
+.admin-standalone .nav a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:38px;
+  padding:8px 10px;
+  border:1px solid transparent;
+  border-radius:10px;
+  color:#aab6c9;
+  font-size:12px;
+  font-weight:550;
+  letter-spacing:0;
+  line-height:1.35;
+}
+.admin-standalone .nav a .icon{
+  display:inline-grid;
+  place-items:center;
+  width:20px;
+  flex:0 0 20px;
+}
+.admin-standalone .nav a:hover{
+  background:rgba(220,232,255,.055);
+  border-color:rgba(220,232,255,.045);
+  color:#e9f0fc;
+}
+.admin-standalone .nav a.active{
+  background:rgba(151,183,240,.12);
+  border-color:rgba(174,199,244,.1);
+  color:#dce8ff;
+  font-weight:620;
+}
