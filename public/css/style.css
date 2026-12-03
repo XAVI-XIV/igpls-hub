@@ -2042,7 +2042,11 @@ html[data-theme="catacomb"] .igpls-theme-particles .igpls-particle-drift--b{--pa
 @keyframes igpls-winter-drift-b{to{transform:translate3d(-260px,210px,0)}}
 @keyframes igpls-ash-drift-a{to{transform:translate3d(170px,140px,0)}}
 @keyframes igpls-ash-drift-b{to{transform:translate3d(-250px,190px,0)}}
-@media(prefers-reduced-motion:reduce){.igpls-theme-particles{display:none!important}}
+/* IGPLS particles are intentionally forced on, even when the OS requests reduced motion. */
+@media(prefers-reduced-motion:reduce){
+  .igpls-theme-particles{display:block!important;visibility:visible!important;opacity:1!important}
+  .igpls-theme-particles .igpls-particle-drift{animation-play-state:running!important}
+}
 
 /* Density/opacity tuning: reduce Ume petals and Catacomb ash; Frost remains unchanged. */
 html[data-theme="ume"] .igpls-theme-particles .igpls-particle-drift--a{background-size:600px 480px!important;opacity:.20!important;--particle-size-small:600px 480px;--particle-size-large:900px 720px}
