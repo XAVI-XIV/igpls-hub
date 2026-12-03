@@ -1837,3 +1837,130 @@ html[data-theme="catacomb"] .swatch-catacomb{
 @media(prefers-reduced-motion:reduce){
   html[data-theme="catacomb"] *{animation:none!important;transition:none!important}
 }
+
+
+
+/* Catacomb — reset to a restrained dark theme; no gothic artwork */
+html[data-theme="catacomb"]{
+  --bg:#07080b!important;
+  --panel:rgba(15,16,20,.96)!important;
+  --panel2:rgba(19,20,25,.98)!important;
+  --panel-solid:#101115!important;
+  --border:rgba(190,195,207,.10)!important;
+  --border-strong:rgba(190,195,207,.18)!important;
+  --text:#e2e3e8!important;
+  --muted:#9295a0!important;
+  --accent:#8d929f!important;
+  --accent-strong:#b5bac6!important;
+  --sidebar-bg:rgba(7,8,11,.98)!important;
+  --topbar-bg:rgba(8,9,12,.96)!important;
+  --card-bg:linear-gradient(145deg,rgba(18,19,24,.97),rgba(12,13,17,.98))!important;
+  --input-bg:rgba(7,8,11,.98)!important;
+  --nav-text:#9699a4!important;
+  --nav-hover-bg:rgba(220,225,235,.045)!important;
+  --nav-hover-text:#e5e6eb!important;
+  --nav-active-bg:rgba(220,225,235,.075)!important;
+  --nav-active-text:#e7e8ee!important;
+  --shadow:0 20px 70px rgba(0,0,0,.52)!important;
+}
+html[data-theme="catacomb"] body::before{
+  background:
+    radial-gradient(ellipse at 70% 8%,rgba(83,88,102,.10),transparent 40%),
+    radial-gradient(ellipse at 15% 90%,rgba(50,53,62,.08),transparent 35%),
+    linear-gradient(180deg,#0b0c10 0%,#07080b 65%,#050609 100%)!important;
+}
+html[data-theme="catacomb"] body::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+html[data-theme="catacomb"] .app-shell{
+  position:relative!important;
+  z-index:2!important;
+  background:transparent!important;
+}
+html[data-theme="catacomb"] .sidebar{
+  background:rgba(6,7,10,.97)!important;
+  border-right-color:rgba(190,195,207,.09)!important;
+  box-shadow:10px 0 42px rgba(0,0,0,.34)!important;
+}
+html[data-theme="catacomb"] .topbar{
+  background:rgba(8,9,12,.94)!important;
+  border-bottom-color:rgba(190,195,207,.09)!important;
+}
+html[data-theme="catacomb"] .card,
+html[data-theme="catacomb"] .login-card,
+html[data-theme="catacomb"] .admin-action,
+html[data-theme="catacomb"] .uniform-item,
+html[data-theme="catacomb"] .check-row,
+html[data-theme="catacomb"] .member-picker,
+html[data-theme="catacomb"] .stat,
+html[data-theme="catacomb"] .table-wrap,
+html[data-theme="catacomb"] .settings-popover,
+html[data-theme="catacomb"] .modal{
+  background:linear-gradient(145deg,rgba(19,20,25,.96),rgba(12,13,17,.98))!important;
+  background-image:none!important;
+  border-color:rgba(190,195,207,.10)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.025),0 18px 48px rgba(0,0,0,.28)!important;
+  backdrop-filter:blur(16px)!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+}
+html[data-theme="catacomb"] .page-title{
+  font-family:inherit!important;
+  font-weight:600!important;
+  letter-spacing:-.025em!important;
+  color:#e4e5eb!important;
+  text-shadow:none!important;
+  border-bottom-color:rgba(190,195,207,.10)!important;
+}
+html[data-theme="catacomb"] .page-title::before,
+html[data-theme="catacomb"] .page-title::after{
+  content:none!important;
+  display:none!important;
+}
+html[data-theme="catacomb"] .primary{
+  background:linear-gradient(180deg,#343740,#24262d)!important;
+  border-color:rgba(210,215,225,.15)!important;
+  color:#f1f2f5!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.28)!important;
+}
+html[data-theme="catacomb"] .primary:hover{
+  background:linear-gradient(180deg,#41444e,#2c2e36)!important;
+}
+html[data-theme="catacomb"] .nav-item.active,
+html[data-theme="catacomb"] .nav-link.active{
+  box-shadow:inset 2px 0 #9da2af!important;
+}
+html[data-theme="catacomb"] .field input,
+html[data-theme="catacomb"] .field select,
+html[data-theme="catacomb"] .field textarea,
+html[data-theme="catacomb"] .toolbar input,
+html[data-theme="catacomb"] .toolbar select{
+  background:rgba(7,8,11,.96)!important;
+  border-color:rgba(190,195,207,.12)!important;
+}
+html[data-theme="catacomb"] .card:hover{
+  border-color:rgba(190,195,207,.18)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.03),0 22px 58px rgba(0,0,0,.38)!important;
+}
+html[data-theme="catacomb"] .brand-mark,
+html[data-theme="catacomb"] .brand-mini .mini-shield{
+  background:#090a0d!important;
+  border-color:rgba(190,195,207,.14)!important;
+  color:#d5d7df!important;
+  box-shadow:0 0 0 4px rgba(210,215,225,.015),0 8px 24px rgba(0,0,0,.4)!important;
+}
+html[data-theme="catacomb"] .igpls-ume-petals{
+  z-index:1!important;
+  opacity:.88!important;
+  visibility:visible!important;
+  mix-blend-mode:screen!important;
+}
+html[data-theme="catacomb"] .app-shell,
+html[data-theme="catacomb"] #app,
+html[data-theme="catacomb"] .page-content{
+  background:transparent!important;
+}
+@media(max-width:700px){
+  html[data-theme="catacomb"] .igpls-ume-petals{opacity:.62!important}
+}
