@@ -23,10 +23,10 @@ var index_default = {
       const html = await response.text();
       const withGlass = html
         // Bust the browser's cached runtime when the particle-layer implementation changes.
-        .replace(/(<script\b[^>]*\bsrc=["'])(?:\/)?js\/igpls-runtime-27stable\.js(?:\?[^"']*)?(["'][^>]*>)/gi, '$1/js/igpls-runtime-27stable.js?v=particles-glass-v6$2')
+        .replace(/(<script\b[^>]*\bsrc=["'])(?:\/)?js\/igpls-runtime-27stable\.js(?:\?[^"']*)?(["'][^>]*>)/gi, '$1/js/igpls-runtime-27stable.js?v=particles-glass-v7$2')
         .replace(
           /<\/head>/i,
-          '<link rel="stylesheet" href="/css/glass-surfaces.css?v=particles-glass-v6"></head>'
+          '<link rel="stylesheet" href="/css/glass-surfaces.css?v=particles-glass-v7"></head>'
         );
       headers.delete("Content-Length");
       headers.delete("Content-Encoding");
