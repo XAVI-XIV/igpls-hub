@@ -1959,3 +1959,18 @@ html[data-theme="catacomb"] .page-content{
   .app-shell{display:block}
   .main{grid-column:auto}
 }
+
+/* Theme-specific sticky rules were overriding the desktop fixed-sidebar correction. */
+@media(min-width:1121px){
+  html[data-theme="ume"] .sidebar,
+  html[data-theme="catacomb"] .sidebar{
+    position:fixed!important;
+    top:0!important;
+    right:auto!important;
+    bottom:0!important;
+    left:0!important;
+    width:248px!important;
+    height:100vh!important;
+    height:100dvh!important;
+  }
+}
