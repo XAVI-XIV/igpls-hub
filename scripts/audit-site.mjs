@@ -18,6 +18,11 @@ async function walk(dir){
 }
 const allFiles=await walk(publicDir);
 const htmlFiles=allFiles.filter(file=>file.endsWith(".html"));
+const memberRoute=path.join(publicDir,"member.html");
+try{await access(memberRoute);}catch{failures.push("Missing dynamic member detail route: public/member.html");}
+const membersPage=await readFile(path.join(publicDir,"members.html"),"utf8").catch(()=> "");
+if(/member\\.html\\?id=/.test(membersPage)&&!allFiles.includes(memberRoute))failures.push("Members directory links to member.html?id= but the route is missing.");
+if(/r\\.licenses\\.map\\(/.test(membersPage))failures.push("Members directory maps licenses without a demo-safe fallback.");
 for(const file of htmlFiles){
   const html=await readFile(file,"utf8");
   const relative=path.relative(publicDir,file).split(path.sep).join("/");
