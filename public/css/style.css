@@ -2233,3 +2233,5 @@ body.nav-topbar .content{max-width:1600px}
 }
 
 body.nav-topbar .top-navigation .admin-standalone{margin:0;flex:0 0 auto}
+
+@media(max-width:650px){body.nav-topbar .top-actions .ghost:not(:first-child){display:inline-flex!important}body.nav-topbar .top-actions{max-width:100%;flex-wrap:wrap}}
