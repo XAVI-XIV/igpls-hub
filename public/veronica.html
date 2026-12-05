@@ -27,7 +27,7 @@
 (async()=>{
 const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MODULES['app'];
 
-  const {supabase, isConfigured}=window.IGPLS_MODULES['supabase'];
+  const {supabase, directClient, isConfigured}=window.IGPLS_MODULES['supabase'];
 
 
   const user = await bootApp('VERONICA-SYSTEM');
@@ -62,7 +62,7 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
         supabase.from('ranks').select('id,name,job_level,salary,active').order('job_level', {ascending:true}),
         supabase.from('user_accounts').select('id,auth_user_id,member_id,role,enabled,created_at').order('created_at', {ascending:true}),
         supabase.from('members').select('id,csg,full_name,short_name,rank_id,status').order('csg', {ascending:true}),
-        supabase.from('system_settings').select('id,blackout_enabled,blackout_message,siat_hub_url').eq('id',1).maybeSingle()
+        supabase.from('system_settings').select('id,blackout_enabled,blackout_message').eq('id',1).maybeSingle()
       ]);
 
       for (const res of [ranksRes, accountsRes, membersRes]) if (res.error) throw res.error;
@@ -71,7 +71,10 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
       state.ranks = ranksRes.data || [];
       state.accounts = accountsRes.data || [];
       state.members = membersRes.data || [];
-      state.settings = settingsRes.data || {id:1, blackout_enabled:false, blackout_message:'PLEASE CONTACT THE ADMINISTRATIVE TEAM.', siat_hub_url:''};
+      state.settings = {...(settingsRes.data || {id:1, blackout_enabled:false, blackout_message:'PLEASE CONTACT THE ADMINISTRATIVE TEAM.'}), siat_hub_url:''};
+      const {data:siatData,error:siatError}=await directClient.from('siat_hub_config').select('url').eq('id',1).maybeSingle();
+      if(siatError)throw siatError;
+      state.settings.siat_hub_url=siatData?.url||'';
     }
 
     function memberName(account) {
@@ -324,9 +327,9 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
       btn.disabled = true;
       btn.textContent = 'Se salvează...';
       try {
-        const {data,error} = await supabase.from('system_settings').update({siat_hub_url:url||null}).eq('id',1).select('id').maybeSingle();
+        const {data,error} = await directClient.from('siat_hub_config').upsert({id:1,url:url||null,updated_at:new Date().toISOString(),updated_by:user.auth_user?.id||null},{onConflict:'id'}).select('id').maybeSingle();
         if (error) throw error;
-        if (!data) throw new Error('Setarea system_settings (id=1) nu a fost actualizată. Verifică dacă rândul există și dacă politica Supabase permite HUB_ADMIN să îl modifice.');
+        if (!data) throw new Error('Setarea SIAT HUB nu a fost salvată. Verifică migrarea siat_hub_config și politica HUB_ADMIN.');
         state.settings.siat_hub_url = url;
         const sidebarLink = document.querySelector('[data-nav-label="SIAT HUB"]');
         if (sidebarLink) {
