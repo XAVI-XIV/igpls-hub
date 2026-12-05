@@ -234,3 +234,25 @@
 .login-page .login-shell{z-index:2!important}
 .login-page .login-camera-watermark{z-index:5!important}
 @media(prefers-reduced-motion:reduce){.login-page::after{animation:none!important}}
+
+
+/* Animated CRT sweep: independent layer so the scanline texture remains visible. */
+.login-page .login-crt-sweep{
+  position:fixed!important;top:-22vh!important;left:0!important;right:0!important;
+  height:22vh!important;z-index:1!important;pointer-events:none!important;
+  background:linear-gradient(180deg,transparent 0%,rgba(110,145,205,.012) 24%,rgba(145,175,225,.055) 48%,rgba(110,145,205,.025) 62%,transparent 100%)!important;
+  opacity:.72!important;transform:translate3d(0,-22vh,0);
+  animation:igpls-crt-sweep-motion 9s linear infinite!important;will-change:transform;
+}
+@keyframes igpls-crt-sweep-motion{
+  from{transform:translate3d(0,-22vh,0)}
+  to{transform:translate3d(0,122vh,0)}
+}
+.login-page::after{
+  z-index:1!important;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.42) 0px,rgba(0,0,0,.42) 1px,transparent 1px,transparent 3px)!important;
+  opacity:.72!important;animation:none!important;
+}
+.login-page .login-shell{z-index:2!important}
+.login-page .login-camera-watermark{z-index:5!important}
+@media(prefers-reduced-motion:reduce){.login-page .login-crt-sweep{animation:none!important;display:none!important}}
