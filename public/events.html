@@ -79,7 +79,8 @@
       '<div class="events-list-heading"><h2>'+(activeFilter==='upcoming'?'Evenimente viitoare':activeFilter==='recent'?'Evenimente încheiate':'Toate evenimentele')+'</h2><span>'+visible.length+' afișate</span></div>'+
       '<div class="events-wide-list">'+(cards||'<div class="empty">'+(query?'Nu există rezultate pentru căutarea ta.':'Nu există evenimente în această categorie.')+'</div>')+'</div>');
     document.querySelectorAll('[data-event-tab]').forEach(button=>button.addEventListener('click',()=>{eventFilter=button.dataset.eventTab;render()}));
-    document.getElementById('eventSearch')?.addEventListener('input',render);
+    const searchInput=document.getElementById('eventSearch');
+    searchInput?.addEventListener('input',()=>{const value=searchInput.value,position=searchInput.selectionStart;render();const next=document.getElementById('eventSearch');if(next){next.focus();next.setSelectionRange(position,position)}});
     document.querySelectorAll('[data-view]').forEach(function(button){
       button.addEventListener('click',function(){
         const event=events.find(x=>String(x.id)===button.dataset.view);if(!event)return;
