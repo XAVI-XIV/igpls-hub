@@ -115,7 +115,11 @@ if(navBlock.includes("topNavLinks.querySelectorAll('[id]').forEach"))failures.pu
 if(!navBlock.includes("sidebarBottom.append(settingsToggle,logoutButton)"))failures.push("Navigation mode regression: settings/logout controls must be restored without invalid insertBefore anchors.");
 if(!navBlock.includes("document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeSidebar))"))failures.push("Navigation mode regression: links moved to top bar must retain navigation click handlers.");
 const worker=await readFile(path.join(root,"src/index.js"),"utf8");
-if(!worker.includes("style.css?v=compact-ui-v1"))failures.push("Worker must cache-bust the shared compact content stylesheet.");
+if(!worker.includes("style.css?v=compact-home-v2"))failures.push("Worker must cache-bust the shared compact content stylesheet.");
+const homeHtml=await readFile(path.join(publicDir,"home.html"),"utf8").catch(()=> "");
+for(const cls of ["home-dashboard","home-hero","home-metrics","home-columns","home-license-row","home-news-row","home-quick-grid","data-home-siat"])if(!homeHtml.includes(cls))failures.push("Home dashboard redesign missing required markup: "+cls);
+for(const rule of [".home-dashboard .home-metrics{grid-template-columns:repeat(6", ".home-dashboard .home-columns{display:grid", ".home-dashboard .home-quick-grid{display:grid", ".home-dashboard .home-hero{position:relative"])if(!styleCss.includes(rule))failures.push("Home dashboard design rule missing: "+rule);
+
 if(!worker.includes("particles-engine-v9"))failures.push("Worker cache-bust version must be updated for the particle runtime.");
 for(const header of ["X-Content-Type-Options","Referrer-Policy","X-Frame-Options","Permissions-Policy","Content-Security-Policy","Strict-Transport-Security"])if(!worker.includes(header))failures.push("Worker missing security header: "+header);
 const check=spawnSync(process.execPath,["--input-type=module","--check"],{input:worker,encoding:"utf8"});
