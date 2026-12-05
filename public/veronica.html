@@ -187,7 +187,7 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon, modal, DEMO}=win
         for(const old of applied.reverse()){const {data,error}=await supabase.from('ranks').update({name:old.name,job_level:old.job_level,salary:old.salary,active:old.active}).eq('id',old.id).select('id').maybeSingle();if(error||!data)rollbackErrors.push(old.name+': '+(error?.message||'rollback fără rând actualizat'))}
         try{await refresh(false)}catch{}
         const noticeBox=panel.querySelector('#rankNotice');if(noticeBox)noticeBox.innerHTML=notice(rankErrorMessage(error)+(rollbackErrors.length?' Unele modificări anterioare nu au putut fi anulate: '+rollbackErrors.join('; '):' Modificările efectuate anterior au fost anulate.'),'error');
-      }finally{const current=panel.querySelector('#saveRanks');if(current){current.disabled=false;current.innerHTML=icon('check',16)+' Salvează rangurile'}}
+      }finally{const current=panel.querySelector('#saveRanks');if(current){current.disabled=false;current.innerHTML='✓ Salvează rangurile'}}
     }
 
     function renderAdmins(panel) {
