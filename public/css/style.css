@@ -2266,3 +2266,12 @@ body.nav-topbar .content{max-width:1600px}
 /* Keep the brand name visible at every viewport width */
 @media(max-width:900px){body.nav-topbar .top-nav-brand{flex:0 0 138px;gap:7px}body.nav-topbar .top-nav-brand span{display:inline;font-size:11px}body.nav-topbar .top-nav-brand img{width:28px;height:30px}}
 @media(max-width:600px){body.nav-topbar .top-nav-brand{flex:0 0 112px;gap:5px;font-size:10px}body.nav-topbar .top-nav-brand span{display:inline;font-size:10px}body.nav-topbar .top-nav-brand img{width:24px;height:26px}body.nav-topbar .top-nav-controls .logout{font-size:10px;min-width:0}body.nav-topbar .top-nav-controls .logout:after{content:none}body.nav-topbar .top-nav-controls>.ghost,body.nav-topbar .top-nav-controls>a.ghost{padding:7px;font-size:10px}}
+
+/* Navigation mode layout guard: keep links visible in top-bar and restore vertical sidebar flow. */
+body.nav-topbar .top-nav-links{display:flex!important;align-items:center;flex:1 1 auto;min-width:0}
+body.nav-topbar .top-nav-links>.sidebar-scroll{display:flex!important;flex-direction:row!important;align-items:center;flex:0 0 auto;width:max-content!important;max-width:none;min-height:0;overflow:visible!important;padding:0!important}
+body.nav-topbar .top-nav-links nav.nav{display:flex!important;flex-direction:row!important;align-items:center;width:max-content;flex:0 0 auto}
+body.nav-topbar .top-nav-links .nav a,body.nav-topbar .top-nav-links .admin-menu-toggle{display:flex!important;visibility:visible!important}
+body:not(.nav-topbar) .sidebar .sidebar-scroll{display:flex;flex-direction:column;align-items:stretch;flex:1 1 auto;width:auto;max-width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 2px 14px}
+body:not(.nav-topbar) .sidebar .sidebar-scroll nav.nav{display:flex;flex-direction:column;align-items:stretch;width:100%}
+body:not(.nav-topbar) .sidebar .sidebar-scroll .nav a{display:flex;visibility:visible}
