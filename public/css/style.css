@@ -2813,3 +2813,75 @@ body:not(.nav-topbar) .sidebar .sidebar-scroll .nav a{display:flex;visibility:vi
 
 /* Remove sharp table borders; inset accents and glow provide the member row outline */
 .members-table-wrap tr.member-attention--status td,.members-table-wrap tr.member-attention--warn1 td,.members-table-wrap tr.member-attention--warn2 td,.members-table-wrap tr.member-attention--fine td{border-top:0!important;border-bottom:0!important;border-left:0!important;border-right:0!important}
+
+
+/* Home dashboard scale and hierarchy refresh — fuller use of widescreen space */
+.home-dashboard{gap:20px!important;max-width:none!important}
+.home-dashboard .home-hero{min-height:164px!important;padding:30px 34px!important;border-radius:20px!important;background-size:cover,64% auto!important}
+.home-dashboard .home-hero .eyebrow{font-size:12px!important;margin-bottom:10px!important;letter-spacing:.16em!important}
+.home-dashboard .home-hero h1{font-size:clamp(34px,2.4vw,46px)!important;letter-spacing:-.045em!important}
+.home-dashboard .home-hero p{font-size:15px!important;margin-top:12px!important;line-height:1.55!important}
+.home-dashboard .home-role{font-size:12px!important;padding:8px 13px!important}
+.home-dashboard .home-metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.home-dashboard .home-metric{min-height:96px!important;padding:18px 20px!important;gap:15px!important;border-radius:17px!important}
+.home-dashboard .home-metric-icon{flex-basis:48px!important;width:48px!important;height:48px!important}
+.home-dashboard .home-metric-label{font-size:13px!important;white-space:normal!important}
+.home-dashboard .home-metric-value{font-size:23px!important;line-height:1.25!important}
+.home-dashboard .home-metric-note{font-size:12px!important;margin-top:2px!important}
+.home-dashboard .home-columns{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;gap:20px!important;align-items:stretch!important}
+.home-dashboard .home-column{gap:20px!important}
+.home-dashboard .home-panel{border-radius:19px!important;box-shadow:0 16px 38px rgba(0,0,0,.2),0 0 24px rgba(145,108,255,.025)!important}
+.home-dashboard .home-panel-header{min-height:62px!important;padding:17px 22px!important}
+.home-dashboard .home-panel-header h2{font-size:17px!important;gap:11px!important}
+.home-dashboard .home-heading-icon svg{width:21px;height:21px}
+.home-dashboard .home-panel-header>a{font-size:12px!important}
+.home-dashboard .home-panel-body{padding-left:22px!important;padding-right:22px!important}
+.home-dashboard .home-license-row,.home-dashboard .home-event-row{min-height:62px!important;gap:14px!important;padding:13px 3px!important}
+.home-dashboard .home-row-icon{flex-basis:38px!important;width:38px!important;height:38px!important}
+.home-dashboard .home-row-copy{gap:5px!important}
+.home-dashboard .home-row-copy>strong{font-size:14px!important;line-height:1.35!important}
+.home-dashboard .home-row-copy>span{font-size:12px!important;line-height:1.45!important}
+.home-dashboard .home-news-row{padding:18px 0!important}
+.home-dashboard .home-news-top{gap:10px!important;flex-wrap:wrap!important}
+.home-dashboard .home-news-top>strong{font-size:14px!important;line-height:1.4!important}
+.home-dashboard .home-news-date{font-size:11px!important}
+.home-dashboard .home-news-row p{font-size:13px!important;line-height:1.65!important;margin-top:9px!important}
+.home-dashboard .home-discord-banner{aspect-ratio:3.2/1!important;border-radius:19px!important;overflow:hidden!important;box-shadow:0 14px 34px rgba(0,0,0,.22)!important}
+.home-dashboard .home-discord-art{display:block;width:100%;height:100%;object-fit:cover!important}
+.home-dashboard .home-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;padding:0 18px 18px!important}
+.home-dashboard .home-quick-link{min-height:100px!important;gap:10px!important;padding:14px 8px!important;border-radius:14px!important}
+.home-dashboard .home-quick-link>span svg{width:25px;height:25px}
+.home-dashboard .home-quick-link strong{font-size:13px!important}
+.home-dashboard .home-empty,.home-dashboard .home-empty-state{font-size:13px!important;padding:18px 0!important}
+.home-dashboard .home-leave{padding:20px 24px!important;border-radius:17px!important}
+.home-dashboard .home-leave .section-title h2{font-size:17px!important}
+@media(min-width:1600px){
+ .home-dashboard .home-columns{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important}
+ .home-dashboard .home-metric{min-height:102px!important}
+ .home-dashboard .home-discord-banner{aspect-ratio:3.6/1!important}
+}
+@media(max-width:1200px){
+ .home-dashboard .home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .home-dashboard .home-columns{grid-template-columns:minmax(0,1fr)!important}
+ .home-dashboard .home-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+ .home-dashboard{gap:14px!important}
+ .home-dashboard .home-hero{min-height:130px!important;padding:20px!important}
+ .home-dashboard .home-hero h1{font-size:clamp(26px,7vw,34px)!important}
+ .home-dashboard .home-hero p{font-size:12px!important}
+ .home-dashboard .home-metrics{grid-template-columns:1fr!important;gap:10px!important}
+ .home-dashboard .home-metric{min-height:76px!important;padding:13px 15px!important}
+ .home-dashboard .home-metric-value{font-size:19px!important}
+ .home-dashboard .home-panel-header{padding:14px 16px!important}
+ .home-dashboard .home-panel-header h2{font-size:14px!important}
+ .home-dashboard .home-panel-header>a{font-size:10px!important}
+ .home-dashboard .home-panel-body{padding-left:16px!important;padding-right:16px!important}
+ .home-dashboard .home-license-row,.home-dashboard .home-event-row{min-height:54px!important}
+ .home-dashboard .home-row-copy>strong{font-size:13px!important}
+ .home-dashboard .home-row-copy>span{font-size:11px!important}
+ .home-dashboard .home-discord-banner{aspect-ratio:3/1!important}
+ .home-dashboard .home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;padding:0 12px 12px!important}
+ .home-dashboard .home-quick-link{min-height:82px!important}
+ .home-dashboard .home-quick-link strong{font-size:11px!important}
+}
