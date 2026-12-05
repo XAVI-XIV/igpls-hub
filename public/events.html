@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <link rel="stylesheet" href="css/style.css?v=20261205-event-icon-fix1">
+  <link rel="stylesheet" href="css/style.css?v=20261205-event-cover1">
   <link rel="icon" href="favicon.svg">
   <title>IGPLS-HUB — Evenimente</title>
 </head>
@@ -37,7 +37,7 @@
         ];
       } else {
         const {data,error} = await supabase.from('events')
-          .select('id,title,description,start_at,end_at,location,mandatory,created_at')
+          .select('id,title,description,start_at,end_at,location,mandatory,image_url,created_at')
           .order('start_at',{ascending:true});
         if (error) throw error;
         events = data || [];
@@ -64,8 +64,9 @@
       const dateMonth=Number.isFinite(date.getTime())?date.toLocaleDateString('ro-RO',{month:'short'}).replace('.','').toUpperCase():'DATĂ';
       const isPast=Date.parse(event.start_at)<now;
       const coverIcon=icon('calendar',27);
+      const coverMedia=event.image_url?'<img class="event-wide-cover-photo" src="'+esc(event.image_url)+'" alt="">':'<span class="event-cover-mark">'+coverIcon+'</span>';
       return '<article class="event-wide-card">'+
-        '<div class="event-wide-cover" aria-hidden="true"><span class="event-cover-mark">'+coverIcon+'</span><span class="event-cover-stripe"></span><span class="event-cover-caption">IGPLS · OPERATIONS</span></div>'+
+        '<div class="event-wide-cover" aria-hidden="true">'+coverMedia+'<span class="event-cover-stripe"></span><span class="event-cover-caption">IGPLS · OPERATIONS</span></div>'+
         '<div class="event-wide-date"><strong>'+dateDay+'</strong><span>'+esc(dateMonth)+'</span></div>'+
         '<div class="event-wide-main"><div class="event-wide-meta"><span class="pill '+(event.mandatory?'warn':'info')+'">'+(event.mandatory?'OBLIGATORIU':'OPȚIONAL')+'</span><span class="event-kind-label">'+(isPast?'EVENIMENT ÎNCHEIAT':'EVENIMENT')+'</span></div>'+
         '<h3>'+esc(event.title)+'</h3><p class="event-wide-description">'+esc(event.description||'Fără descriere.')+'</p>'+
@@ -84,7 +85,7 @@
     document.querySelectorAll('[data-view]').forEach(function(button){
       button.addEventListener('click',function(){
         const event=events.find(x=>String(x.id)===button.dataset.view);if(!event)return;
-        modal(event.title,'<div class="article"><p><b>Începe:</b> '+fmtDateTime(event.start_at)+'</p><p><b>Se termină:</b> '+fmtDateTime(event.end_at)+'</p><p><b>Locație:</b> '+esc(event.location||'—')+'</p><p><b>Participare:</b> '+(event.mandatory?'Obligatorie':'Opțională')+'</p><hr><p>'+esc(event.description||'Fără descriere.')+'</p></div>');
+        modal(event.title,(event.image_url?'<img class="event-detail-cover" src="'+esc(event.image_url)+'" alt="">':'')+'<div class="article"><p><b>Începe:</b> '+fmtDateTime(event.start_at)+'</p><p><b>Se termină:</b> '+fmtDateTime(event.end_at)+'</p><p><b>Locație:</b> '+esc(event.location||'—')+'</p><p><b>Participare:</b> '+(event.mandatory?'Obligatorie':'Opțională')+'</p><hr><p>'+esc(event.description||'Fără descriere.')+'</p></div>');
       });
     });
     document.querySelectorAll('[data-del]').forEach(function(button){
@@ -104,7 +105,7 @@
     const addButton=document.getElementById('addEvent');if(addButton)addButton.addEventListener('click',addEvent);
   }
   function addEvent(){
-    const dialog = modal('Creează eveniment','<form id="eventForm"><div class="two-col"><div class="field"><label>Titlu</label><input id="title" required></div><div class="field"><label>Locație</label><input id="loc"></div></div><div class="field"><label>Descriere</label><textarea id="desc" rows="4"></textarea></div><div class="two-col"><div class="field"><label>Începe</label><input id="start" type="datetime-local" required></div><div class="field"><label>Se termină</label><input id="end" type="datetime-local"></div></div><div class="field"><label><input id="mandatory" type="checkbox"> Eveniment obligatoriu</label></div><div id="msg"></div><button class="primary" type="submit">Salvează</button></form>');
+    const dialog = modal('Creează eveniment','<form id="eventForm"><div class="two-col"><div class="field"><label>Titlu</label><input id="title" required></div><div class="field"><label>Locație</label><input id="loc"></div></div><div class="field"><label>Descriere</label><textarea id="desc" rows="4"></textarea></div><div class="field"><label>Fotografie eveniment (opțional, JPG/PNG/WebP, max. 8 MB)</label><input id="eventPhoto" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></div><div class="two-col"><div class="field"><label>Începe</label><input id="start" type="datetime-local" required></div><div class="field"><label>Se termină</label><input id="end" type="datetime-local"></div></div><div class="field"><label><input id="mandatory" type="checkbox"> Eveniment obligatoriu</label></div><div id="msg"></div><button class="primary" type="submit">Salvează</button></form>');
     dialog.querySelector('#eventForm').addEventListener('submit',async function(event){
       event.preventDefault();
       const message = dialog.querySelector('#msg');
@@ -124,14 +125,17 @@
           end_at:endIso,
           location:dialog.querySelector('#loc').value.trim()||null,
           mandatory:dialog.querySelector('#mandatory').checked,
+          image_url:null,
           created_by:user.id
         };
         if (!payload.title) throw new Error('Titlul este obligatoriu.');
+        const imageFile=dialog.querySelector('#eventPhoto').files?.[0];
+        if(imageFile){if(imageFile.size>8388608)throw new Error('Fotografia trebuie să aibă maximum 8 MB.');if(!['image/jpeg','image/png','image/webp'].includes(imageFile.type))throw new Error('Alege o fotografie JPG, PNG sau WebP.');const ext=imageFile.type==='image/png'?'png':imageFile.type==='image/webp'?'webp':'jpg',path='events/'+crypto.randomUUID()+'.'+ext;const {error:uploadError}=await supabase.storage.from('igpls-event-covers').upload(path,imageFile,{upsert:false,contentType:imageFile.type,cacheControl:'31536000'});if(uploadError)throw new Error('Fotografia nu a putut fi încărcată: '+uploadError.message);payload.image_url=supabase.storage.from('igpls-event-covers').getPublicUrl(path).data.publicUrl;}
         if (DEMO) {
           events.push({...payload,id:'demo-'+Date.now(),created_at:new Date().toISOString()});
         } else {
           const {data,error} = await supabase.from('events').insert(payload)
-            .select('id,title,description,start_at,end_at,location,mandatory,created_at').single();
+            .select('id,title,description,start_at,end_at,location,mandatory,image_url,created_at').single();
           if (error) throw error;
           if (data) events.push(data);
         }
