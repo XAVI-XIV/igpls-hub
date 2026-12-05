@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="css/style.css?v=20261205-veronica-vestiar-admin">
+  <link rel="stylesheet" href="css/style.css?v=20261205-native-veronica">
   <style>
     .veronica-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
     .veronica-tabs button{border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--text);border-radius:10px;padding:10px 14px}
@@ -22,7 +22,7 @@
   </style>
 <link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Veronica</title></head>
 <body>
-<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-veronica-vestiar-admin"></script>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-native-veronica"></script><script src="js/vestiar-admin-module.js?v=20261205-native-veronica"></script>
 <script>
 (async()=>{
 const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MODULES['app'];
@@ -117,7 +117,8 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
     }
 
     function renderVestiarAdmin(panel) {
-      panel.innerHTML = '<div class="card"><div class="section-title"><div><h2>Administrare vestiar</h2><span>Acces operațional și catalogul uniformelor, disponibil exclusiv HUB ADMIN.</span></div></div><iframe title="Administrare vestiar" src="vestiar-admin.html" style="display:block;width:100%;height:min(78vh,1100px);min-height:680px;border:1px solid var(--border);border-radius:12px;background:var(--bg)" loading="lazy"></iframe></div>';
+      panel.innerHTML = '<div class="vestiar-admin-intro"><div><span class="eyebrow">VERONICA-SYSTEM · ECHIPARE</span><h2>Administrare vestiar</h2><p>Configurează accesul operațional și catalogul uniformelor, fără a părăsi Veronica.</p></div><span class="pill info">HUB ADMIN</span></div><div id="vestiarAdminModule"></div>';
+      window.IGPLS_VESTIAR_ADMIN?.(panel.querySelector('#vestiarAdminModule'));
     }
 
     function renderRanks(panel) {
