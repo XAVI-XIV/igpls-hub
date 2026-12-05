@@ -1,4 +1,30 @@
-<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Login</title><script>(function(){try{var t=localStorage.getItem("igpls.theme");document.documentElement.dataset.theme=["ume","winter","catacomb"].includes(t)?t:"winter"}catch(e){document.documentElement.dataset.theme="winter"}})();</script><link rel="stylesheet" href="css/style.css?v=20261205-mobile-drawer-theme-accent-v8"></head><body class="login-page"><div class="login-shell"><section class="brand-panel"><div class="brand-mark"><img class="brand-logo" src="favicon.svg" alt=""></div><div class="eyebrow">Internal Operations Platform</div><h1>IGPLS-HUB</h1><p>Un spațiu intern pentru personal, proceduri, evenimente și administrarea operațională a facțiunii.</p></section><section class="login-card"><h2>Autentificare</h2><p>Accesează centrul intern al facțiunii.</p><div id="msg"></div><form id="login"><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label>Parolă</label><input id="password" type="password" autocomplete="current-password" required></div><button class="primary" type="submit">AUTENTIFICARE</button></form><div id="demo" class="demo-badge"></div></section></div><div id="loader" class="loader-overlay hidden"><div class="loader-box"><div class="loader-label">Loading HUB</div><div class="progress"><span id="bar"></span></div></div></div><script src="config.js?v=20260919"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-mobile-drawer-theme-accent-v8"></script><script>
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Login</title><script>(function(){try{var t=localStorage.getItem("igpls.theme");document.documentElement.dataset.theme=["ume","winter","catacomb"].includes(t)?t:"winter"}catch(e){document.documentElement.dataset.theme="winter"}})();</script><link rel="stylesheet" href="css/style.css?v=20261205-mobile-drawer-theme-accent-v8"><link rel="stylesheet" href="css/login-v2.css?v=2.0.0"><meta name="theme-color" content="#101319"></head><body class="login-page"><div class="login-shell"><section class="brand-panel login-brand">
+  <div class="brand-mark"><img class="brand-logo" src="favicon.svg" alt="Emblema IGPLS"></div>
+  <div class="eyebrow">IGPLS · PLATFORMĂ OPERAȚIONALĂ</div>
+  <h1>Ordine în date.<br><span>Claritate în operațiuni.</span></h1>
+  <p>Centrul digital pentru personal, proceduri, evenimente și coordonarea activităților IGPLS.</p>
+  <div class="login-features" aria-label="Funcții ale platformei">
+    <div class="login-feature"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg></span><span><strong>Personal & structură</strong><small>Organizare și evidență</small></span></div>
+    <div class="login-feature"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></svg></span><span><strong>Proceduri & protocol</strong><small>Reguli, wiki și documente</small></span></div>
+    <div class="login-feature"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2ZM8 14h3v3H8z"/></svg></span><span><strong>Evenimente & training</strong><small>Planificare și coordonare</small></span></div>
+  </div>
+  <div class="login-brand-foot"><span class="brand-foot-line"></span><span>ACCES INTERN · IGPLS HUB</span></div>
+</section><section class="login-card login-card-v2">
+  <div class="login-card-head">
+    <div class="login-card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14a2 2 0 0 1 2 2v8H3v-8a2 2 0 0 1 2-2ZM12 14v3"/></svg></div>
+    <span class="login-secure"><span></span> ACCES SECURIZAT</span>
+  </div>
+  <h2>Bine ai revenit.</h2>
+  <p>Autentifică-te pentru a continua în spațiul intern.</p>
+  <div id="msg"></div>
+  <form id="login">
+    <div class="field"><label for="email">ADRESĂ EMAIL</label><input id="email" type="email" autocomplete="username" placeholder="nume@igpls.ro" required></div>
+    <div class="field"><label for="password">PAROLĂ</label><input id="password" type="password" autocomplete="current-password" placeholder="Introdu parola" required></div>
+    <button class="primary" type="submit">INTRĂ ÎN CONT <span aria-hidden="true">→</span></button>
+  </form>
+  <div class="login-card-foot"><span class="login-foot-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z"/></svg></span><span>Acces destinat exclusiv personalului autorizat.</span></div>
+  <div id="demo" class="demo-badge"></div>
+</section></div><div id="loader" class="loader-overlay hidden"><div class="loader-box"><div class="loader-label">Loading HUB</div><div class="progress"><span id="bar"></span></div></div></div><script src="config.js?v=20260919"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-mobile-drawer-theme-accent-v8"></script><script>
 (async()=>{
 const {supabase, isConfigured, configError, ensureApiSession}=window.IGPLS_MODULES['supabase'];
 
@@ -44,15 +70,15 @@ form.addEventListener('submit',async e=>{
       console.error('Supabase login error:',error);
       showMessage(`<div class="alert error">Autentificarea a eșuat: ${escapeHtml(error.message || 'Email sau parolă incorectă.')}</div>`);
       button.disabled=false;
-      button.textContent='AUTENTIFICARE';
+      button.innerHTML='INTRĂ ÎN CONT <span aria-hidden="true">→</span>';
       return;
     }
-    try{await ensureApiSession();start()}catch(apiError){await supabase.auth.signOut();showMessage(`<div class="alert error">API IGPLS indisponibil: ${escapeHtml(apiError?.message||'Nu s-a putut autoriza aplicația.')}</div>`);button.disabled=false;button.textContent='AUTENTIFICARE'}
+    try{await ensureApiSession();start()}catch(apiError){await supabase.auth.signOut();showMessage(`<div class="alert error">API IGPLS indisponibil: ${escapeHtml(apiError?.message||'Nu s-a putut autoriza aplicația.')}</div>`);button.disabled=false;button.innerHTML='INTRĂ ÎN CONT <span aria-hidden="true">→</span>'}
   }catch(err){
     console.error('Login exception:',err);
     showMessage(`<div class="alert error">Eroare la conectarea la Supabase: ${escapeHtml(err?.message || String(err))}</div>`);
     button.disabled=false;
-    button.textContent='AUTENTIFICARE';
+    button.innerHTML='INTRĂ ÎN CONT <span aria-hidden="true">→</span>';
   }
 });
 
