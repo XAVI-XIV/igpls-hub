@@ -87,30 +87,24 @@
     document.getElementById('disciplineSearch')?.addEventListener('input',()=>{const q=document.getElementById('disciplineSearch').value;renderAdmin();const next=document.getElementById('disciplineSearch');next?.focus();next?.setSelectionRange(q.length,q.length)});
     document.getElementById('disciplineType')?.addEventListener('change',renderAdmin);
     document.getElementById('disciplineReload')?.addEventListener('click',load);
-    document.querySelectorAll('[data-mark-paid]').forEach(button=>button.addEventListener('click',async()=>{
-      const fineId=button.dataset.markPaid;
-      const fineRecord=fines.find(x=>x.id===fineId);
-      if(!fineRecord||String(fineRecord.status).toUpperCase()!=='UNPAID')return;
-      if(!confirm('Confirmi că amenda de 
   }
-  await load();
-})();
+  document.addEventListener('click',async event=>{
+    const button=event.target.closest('[data-mark-paid]');
+    if(!button)return;
+    const fineId=button.dataset.markPaid,fineRecord=fines.find(x=>x.id===fineId);
+    if(!isStaff||!fineRecord||String(fineRecord.status).toUpperCase()!=='UNPAID')return;
+    if(!confirm('Confirmi că amenda de 
 </script></body></html>+Number(fineRecord.amount||0).toLocaleString('ro-RO')+' este achitată?'))return;
-      button.disabled=true;button.textContent='Se salvează…';paymentFeedback='';
-      try{
-        if(DEMO)throw new Error('Acțiunea nu este disponibilă în modul demo.');
-        const {data,error}=await supabase.from('fines').update({status:'PAID',paid_at:new Date().toISOString()}).eq('id',fineId).eq('status','UNPAID').select('id').maybeSingle();
-        if(error)throw error;
-        if(!data)throw new Error('Amenda nu a fost actualizată. Verifică permisiunile sau reîncarcă pagina.');
-        paymentFeedback='Amenda a fost marcată ca achitată.';
-        await load();
-      }catch(error){
-        paymentFeedback='Eroare: '+(error.message||'Nu s-a putut marca amenda ca achitată.');
-        renderAdmin();
-      }
-    }));
-
-  }
+    button.disabled=true;button.textContent='Se salvează…';paymentFeedback='';
+    try{
+      if(DEMO)throw new Error('Acțiunea nu este disponibilă în modul demo.');
+      const {data,error}=await supabase.from('fines').update({status:'PAID',paid_at:new Date().toISOString()}).eq('id',fineId).eq('status','UNPAID').select('id').maybeSingle();
+      if(error)throw error;
+      if(!data)throw new Error('Amenda nu a fost actualizată. Verifică permisiunile sau reîncarcă pagina.');
+      paymentFeedback='Amenda a fost marcată ca achitată.';
+      await load();
+    }catch(error){paymentFeedback='Eroare: '+(error.message||'Nu s-a putut marca amenda ca achitată.');renderAdmin();}
+  });
   await load();
 })();
 </script></body></html>
