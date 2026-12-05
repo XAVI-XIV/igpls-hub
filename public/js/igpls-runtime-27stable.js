@@ -480,6 +480,14 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   const sidebarBottom=sidebar.querySelector('.sidebar-bottom'),userMini=sidebar.querySelector('.user-mini');
   const topNavLinks=document.createElement('div');topNavLinks.className='top-nav-links';
   topNavLinks.append(sidebarScroll);
+  topNavLinks.addEventListener('transitionend',event=>{
+    if(event.propertyName!=='max-width')return;
+    const item=event.target.closest('a,button');
+    if(!item||!item.matches(':hover,:focus-visible'))return;
+    const rail=topNavLinks.getBoundingClientRect(),rect=item.getBoundingClientRect(),edge=12;
+    if(rect.right>rail.right-edge)topNavLinks.scrollBy({left:rect.right-rail.right+edge,behavior:'smooth'});
+    else if(rect.left<rail.left+edge)topNavLinks.scrollBy({left:rect.left-rail.left-edge,behavior:'smooth'});
+  });
   topNavigation.innerHTML='';
   const topNavMenuToggle=document.createElement('button');
   topNavMenuToggle.type='button';topNavMenuToggle.className='ghost icon-button top-nav-menu-toggle';
