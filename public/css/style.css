@@ -4378,3 +4378,61 @@ html[data-theme^="obsidian-"] .toolbar select{
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
 }
+
+
+/* Ambient theme lighting: broad, low-intensity color fields behind the interface. */
+body::after{
+  content:"";
+  position:fixed;
+  inset:-12%;
+  z-index:-2;
+  pointer-events:none;
+  opacity:.34;
+  background:
+    radial-gradient(ellipse at 18% 24%,var(--igpls-ambient-a,rgba(70,125,205,.18)),transparent 38%),
+    radial-gradient(ellipse at 82% 72%,var(--igpls-ambient-b,rgba(106,86,174,.13)),transparent 42%);
+  background-size:140% 140%;
+  filter:blur(18px);
+  transform:translate3d(0,0,0);
+  animation:igpls-ambient-drift 32s ease-in-out infinite alternate;
+}
+html[data-theme="ume"]{--igpls-ambient-a:rgba(58,180,160,.22);--igpls-ambient-b:rgba(73,132,205,.14)}
+html[data-theme="winter"]{--igpls-ambient-a:rgba(75,145,220,.24);--igpls-ambient-b:rgba(150,205,245,.13)}
+html[data-theme="catacomb"]{--igpls-ambient-a:rgba(107,83,185,.22);--igpls-ambient-b:rgba(53,155,158,.14)}
+html[data-theme="lapis-blue"]{--igpls-ambient-a:rgba(45,115,205,.25);--igpls-ambient-b:rgba(116,170,230,.16)}
+html[data-theme="lapis-crimson"]{--igpls-ambient-a:rgba(183,45,68,.22);--igpls-ambient-b:rgba(198,151,87,.13)}
+html[data-theme="obsidian-blue"]{--igpls-ambient-a:rgba(45,115,220,.24);--igpls-ambient-b:rgba(92,158,255,.13)}
+html[data-theme="obsidian-red"]{--igpls-ambient-a:rgba(211,47,79,.23);--igpls-ambient-b:rgba(233,189,122,.12)}
+html[data-theme="obsidian-magenta"]{--igpls-ambient-a:rgba(199,78,189,.24);--igpls-ambient-b:rgba(159,134,255,.15)}
+@keyframes igpls-ambient-drift{
+  from{transform:translate3d(-1.5%,-1%,0) scale(1)}
+  to{transform:translate3d(1.5%,1.2%,0) scale(1.035)}
+}
+
+/* Native same-origin cross-document transitions, with a lightweight fallback reveal. */
+@view-transition{navigation:auto}
+::view-transition-old(root){
+  animation:igpls-page-out 150ms ease both;
+}
+::view-transition-new(root){
+  animation:igpls-page-in 240ms cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes igpls-page-out{
+  to{opacity:0;transform:translateY(-3px)}
+}
+@keyframes igpls-page-in{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+body:not(.login-page) .app-shell{
+  animation:igpls-shell-enter 260ms cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes igpls-shell-enter{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  body::after{animation:none!important;transform:none!important}
+  body:not(.login-page) .app-shell{animation:none!important}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+}
