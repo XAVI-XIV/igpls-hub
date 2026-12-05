@@ -4632,3 +4632,15 @@ body.igpls-page-leaving .app-shell #pageContent{
   background:var(--page-accent-soft)!important;
   border-color:var(--accent)!important;
 }
+
+/* Snowfall replacement mode: the original theme particle sprites are removed, not layered. */
+.igpls-theme-particles.igpls-particles-snow-mode .igpls-particle-drift{display:none!important}
+.igpls-theme-particles.igpls-particles-snow-mode{color:var(--accent);}
+.igpls-snowflake{position:absolute;left:var(--snow-x);top:var(--snow-y);width:var(--snow-size);height:var(--snow-size);opacity:var(--snow-opacity);color:var(--accent);filter:drop-shadow(0 0 2px color-mix(in srgb,var(--accent) 42%,transparent));animation:igpls-snow-fall var(--snow-duration) var(--snow-delay) linear infinite;will-change:transform;}
+.igpls-snowflake::before{content:"";position:absolute;inset:0;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.45' stroke-linecap='round'%3E%3Cpath d='M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M12 1l-2 3m2-3 2 3M12 23l-2-3m2 3 2-3M2.5 6.5l3.8.4m-3.8-.4 1.4 3.5M21.5 17.5l-3.8-.4m3.8.4-1.4-3.5M2.5 17.5l1.4-3.5m-1.4 3.5 3.8-.4M21.5 6.5l-1.4 3.5m1.4-3.5-3.8.4'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(var(--snow-rotation));}
+@keyframes igpls-snow-fall{0%{transform:translate3d(0,-12vh,0) rotate(0)}50%{transform:translate3d(var(--snow-drift),50vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--snow-drift)*-.45),112vh,0) rotate(360deg)}}
+.particle-settings{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0;padding:12px 8px;border-top:1px solid var(--border);}
+.particle-setting-copy strong{display:block;font-size:12px;font-weight:620;line-height:1.3}.particle-setting-copy small{display:block;margin-top:3px;color:var(--muted);font-size:10px;line-height:1.4}
+.setting-switch{position:relative;flex:0 0 38px;width:38px;height:22px;padding:0;border:1px solid var(--border-strong);border-radius:999px;background:var(--nav-hover-bg);cursor:pointer;transition:background .18s,border-color .18s}
+.setting-switch::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:transform .18s,background .18s;box-shadow:0 1px 3px #0003}
+.setting-switch.active{background:var(--accent);border-color:var(--accent)}.setting-switch.active::after{transform:translateX(16px);background:#fff}
