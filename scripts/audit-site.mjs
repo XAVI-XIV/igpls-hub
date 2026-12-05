@@ -106,7 +106,7 @@ for(const file of htmlFiles){
   }
 }
 const worker=await readFile(path.join(root,"src/index.js"),"utf8");
-if(!worker.includes("particles-engine-v8"))failures.push("Worker cache-bust version must be updated for the particle runtime.");
+if(!worker.includes("particles-engine-v9"))failures.push("Worker cache-bust version must be updated for the particle runtime.");
 for(const header of ["X-Content-Type-Options","Referrer-Policy","X-Frame-Options","Permissions-Policy","Content-Security-Policy","Strict-Transport-Security"])if(!worker.includes(header))failures.push("Worker missing security header: "+header);
 const check=spawnSync(process.execPath,["--input-type=module","--check"],{input:worker,encoding:"utf8"});
 if(check.status!==0)failures.push("Worker syntax: "+(check.stderr||check.stdout).trim());
