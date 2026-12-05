@@ -1,4 +1,4 @@
-<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/style.css?v=20261205-vestiar-redesign"><link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Vestiar</title></head><body><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-vestiar-redesign"></script><script>
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/style.css?v=20261205-admin-ranks-nav-v2"><link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Vestiar</title></head><body><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-admin-ranks-nav-v2"></script><script>
 (async()=>{
 const {bootApp,setContent,esc,DEMO}=window.IGPLS_MODULES['app'];
 const {supabase}=window.IGPLS_MODULES['supabase'];
@@ -19,7 +19,7 @@ function render(){
  const rank=ranks.find(x=>x.id===u.member.rank_id)||null;
  const equip=access.find(x=>x.rank_id===rank?.id)||{weapons_access:'',vehicles_access:''};
  const us=rank?uniforms.filter(x=>x.rank_id===rank.id):[];
- const level=Number(rank?.job_level||0),pct=Math.max(0,Math.min(100,level/8*100));
+ const level=Number(rank?.job_level||0),maxLevel=Math.max(1,...ranks.map(r=>Number(r.job_level)||0)),pct=Math.max(0,Math.min(100,level/maxLevel*100));
  setContent(`<div class="hero vestiar-hero"><div><div class="eyebrow">ECHIPARE · PERSONAL</div><h1>Vestiar</h1><p>Resursele și uniformele autorizate pentru rangul tău.</p></div><span class="vestiar-hero-mark" aria-hidden="true">✦</span></div>
  <div class="vestiar-page">
   <section class="vestiar-rank-banner"><div class="vestiar-rank-emblem" aria-hidden="true"><span>IG</span><small>PLS</small></div><div class="vestiar-rank-copy"><span class="vestiar-kicker">RANG ACTIV</span><h2>${esc(rank?.name||'Rank necunoscut')}</h2><div class="vestiar-level-track"><span style="width:${pct}%"></span></div><small>Nivel ${esc(rank?.job_level??'—')} <i> / 8</i></small></div><div class="vestiar-rank-stat"><strong>${us.length.toString().padStart(2,'0')}</strong><span>Uniforme<br>disponibile</span></div></section>
