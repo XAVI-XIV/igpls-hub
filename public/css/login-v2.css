@@ -256,3 +256,9 @@
 .login-page .login-shell{z-index:2!important}
 .login-page .login-camera-watermark{z-index:5!important}
 @media(prefers-reduced-motion:reduce){.login-page .login-crt-sweep{animation:none!important;display:none!important}}
+
+/* Quiet login ambient motion, preserving the existing CRT sweep. */
+@keyframes igpls-login-glow{0%,100%{box-shadow:0 28px 80px color-mix(in srgb,var(--accent) 10%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}50%{box-shadow:0 28px 86px color-mix(in srgb,var(--accent) 15%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}}
+@keyframes igpls-rec-pulse{0%,100%{opacity:1;box-shadow:0 0 9px rgba(223,91,104,.45)}50%{opacity:.55;box-shadow:0 0 3px rgba(223,91,104,.18)}}
+.login-page .brand-mark{animation:igpls-login-glow 7s ease-in-out infinite}.login-page .camera-rec-dot{animation:igpls-rec-pulse 2.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.login-page .brand-mark,.login-page .camera-rec-dot{animation:none!important}}
