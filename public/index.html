@@ -36,7 +36,19 @@
   </form>
   <div class="login-card-foot"><span class="login-foot-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z"/></svg></span><span>Acces destinat exclusiv personalului autorizat.</span></div>
   <div id="demo" class="demo-badge"></div>
-</section></div><div id="loader" class="loader-overlay hidden"><div class="loader-box"><div class="loader-label">Loading HUB</div><div class="progress"><span id="bar"></span></div></div></div><script src="config.js?v=20260919"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-crt-notification-fix-v10"></script><script>
+</section></div><div id="loader" class="loader-overlay hidden" aria-live="polite" aria-label="Autentificare reușită">
+  <div class="access-sequence">
+    <div class="access-sequence-top"><span class="access-sequence-rec"><i></i> SECURE SYSTEM</span><span class="access-sequence-unit">IGPLS / HUB</span></div>
+    <div class="access-sequence-title">ACCESS VERIFICATION</div>
+    <div class="access-sequence-subtitle">Stabilirea sesiunii securizate</div>
+    <div class="access-sequence-lines">
+      <div class="access-sequence-line" data-sequence="0"><span class="sequence-check">✓</span><span class="sequence-copy">CREDENTIALS VERIFIED</span><span class="sequence-status">WAIT</span></div>
+      <div class="access-sequence-line" data-sequence="1"><span class="sequence-check">✓</span><span class="sequence-copy">SESSION INITIALIZED</span><span class="sequence-status">WAIT</span></div>
+      <div class="access-sequence-line" data-sequence="2"><span class="sequence-check">✓</span><span class="sequence-copy">ACCESS GRANTED</span><span class="sequence-status">WAIT</span></div>
+    </div>
+    <div class="access-sequence-footer"><span>AUTHORIZED PERSONNEL ONLY</span><span class="sequence-progress"><i></i></span></div>
+  </div>
+</div><script src="config.js?v=20260919"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-crt-notification-fix-v10"></script><script>
 (async()=>{
 const {supabase, isConfigured, configError, ensureApiSession}=window.IGPLS_MODULES['supabase'];
 
@@ -99,14 +111,23 @@ function escapeHtml(value){
 }
 
 function start(){
-  const l=document.getElementById('loader');
-  const b=document.getElementById('bar');
-  l.classList.remove('hidden');
-  let p=0;
-  const t=setInterval(()=>{
-    p+=5; b.style.width=p+'%';
-    if(p>=100){ clearInterval(t); location.href='home.html'; }
-  },35);
+  const loader=document.getElementById('loader');
+  const lines=[...loader.querySelectorAll('.access-sequence-line')];
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  loader.classList.remove('hidden');
+  loader.classList.add('is-active');
+  const delay=reduced?70:230;
+  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  (async()=>{
+    for(let i=0;i<lines.length;i++){
+      lines[i].classList.add('is-complete');
+      lines[i].querySelector('.sequence-status').textContent='OK';
+      await pause(delay);
+    }
+    loader.classList.add('is-exiting');
+    await pause(reduced?80:260);
+    location.href='home.html';
+  })();
 }
 })();
 </script></body></html>
