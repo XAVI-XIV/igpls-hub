@@ -107,6 +107,9 @@ for(const file of htmlFiles){
 }
 const navBlock=runtime.slice(runtime.indexOf("function renderShell"),runtime.indexOf("async function applyBlackout"));
 if(!navBlock.includes("sidebar.insertBefore(sidebarScroll,sidebarBottom)"))failures.push("Navigation mode regression: sidebar nav must be restored before sidebar bottom controls.");
+if(!navBlock.includes("topNavLinks.append(sidebarScroll)"))failures.push("Navigation mode regression: sidebar nav must be reattached whenever top-bar mode is selected.");
+if(!navBlock.includes("sidebar.insertBefore(sidebarScroll,sidebarBottom)")||!navBlock.includes("topNavLinks.append(sidebarScroll)"))failures.push("Navigation mode regression: both layouts must explicitly reparent the navigation element.");
+if(!styleCss.includes("body.nav-topbar .top-nav-links>.sidebar-scroll{display:flex!important")||!styleCss.includes("body:not(.nav-topbar) .sidebar .sidebar-scroll{display:flex;flex-direction:column"))failures.push("Navigation mode regression: navigation must have explicit horizontal top-bar and vertical sidebar layout rules.");
 if(navBlock.includes("topNavLinks.querySelectorAll('[id]').forEach"))failures.push("Navigation mode regression: removing nav IDs breaks admin dropdown controls.");
 if(!navBlock.includes("sidebarBottom.append(settingsToggle,logoutButton)"))failures.push("Navigation mode regression: settings/logout controls must be restored without invalid insertBefore anchors.");
 if(!navBlock.includes("document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeSidebar))"))failures.push("Navigation mode regression: links moved to top bar must retain navigation click handlers.");
