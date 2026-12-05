@@ -481,8 +481,12 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   const topNavLinks=document.createElement('div');topNavLinks.className='top-nav-links';
   topNavLinks.append(sidebarScroll);
   topNavigation.innerHTML='';
+  const topNavMenuToggle=document.createElement('button');
+  topNavMenuToggle.type='button';topNavMenuToggle.className='ghost icon-button top-nav-menu-toggle';
+  topNavMenuToggle.setAttribute('aria-label','Deschide navigarea');topNavMenuToggle.setAttribute('aria-expanded','false');
+  topNavMenuToggle.innerHTML=icon('menu',18);
   const topNavBrand=document.createElement('a');topNavBrand.className='top-nav-brand';topNavBrand.href='home.html';topNavBrand.innerHTML='<img src="favicon.svg" alt=""><span>IGPLS HUB</span>';
-  topNavigation.append(topNavBrand,topNavLinks);
+  topNavigation.append(topNavBrand,topNavMenuToggle,topNavLinks);
   // Keep the original navigation nodes and IDs intact so dropdowns and handlers survive layout switches.
   const settingsToggle=document.getElementById('settingsToggle'),settingsPopover=document.getElementById('settingsPopover'),settingsClose=document.getElementById('settingsClose'),logoutButton=document.getElementById('logout');
   const originalTopActions=[...topActions.children];
@@ -504,10 +508,32 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
     activeAdminPortal.items.style.left=left+'px';
     activeAdminPortal.items.style.top=Math.min(r.bottom+8,maxTop)+'px';
   }
+  const closeTopNavMenu=()=>{topNavigation.classList.remove('nav-menu-open');topNavMenuToggle.setAttribute('aria-expanded','false');topNavMenuToggle.setAttribute('aria-label','Deschide navigarea')};
+  function updateTopbarLayout(){
+    if(!document.body.classList.contains('nav-topbar')){document.body.classList.remove('nav-topbar-compact');closeTopNavMenu();return}
+    const viewportWidth=document.documentElement.clientWidth;
+    const brandWidth=viewportWidth<=1150?42:viewportWidth<=1450?145:174;
+    const navWidth=sidebarScroll.scrollWidth;
+    const controlsWidth=topNavControls.getBoundingClientRect().width;
+    const style=getComputedStyle(topNavigation);
+    const outerPadding=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
+    const needed=brandWidth+navWidth+controlsWidth+outerPadding+58;
+    const compact=topNavigation.clientWidth<needed;
+    document.body.classList.toggle('nav-topbar-compact',compact);
+    if(!compact)closeTopNavMenu();
+  }
+  topNavMenuToggle.onclick=()=>{
+    const open=!topNavigation.classList.contains('nav-menu-open');
+    topNavigation.classList.toggle('nav-menu-open',open);
+    topNavMenuToggle.setAttribute('aria-expanded',open?'true':'false');
+    topNavMenuToggle.setAttribute('aria-label',open?'Închide navigarea':'Deschide navigarea');
+    auditLater('UI_CLICK','NAV',null,{control:'topbar-menu',open});
+  };
   function applyNavigationMode(mode){
     if(activeAdminPortal)closeAdminPortal();
     navigationMode=mode==='topbar'?'topbar':'sidebar';
     document.body.classList.toggle('nav-topbar',navigationMode==='topbar');
+    if(navigationMode!=='topbar'){document.body.classList.remove('nav-topbar-compact');closeTopNavMenu()}
     if(navigationMode==='topbar'){
       // Reattach navigation each time: sidebar mode moves this node out of topNavLinks.
       topNavLinks.append(sidebarScroll);
@@ -527,9 +553,14 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
       topNavigation.classList.add('hidden');
     }
     syncNavigationChoices();
+    updateTopbarLayout();
   }
   const syncNavigationChoices=()=>{document.querySelectorAll('[data-nav-mode-choice]').forEach(button=>{const selected=button.dataset.navModeChoice===navigationMode;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',selected?'true':'false')})};
   applyNavigationMode(navigationMode);
+  const topNavResizeObserver=new ResizeObserver(updateTopbarLayout);
+  [topNavigation,topNavBrand,topNavControls,sidebarScroll].forEach(element=>topNavResizeObserver.observe(element));
+  window.addEventListener('resize',updateTopbarLayout,{passive:true});
+  if(document.fonts?.ready)document.fonts.ready.then(updateTopbarLayout);
   document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')===active)a.classList.add('active')});
   logoutButton.onclick=async()=>{await logAction('LOGOUT','AUTH',null,{path:location.pathname});await signOut()};
     const syncThemeChoices=()=>{const current=window.IGPLS_THEME?.getTheme()||'ume';settingsPopover.querySelectorAll('[data-theme-choice]').forEach(button=>{const selected=button.dataset.themeChoice===current;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',selected?'true':'false')})};
@@ -555,7 +586,7 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
     }finally{choices.forEach(b=>b.disabled=false);syncNavigationChoices()}
   });
   document.addEventListener('click',e=>{if(!settingsPopover.contains(e.target)&&!settingsToggle.contains(e.target))closeSettings()});
-  const mobileMenu=document.getElementById('mobileMenu'),sidebarBackdrop=document.getElementById('sidebarBackdrop');const closeSidebar=()=>{sidebar.classList.remove('open');document.body.classList.remove('nav-open');mobileMenu.setAttribute('aria-expanded','false')};mobileMenu.setAttribute('aria-label','Deschide meniul');mobileMenu.setAttribute('aria-expanded','false');mobileMenu.onclick=()=>{const open=!sidebar.classList.contains('open');sidebar.classList.toggle('open',open);document.body.classList.toggle('nav-open',open);mobileMenu.setAttribute('aria-expanded',open?'true':'false');mobileMenu.setAttribute('aria-label',open?'Închide meniul':'Deschide meniul');auditLater('UI_CLICK','NAV',null,{control:'mobile-menu',open})};sidebarBackdrop.onclick=closeSidebar;document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeSidebar));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar()});
+  const mobileMenu=document.getElementById('mobileMenu'),sidebarBackdrop=document.getElementById('sidebarBackdrop');const closeSidebar=()=>{sidebar.classList.remove('open');document.body.classList.remove('nav-open');mobileMenu.setAttribute('aria-expanded','false')};mobileMenu.setAttribute('aria-label','Deschide meniul');mobileMenu.setAttribute('aria-expanded','false');mobileMenu.onclick=()=>{const open=!sidebar.classList.contains('open');sidebar.classList.toggle('open',open);document.body.classList.toggle('nav-open',open);mobileMenu.setAttribute('aria-expanded',open?'true':'false');mobileMenu.setAttribute('aria-label',open?'Închide meniul':'Deschide meniul');auditLater('UI_CLICK','NAV',null,{control:'mobile-menu',open})};sidebarBackdrop.onclick=closeSidebar;document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',()=>{closeSidebar();closeTopNavMenu()}));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar()});
   document.querySelectorAll('.admin-menu-toggle').forEach(adminToggle=>{
     const adminMenu=adminToggle.closest('.admin-menu');if(!adminMenu)return;
     adminToggle.onclick=()=>{
