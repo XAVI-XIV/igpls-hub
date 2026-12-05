@@ -3199,3 +3199,72 @@ body.nav-topbar .top-nav-controls>*{flex:0 0 auto!important;position:relative!im
 @media(max-width:750px){
   body.nav-topbar .top-navigation{width:calc(100% - 12px)!important;grid-template-columns:36px minmax(0,1fr) max-content!important;column-gap:5px!important}
 }
+
+
+/* Compact square account controls in top-bar mode */
+body.nav-topbar .top-nav-controls{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:7px!important;
+  flex:0 0 auto!important;
+  min-width:max-content!important;
+  padding-left:10px!important;
+  border-left:1px solid var(--border-strong,rgba(170,190,210,.18))!important;
+  background:var(--panel-solid,#11151b)!important;
+}
+body.nav-topbar .top-nav-controls #settingsToggle,
+body.nav-topbar .top-nav-controls #logout{
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:38px!important;
+  min-width:38px!important;
+  max-width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  padding:0!important;
+  border-radius:10px!important;
+  flex:0 0 38px!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+}
+body.nav-topbar .top-nav-controls #settingsToggle>span:not(.icon){display:none!important}
+body.nav-topbar .top-nav-controls #settingsToggle .icon{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:18px!important;
+  height:18px!important;
+  margin:0!important;
+}
+body.nav-topbar .top-nav-controls #logout{
+  font-size:0!important;
+  line-height:0!important;
+}
+body.nav-topbar .top-nav-controls #logout::before{
+  content:"↪"!important;
+  display:block!important;
+  font-size:20px!important;
+  line-height:1!important;
+  font-weight:500!important;
+}
+body.nav-topbar .top-nav-controls #settingsToggle:hover,
+body.nav-topbar .top-nav-controls #logout:hover{
+  transform:translateY(-1px)!important;
+  background:var(--panel-hover,rgba(160,180,200,.12))!important;
+}
+body.nav-topbar .top-nav-controls #settingsToggle:focus-visible,
+body.nav-topbar .top-nav-controls #logout:focus-visible{
+  outline:2px solid var(--accent,#8da9c5)!important;
+  outline-offset:2px!important;
+}
+@media(max-width:1150px){
+  body.nav-topbar .top-nav-controls #settingsToggle,
+  body.nav-topbar .top-nav-controls #logout{
+    width:34px!important;min-width:34px!important;max-width:34px!important;
+    height:34px!important;min-height:34px!important;flex-basis:34px!important;
+    border-radius:9px!important;
+  }
+}
