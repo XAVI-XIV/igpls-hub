@@ -486,7 +486,25 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   const settingsToggle=document.getElementById('settingsToggle'),settingsPopover=document.getElementById('settingsPopover'),settingsClose=document.getElementById('settingsClose'),logoutButton=document.getElementById('logout');
   const originalTopActions=[...topActions.children];
   const topNavControls=document.createElement('div');topNavControls.className='top-nav-controls';
+  let activeAdminPortal=null;
+  function closeAdminPortal(){
+    if(!activeAdminPortal)return;
+    const p=activeAdminPortal;
+    p.items.classList.remove('nav-menu-portal');
+    p.items.style.removeProperty('top');p.items.style.removeProperty('left');
+    p.menu.append(p.items);p.menu.classList.remove('open');p.toggle.setAttribute('aria-expanded','false');
+    activeAdminPortal=null;
+  }
+  function placeAdminPortal(){
+    if(!activeAdminPortal)return;
+    const r=activeAdminPortal.toggle.getBoundingClientRect(),width=250;
+    const left=Math.max(10,Math.min(r.left,window.innerWidth-width-10));
+    const maxTop=Math.max(10,window.innerHeight-300);
+    activeAdminPortal.items.style.left=left+'px';
+    activeAdminPortal.items.style.top=Math.min(r.bottom+8,maxTop)+'px';
+  }
   function applyNavigationMode(mode){
+    if(activeAdminPortal)closeAdminPortal();
     navigationMode=mode==='topbar'?'topbar':'sidebar';
     document.body.classList.toggle('nav-topbar',navigationMode==='topbar');
     if(navigationMode==='topbar'){
@@ -539,9 +557,24 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   const mobileMenu=document.getElementById('mobileMenu'),sidebarBackdrop=document.getElementById('sidebarBackdrop');const closeSidebar=()=>{sidebar.classList.remove('open');document.body.classList.remove('nav-open');mobileMenu.setAttribute('aria-expanded','false')};mobileMenu.setAttribute('aria-label','Deschide meniul');mobileMenu.setAttribute('aria-expanded','false');mobileMenu.onclick=()=>{const open=!sidebar.classList.contains('open');sidebar.classList.toggle('open',open);document.body.classList.toggle('nav-open',open);mobileMenu.setAttribute('aria-expanded',open?'true':'false');mobileMenu.setAttribute('aria-label',open?'Închide meniul':'Deschide meniul');auditLater('UI_CLICK','NAV',null,{control:'mobile-menu',open})};sidebarBackdrop.onclick=closeSidebar;document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeSidebar));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar()});
   document.querySelectorAll('.admin-menu-toggle').forEach(adminToggle=>{
     const adminMenu=adminToggle.closest('.admin-menu');if(!adminMenu)return;
-    adminToggle.onclick=()=>{const open=adminMenu.classList.toggle('open');adminToggle.setAttribute('aria-expanded',open?'true':'false');auditLater('UI_CLICK','NAV',null,{control:'ADMINISTRARE',open})};
+    adminToggle.onclick=()=>{
+      if(activeAdminPortal&&activeAdminPortal.menu!==adminMenu)closeAdminPortal();
+      const open=adminMenu.classList.toggle('open');
+      const items=adminMenu.querySelector('.admin-menu-items');
+      if(open&&document.body.classList.contains('nav-topbar')&&items){
+        document.body.append(items);items.classList.add('nav-menu-portal');
+        activeAdminPortal={menu:adminMenu,toggle:adminToggle,items};placeAdminPortal();
+      }else if(!open&&activeAdminPortal?.menu===adminMenu){closeAdminPortal()}
+      adminToggle.setAttribute('aria-expanded',open?'true':'false');
+      auditLater('UI_CLICK','NAV',null,{control:'ADMINISTRARE',open})
+    };
     if(adminMenu.querySelector('.admin-menu-items a.active')){adminMenu.classList.add('open');adminToggle.setAttribute('aria-expanded','true')}
   });
+  document.addEventListener('click',e=>{
+    if(activeAdminPortal&&!activeAdminPortal.items.contains(e.target)&&!activeAdminPortal.toggle.contains(e.target))closeAdminPortal();
+  });
+  window.addEventListener('resize',placeAdminPortal,{passive:true});
+  window.addEventListener('scroll',placeAdminPortal,{passive:true,capture:true});
 document.addEventListener('submit',e=>{const form=e.target;if(!(form instanceof HTMLFormElement))return;const submitter=e.submitter?.innerText?.trim()||'Form submit';auditLater('FORM_SUBMIT','FORM',null,{page:location.pathname,control:submitter.slice(0,120)})},{capture:true});
   // renderShell replaces body contents, so restore theme-specific canvas layers after the shell is rebuilt.
   igplsParticleEnsureLayer();
