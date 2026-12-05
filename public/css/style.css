@@ -3444,3 +3444,188 @@ body.nav-topbar.nav-topbar-compact .top-nav-menu-toggle:focus-visible{outline:2p
  body.nav-topbar.nav-topbar-compact .top-nav-controls>#logout{width:32px!important;min-width:32px!important;max-width:32px!important;height:32px!important;min-height:32px!important;flex-basis:32px!important;border-radius:8px!important}
  body.nav-topbar.nav-topbar-compact .top-nav-controls>a[href="profile.html"]{width:36px!important;min-width:36px!important;max-width:36px!important;height:32px!important;min-height:32px!important;padding:0 3px!important;font-size:10px!important}
 }
+
+
+/* Icon-first top navigation with smooth, layout-aware label expansion.
+   Labels grow to the right of their icons; flex sizing moves neighboring items
+   naturally, while the link rail scrolls instead of changing into a sidebar. */
+body.nav-topbar .top-navigation{
+  display:flex!important;grid-template-columns:none!important;grid-template-rows:none!important;
+  align-items:center!important;flex-wrap:nowrap!important;gap:clamp(4px,.55vw,9px)!important;
+  width:calc(100% - clamp(12px,2vw,36px))!important;max-width:none!important;
+  margin:8px auto 0!important;padding:7px clamp(6px,1vw,14px)!important;
+  box-sizing:border-box!important;overflow:visible!important;position:sticky!important;
+  top:8px!important;z-index:1100!important;
+}
+body.nav-topbar .top-nav-brand{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  grid-column:auto!important;grid-row:auto!important;flex:0 0 auto!important;
+  width:auto!important;min-width:40px!important;max-width:none!important;
+  margin:0 3px 0 0!important;padding:3px 8px!important;gap:0!important;
+  overflow:visible!important;white-space:nowrap!important;border-right:1px solid var(--border-strong,rgba(180,205,225,.18))!important;
+  text-decoration:none!important;
+}
+body.nav-topbar .top-nav-brand img{
+  display:block!important;width:34px!important;height:36px!important;flex:0 0 34px!important;
+  object-fit:contain!important;
+}
+body.nav-topbar .top-nav-brand span{
+  display:inline-block!important;flex:0 0 auto!important;width:auto!important;
+  max-width:0!important;margin-left:0!important;overflow:hidden!important;
+  opacity:0!important;white-space:nowrap!important;
+  transition:max-width .28s cubic-bezier(.2,.7,.2,1),margin-left .28s cubic-bezier(.2,.7,.2,1),opacity .18s ease!important;
+}
+body.nav-topbar .top-nav-brand:hover span,
+body.nav-topbar .top-nav-brand:focus-visible span{
+  max-width:145px!important;margin-left:8px!important;opacity:1!important;
+}
+body.nav-topbar .top-nav-links{
+  display:flex!important;grid-column:auto!important;grid-row:auto!important;
+  flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;
+  overflow-x:auto!important;overflow-y:hidden!important;contain:none!important;
+  overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important;
+  scrollbar-width:thin!important;scrollbar-color:rgba(170,185,200,.22) transparent!important;
+}
+body.nav-topbar .top-nav-links>.sidebar-scroll{
+  display:flex!important;flex:0 0 max-content!important;flex-direction:row!important;
+  align-items:center!important;width:max-content!important;min-width:max-content!important;
+  max-width:none!important;min-height:0!important;padding:0!important;overflow:visible!important;
+  white-space:nowrap!important;gap:4px!important;
+}
+body.nav-topbar .top-nav-links .nav-section{display:none!important}
+body.nav-topbar .top-nav-links nav.nav,
+body.nav-topbar .top-nav-links .admin-standalone nav.nav{
+  display:flex!important;flex:0 0 max-content!important;flex-direction:row!important;
+  flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;
+  width:max-content!important;min-width:max-content!important;gap:3px!important;
+}
+body.nav-topbar .top-nav-links .nav a,
+body.nav-topbar .top-nav-links .admin-menu-toggle{
+  display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex:0 0 auto!important;width:auto!important;min-width:34px!important;max-width:none!important;
+  height:36px!important;min-height:36px!important;padding:0 9px!important;gap:0!important;
+  overflow:visible!important;white-space:nowrap!important;text-overflow:clip!important;
+  box-sizing:border-box!important;transition:background .16s ease,border-color .16s ease!important;
+}
+body.nav-topbar .top-nav-links .nav a .icon,
+body.nav-topbar .top-nav-links .admin-menu-toggle .icon{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:18px!important;min-width:18px!important;flex:0 0 18px!important;margin:0!important;
+}
+body.nav-topbar .top-nav-links .nav a .nav-label,
+body.nav-topbar .top-nav-links .admin-menu-toggle .nav-label{
+  display:inline-block!important;flex:0 0 auto!important;width:auto!important;
+  max-width:0!important;margin-left:0!important;overflow:hidden!important;
+  opacity:0!important;white-space:nowrap!important;
+  font-size:11px!important;line-height:1.2!important;
+  transition:max-width .28s cubic-bezier(.2,.7,.2,1),margin-left .28s cubic-bezier(.2,.7,.2,1),opacity .18s ease!important;
+}
+body.nav-topbar .top-nav-links .nav a:hover .nav-label,
+body.nav-topbar .top-nav-links .nav a:focus-visible .nav-label,
+body.nav-topbar .top-nav-links .admin-menu-toggle:hover .nav-label,
+body.nav-topbar .top-nav-links .admin-menu-toggle:focus-visible .nav-label{
+  max-width:190px!important;margin-left:7px!important;opacity:1!important;
+}
+body.nav-topbar .top-nav-links .admin-menu,
+body.nav-topbar .top-nav-links .admin-standalone{display:flex!important;align-items:center!important;flex:0 0 auto!important;min-width:max-content!important}
+body.nav-topbar .top-nav-links .admin-menu-toggle{justify-content:flex-start!important}
+body.nav-topbar .top-nav-links .admin-menu-toggle .chevron{display:inline-flex!important;flex:0 0 auto!important;margin-left:5px!important}
+body.nav-topbar .top-nav-links .admin-menu-items{z-index:1200!important}
+body.nav-topbar .top-nav-controls{
+  display:flex!important;grid-column:auto!important;grid-row:auto!important;
+  align-items:center!important;justify-content:flex-end!important;flex:0 0 auto!important;
+  width:max-content!important;min-width:max-content!important;max-width:none!important;
+  height:40px!important;min-height:40px!important;gap:5px!important;
+  margin:0 0 0 auto!important;padding:0 0 0 8px!important;
+  border-left:1px solid var(--border-strong,rgba(170,190,210,.18))!important;
+  overflow:visible!important;position:relative!important;background:transparent!important;
+}
+body.nav-topbar .top-nav-controls>*{
+  box-sizing:border-box!important;position:relative!important;top:auto!important;
+  display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
+  align-self:center!important;flex:0 0 auto!important;min-height:36px!important;height:36px!important;
+  margin:0!important;padding:0 9px!important;line-height:1!important;
+  overflow:hidden!important;white-space:nowrap!important;transform:none!important;
+}
+body.nav-topbar .top-nav-controls>a[href="notifications.html"],
+body.nav-topbar .top-nav-controls>#settingsToggle,
+body.nav-topbar .top-nav-controls>#logout{
+  width:38px!important;min-width:38px!important;max-width:none!important;flex-basis:38px!important;
+  border-radius:10px!important;transition:width .28s cubic-bezier(.2,.7,.2,1),flex-basis .28s cubic-bezier(.2,.7,.2,1),background .16s ease,border-color .16s ease!important;
+}
+body.nav-topbar .top-nav-controls>a[href="notifications.html"] .icon,
+body.nav-topbar .top-nav-controls>#settingsToggle .icon,
+body.nav-topbar .top-nav-controls>#logout .icon{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 18px!important;width:18px!important;height:18px!important;margin:0!important;
+}
+body.nav-topbar .top-nav-controls .top-control-label,
+body.nav-topbar .top-nav-controls>#settingsToggle>span:not(.icon),
+body.nav-topbar .top-nav-controls>#logout .logout-label{
+  display:inline-block!important;flex:0 0 auto!important;width:auto!important;
+  max-width:0!important;margin-left:0!important;overflow:hidden!important;opacity:0!important;
+  white-space:nowrap!important;font-size:11px!important;line-height:1.2!important;
+  transition:max-width .28s cubic-bezier(.2,.7,.2,1),margin-left .28s cubic-bezier(.2,.7,.2,1),opacity .18s ease!important;
+}
+body.nav-topbar .top-nav-controls>#settingsToggle .settings-shortcut{display:none!important}
+body.nav-topbar .top-nav-controls>a[href="notifications.html"]:hover,
+body.nav-topbar .top-nav-controls>a[href="notifications.html"]:focus-visible{width:112px!important;flex-basis:112px!important}
+body.nav-topbar .top-nav-controls>#settingsToggle:hover,
+body.nav-topbar .top-nav-controls>#settingsToggle:focus-visible{width:94px!important;flex-basis:94px!important}
+body.nav-topbar .top-nav-controls>#logout:hover,
+body.nav-topbar .top-nav-controls>#logout:focus-visible{width:126px!important;flex-basis:126px!important}
+body.nav-topbar .top-nav-controls>a[href="notifications.html"]:hover .top-control-label,
+body.nav-topbar .top-nav-controls>a[href="notifications.html"]:focus-visible .top-control-label,
+body.nav-topbar .top-nav-controls>#settingsToggle:hover>span:not(.icon),
+body.nav-topbar .top-nav-controls>#settingsToggle:focus-visible>span:not(.icon),
+body.nav-topbar .top-nav-controls>#logout:hover .logout-label,
+body.nav-topbar .top-nav-controls>#logout:focus-visible .logout-label{
+  max-width:90px!important;margin-left:7px!important;opacity:1!important;
+}
+body.nav-topbar .top-nav-controls>a[href="profile.html"]{
+  width:auto!important;min-width:38px!important;max-width:100px!important;
+  height:36px!important;min-height:36px!important;padding:0 10px!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  font-size:11px!important;
+}
+body.nav-topbar .top-nav-controls>#logout::before,
+body.nav-topbar .top-nav-controls>#logout::after{content:none!important;display:none!important}
+body.nav-topbar .top-nav-controls>#logout{font-size:11px!important;line-height:1.2!important}
+body.nav-topbar .top-nav-menu-toggle{display:none!important}
+body.nav-topbar.nav-topbar-compact .top-navigation{display:flex!important;grid-template-columns:none!important;overflow:visible!important}
+body.nav-topbar.nav-topbar-compact .top-nav-menu-toggle{display:none!important}
+body.nav-topbar.nav-topbar-compact .top-nav-links{display:flex!important;position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:auto!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+body.nav-topbar.nav-topbar-compact .top-nav-links>.sidebar-scroll,
+body.nav-topbar.nav-topbar-compact .top-nav-links nav.nav{flex-direction:row!important;width:max-content!important;min-width:max-content!important;max-width:none!important;align-items:center!important}
+body.nav-topbar.nav-topbar-compact .top-nav-links .nav a,
+body.nav-topbar.nav-topbar-compact .top-nav-links .admin-menu-toggle{width:auto!important;min-width:34px!important;height:36px!important;min-height:36px!important;padding:0 9px!important;white-space:nowrap!important}
+body.nav-topbar.nav-topbar-compact .top-nav-links .nav a .nav-label,
+body.nav-topbar.nav-topbar-compact .top-nav-links .admin-menu-toggle .nav-label{display:inline-block!important;max-width:0!important;opacity:0!important;margin-left:0!important}
+body.nav-topbar.nav-topbar-compact .top-navigation.nav-menu-open .top-nav-links{display:flex!important}
+@media(max-width:900px){
+  body.nav-topbar .top-navigation{width:calc(100% - 16px)!important;gap:4px!important;padding:6px!important}
+  body.nav-topbar .top-nav-brand img{width:32px!important;height:34px!important;flex-basis:32px!important}
+  body.nav-topbar .top-nav-links .nav a,body.nav-topbar .top-nav-links .admin-menu-toggle{padding:0 7px!important}
+  body.nav-topbar .top-nav-controls{gap:4px!important;padding-left:5px!important}
+}
+@media(max-width:520px){
+  body.nav-topbar .top-navigation{width:calc(100% - 10px)!important;margin-top:5px!important;padding:5px!important;gap:3px!important}
+  body.nav-topbar .top-nav-brand{min-width:36px!important;padding:2px 4px!important;margin-right:0!important}
+  body.nav-topbar .top-nav-brand img{width:30px!important;height:32px!important;flex-basis:30px!important}
+  body.nav-topbar .top-nav-brand:hover span,body.nav-topbar .top-nav-brand:focus-visible span{max-width:90px!important;margin-left:5px!important}
+  body.nav-topbar .top-nav-links .nav a,body.nav-topbar .top-nav-links .admin-menu-toggle{min-width:32px!important;padding:0 6px!important}
+  body.nav-topbar .top-nav-controls{gap:3px!important;padding-left:4px!important}
+  body.nav-topbar .top-nav-controls>a[href="notifications.html"],body.nav-topbar .top-nav-controls>#settingsToggle,body.nav-topbar .top-nav-controls>#logout{width:32px!important;min-width:32px!important;flex-basis:32px!important;padding:0 7px!important}
+  body.nav-topbar .top-nav-controls>a[href="notifications.html"]:hover,body.nav-topbar .top-nav-controls>a[href="notifications.html"]:focus-visible{width:100px!important;flex-basis:100px!important}
+  body.nav-topbar .top-nav-controls>#settingsToggle:hover,body.nav-topbar .top-nav-controls>#settingsToggle:focus-visible{width:88px!important;flex-basis:88px!important}
+  body.nav-topbar .top-nav-controls>#logout:hover,body.nav-topbar .top-nav-controls>#logout:focus-visible{width:112px!important;flex-basis:112px!important}
+  body.nav-topbar .top-nav-controls>a[href="profile.html"]{max-width:42px!important;padding:0 6px!important;font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.nav-topbar .top-nav-brand span,
+  body.nav-topbar .top-nav-links .nav-label,
+  body.nav-topbar .top-nav-controls .top-control-label,
+  body.nav-topbar .top-nav-controls>#settingsToggle>span:not(.icon),
+  body.nav-topbar .top-nav-controls>#logout .logout-label,
+  body.nav-topbar .top-nav-controls>*{transition:none!important}
+}
