@@ -2,7 +2,7 @@ window.IGPLS_MODULES=Object.create(null);
 
 /* IGPLS global theme particle layer v4: one page-background layer, not per-control overlays. */
 const IGPLS_THEME_KEY='igpls.theme';
-const IGPLS_THEMES=['ume','winter','catacomb'];
+const IGPLS_THEMES=['ume','winter','catacomb','lapis-blue','lapis-crimson'];
 function igplsParticleThemeNow(){const t=document.documentElement.dataset.theme;return IGPLS_THEMES.includes(t)?t:'winter'}
 function igplsParticleEnsureLayer(){
   if(!document.body||document.body.querySelector(':scope > .igpls-theme-particles'))return;
