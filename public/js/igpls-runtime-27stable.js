@@ -421,7 +421,13 @@ async function bootApp(pageTitle='IGPLS-HUB'){
       if(parsed.protocol==='https:'&&parsed.hostname&&!parsed.username&&!parsed.password)siatHubUrl=parsed.href;
     }
   }catch(err){console.error('SIAT HUB URL could not be loaded from siat_hub_config:',err)}
-  renderShell(user,pageTitle,siatHubUrl);
+  let navigationMode='sidebar';
+  try{
+    const {data:preference,error:preferenceError}=await directClient.from('user_preferences').select('navigation_mode').eq('auth_user_id',user.auth_user_id).maybeSingle();
+    if(preferenceError)throw preferenceError;
+    if(preference?.navigation_mode==='topbar')navigationMode='topbar';
+  }catch(err){console.warn('Navigation preference could not be loaded; using sidebar:',err)}
+  renderShell(user,pageTitle,siatHubUrl,navigationMode);
   await applyBlackout(user);
   auditLater('PAGE_VIEW','PAGE',null,{page:pageTitle,path:location.pathname});
   return user;
