@@ -59,6 +59,8 @@ function igplsInstallPageTransitions(){
   });
   window.addEventListener('pageshow',()=>document.body.classList.remove('igpls-page-leaving'));
 }
+if(document.body){igplsParticleEnsureLayer();igplsAmbientEnsureLayer();igplsInstallPageTransitions()}
+else document.addEventListener('DOMContentLoaded',()=>{igplsParticleEnsureLayer();igplsAmbientEnsureLayer();igplsInstallPageTransitions()},{once:true});
 
 window.IGPLS_MODULES['auth-core']=(()=>{
 
