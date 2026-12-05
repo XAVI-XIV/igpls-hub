@@ -3786,3 +3786,14 @@ body.nav-topbar .top-nav-links .admin-menu-toggle.nav-hover-expanded .icon,
 body.nav-topbar .top-nav-links .admin-menu-toggle:hover .nav-label,
 body.nav-topbar .top-nav-links .admin-menu-toggle:focus-visible .nav-label,
 body.nav-topbar .top-nav-links .admin-menu-toggle.nav-hover-expanded .nav-label{color:var(--accent)!important}
+
+
+/* FIX: keep the mobile drawer above its backdrop.
+   Previously the backdrop's z-index (40) was higher than the drawer (30),
+   so it swallowed taps on the X and made the page look completely covered. */
+@media(max-width:1120px){
+  .sidebar{z-index:60!important}
+  .sidebar.open{z-index:60!important}
+  .sidebar-backdrop{z-index:50!important;background:rgba(3,6,13,.24)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .sidebar .sidebar-close{z-index:70!important;pointer-events:auto!important}
+}
