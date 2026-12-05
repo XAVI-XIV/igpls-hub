@@ -3096,3 +3096,84 @@ body.nav-topbar .top-nav-controls .logout:after{content:none!important}
  .home-dashboard .home-overview-grid>.home-license-panel .home-license-list{grid-template-columns:minmax(0,1fr)!important}
  .home-dashboard .home-overview-main .home-metric{min-height:84px!important;padding:13px!important}
 }
+
+
+/* Improve readability in licenses, upcoming events, news and quick access */
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-row{
+  min-height:104px!important;padding:16px!important;gap:12px!important;
+}
+.home-dashboard .home-overview-grid>.home-license-panel .home-row-copy strong{
+  font-size:15px!important;line-height:1.4!important;font-weight:650!important;
+}
+.home-dashboard .home-overview-grid>.home-license-panel .home-row-copy span{
+  font-size:12px!important;line-height:1.45!important;
+}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-row .pill{
+  font-size:11px!important;padding:5px 8px!important;
+}
+.home-dashboard .home-events-panel .home-panel-header,
+.home-dashboard .home-news-panel .home-panel-header,
+.home-dashboard .home-quick-panel .home-panel-header{
+  padding:17px 20px!important;
+}
+.home-dashboard .home-events-panel .home-panel-header h2,
+.home-dashboard .home-news-panel .home-panel-header h2,
+.home-dashboard .home-quick-panel .home-panel-header h2{
+  font-size:17px!important;line-height:1.35!important;
+}
+.home-dashboard .home-events-panel .home-panel-header>a,
+.home-dashboard .home-news-panel .home-panel-header>a{
+  font-size:12px!important;
+}
+.home-dashboard .home-events-panel .home-panel-body,
+.home-dashboard .home-news-panel .home-panel-body{
+  padding:16px 20px!important;
+}
+.home-dashboard .home-events-panel .home-event-row{
+  min-height:76px!important;padding:13px 10px!important;gap:13px!important;
+}
+.home-dashboard .home-events-panel .home-event-row .home-row-copy strong{
+  font-size:15px!important;line-height:1.4!important;
+}
+.home-dashboard .home-events-panel .home-event-row .home-row-copy span{
+  font-size:12px!important;line-height:1.5!important;margin-top:5px!important;
+}
+.home-dashboard .home-news-panel .home-news-row{padding:4px 0 12px!important}
+.home-dashboard .home-news-panel .home-news-top{
+  gap:10px!important;align-items:center!important;
+}
+.home-dashboard .home-news-panel .home-news-top strong{
+  font-size:15px!important;line-height:1.4!important;font-weight:650!important;
+}
+.home-dashboard .home-news-panel .home-news-date{
+  font-size:11px!important;white-space:nowrap!important;
+}
+.home-dashboard .home-news-panel .home-news-top .pill{
+  font-size:11px!important;padding:5px 9px!important;
+}
+.home-dashboard .home-news-panel .home-news-row p{
+  font-size:13px!important;line-height:1.65!important;margin-top:10px!important;
+}
+.home-dashboard .home-quick-grid{
+  gap:10px!important;padding:14px!important;
+}
+.home-dashboard .home-quick-link{
+  min-height:76px!important;padding:14px 12px!important;gap:9px!important;
+  border-radius:12px!important;
+}
+.home-dashboard .home-quick-link>span{
+  width:24px!important;height:24px!important;
+}
+.home-dashboard .home-quick-link strong{
+  font-size:14px!important;line-height:1.35!important;font-weight:650!important;
+}
+@media(max-width:600px){
+ .home-dashboard .home-events-panel .home-panel-header,
+ .home-dashboard .home-news-panel .home-panel-header,
+ .home-dashboard .home-quick-panel .home-panel-header{padding:14px 15px!important}
+ .home-dashboard .home-events-panel .home-panel-body,
+ .home-dashboard .home-news-panel .home-panel-body{padding:12px 15px!important}
+ .home-dashboard .home-news-panel .home-news-top{flex-wrap:wrap!important}
+ .home-dashboard .home-news-panel .home-news-row p{font-size:12px!important}
+ .home-dashboard .home-quick-link{min-height:68px!important}
+}
