@@ -3837,3 +3837,20 @@ body.nav-topbar .top-nav-links .admin-menu-toggle.nav-hover-expanded .nav-label{
   .app-shell>.main .content{min-height:calc(100dvh - 60px)!important;box-sizing:border-box!important}
 }
 @media(prefers-reduced-motion:reduce){.app-shell>.sidebar,.app-shell>.sidebar-backdrop{transition:none!important}}
+
+
+/* Header notification control: compact, centered, and never wraps in sidebar mode. */
+body:not(.nav-topbar) .topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-width:0!important}
+body:not(.nav-topbar) .topbar .top-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;flex:0 0 auto!important;min-width:0!important}
+body:not(.nav-topbar) .top-actions>a[href="notifications.html"]{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
+  width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;
+  flex:0 0 40px!important;padding:0!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;line-height:1!important;
+}
+body:not(.nav-topbar) .top-actions>a[href="notifications.html"] .top-control-label{display:none!important;width:0!important;max-width:0!important;margin:0!important;opacity:0!important;overflow:hidden!important}
+body:not(.nav-topbar) .top-actions>a[href="notifications.html"] svg,body:not(.nav-topbar) .top-actions>a[href="notifications.html"] .icon{display:block!important;flex:0 0 auto!important;margin:0!important}
+@media(max-width:560px){
+  body:not(.nav-topbar) .topbar{padding-inline:14px!important}
+  body:not(.nav-topbar) .topbar .top-actions{gap:7px!important}
+  body:not(.nav-topbar) .top-actions>a[href="notifications.html"]{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;flex-basis:38px!important}
+}
