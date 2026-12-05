@@ -3797,3 +3797,43 @@ body.nav-topbar .top-nav-links .admin-menu-toggle.nav-hover-expanded .nav-label{
   .sidebar-backdrop{z-index:50!important;background:rgba(3,6,13,.24)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .sidebar .sidebar-close{z-index:70!important;pointer-events:auto!important}
 }
+
+/* Mobile drawer reliability patch — v9 */
+@media(max-width:1120px){
+  .app-shell{display:block!important;min-height:100dvh!important}
+  .app-shell>.main{position:relative!important;z-index:1!important;display:flex!important;min-width:0!important;width:100%!important}
+  .app-shell>.sidebar{
+    position:fixed!important;top:0!important;bottom:0!important;left:calc(-1 * min(290px,100vw))!important;
+    width:min(270px,calc(100vw - 24px))!important;height:100dvh!important;max-height:100dvh!important;
+    box-sizing:border-box!important;z-index:100!important;visibility:visible!important;
+    transform:none!important;transition:left .22s ease!important;
+    background:var(--panel2,#10141b)!important;border-right:1px solid var(--border)!important;
+    box-shadow:18px 0 54px rgba(0,0,0,.38)!important;overflow:hidden!important;
+  }
+  .app-shell>.sidebar.open{left:0!important}
+  .app-shell>.sidebar .brand-mini{position:relative!important;min-height:58px!important;padding-right:54px!important;flex-shrink:0!important}
+  .app-shell>.sidebar .sidebar-close{
+    display:grid!important;position:absolute!important;top:8px!important;right:4px!important;
+    width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+    padding:0!important;margin:0!important;z-index:110!important;pointer-events:auto!important;
+    touch-action:manipulation!important;cursor:pointer!important;opacity:1!important;visibility:visible!important;
+    border-radius:12px!important;background:rgba(255,255,255,.07)!important;
+  }
+  .app-shell>.sidebar .sidebar-scroll{min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+  .app-shell>.sidebar-backdrop{
+    display:block!important;position:fixed!important;inset:0!important;z-index:90!important;
+    width:100vw!important;height:100dvh!important;margin:0!important;padding:0!important;
+    border:0!important;border-radius:0!important;background:rgba(4,7,12,.12)!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+    touch-action:manipulation!important;transition:opacity .15s ease,visibility .15s ease!important;
+  }
+  body.nav-open .app-shell>.sidebar-backdrop{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+  body.nav-open{overflow:hidden!important}
+  body.nav-open .app-shell>.main,
+  body.nav-open .app-shell>.main .content{visibility:visible!important;opacity:1!important;transform:none!important}
+}
+@media(max-width:560px){
+  .app-shell>.main .content{min-height:calc(100dvh - 60px)!important;box-sizing:border-box!important}
+}
+@media(prefers-reduced-motion:reduce){.app-shell>.sidebar,.app-shell>.sidebar-backdrop{transition:none!important}}
