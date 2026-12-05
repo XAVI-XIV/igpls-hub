@@ -3854,3 +3854,21 @@ body:not(.nav-topbar) .top-actions>a[href="notifications.html"] svg,body:not(.na
   body:not(.nav-topbar) .topbar .top-actions{gap:7px!important}
   body:not(.nav-topbar) .top-actions>a[href="notifications.html"]{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;min-height:38px!important;max-height:38px!important;flex-basis:38px!important}
 }
+
+/* IGPLS motion polish */
+@keyframes igpls-home-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.home-dashboard:not(.home-dashboard-loading)>*{animation:igpls-home-enter .38s cubic-bezier(.2,.7,.25,1) both}
+.home-dashboard:not(.home-dashboard-loading)>*:nth-child(2){animation-delay:55ms}.home-dashboard:not(.home-dashboard-loading)>*:nth-child(3){animation-delay:110ms}.home-dashboard:not(.home-dashboard-loading)>*:nth-child(4){animation-delay:165ms}.home-dashboard:not(.home-dashboard-loading)>*:nth-child(5){animation-delay:220ms}.home-dashboard:not(.home-dashboard-loading)>*:nth-child(n+6){animation-delay:250ms}
+.card,.home-metric,.home-panel,.home-quick-link,.home-discord-banner{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background-color .2s ease}
+.card:hover,.home-metric:hover,.home-panel:hover,.home-quick-link:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 32%,var(--border))}
+button,.primary,.home-quick-link,.home-discord-button{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .12s ease}
+button:active,.primary:active,.home-quick-link:active,.home-discord-button:active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 78%,white);outline-offset:3px}
+.modal-backdrop{animation:igpls-backdrop-in .2s ease both}.modal-backdrop .modal{transform-origin:center;animation:igpls-modal-in .24s cubic-bezier(.2,.75,.25,1) both}
+@keyframes igpls-backdrop-in{from{opacity:0}to{opacity:1}}@keyframes igpls-modal-in{from{opacity:0;transform:translateY(7px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.igpls-skeleton{position:relative;overflow:hidden;background:color-mix(in srgb,var(--text) 6%,var(--panel));border:1px solid color-mix(in srgb,var(--text) 5%,var(--border));border-radius:12px}
+.igpls-skeleton:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--text) 7%,transparent),transparent);animation:igpls-skeleton-shimmer 1.7s ease-in-out infinite}
+@keyframes igpls-skeleton-shimmer{to{transform:translateX(100%)}}
+.home-dashboard-loading{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.home-dashboard-loading .skeleton-hero{grid-column:1/-1;height:126px}.home-dashboard-loading .skeleton-metric{grid-column:span 2;height:76px}.home-dashboard-loading .skeleton-panel{grid-column:span 6;height:210px}
+@media(max-width:900px){.home-dashboard-loading .skeleton-metric{grid-column:span 4}.home-dashboard-loading .skeleton-panel{grid-column:1/-1}}@media(max-width:520px){.home-dashboard-loading .skeleton-metric{grid-column:span 6}}
+@media(prefers-reduced-motion:reduce){.home-dashboard:not(.home-dashboard-loading)>*,button,.primary,.card,.home-metric,.home-panel,.home-quick-link,.home-discord-banner,.modal-backdrop,.modal-backdrop .modal,.igpls-skeleton:after{animation:none!important;transition:none!important;transform:none!important}}
