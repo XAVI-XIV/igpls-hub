@@ -118,7 +118,7 @@ const worker=await readFile(path.join(root,"src/index.js"),"utf8");
 if(!worker.includes("style.css?v=compact-home-v2"))failures.push("Worker must cache-bust the shared compact content stylesheet.");
 const homeHtml=await readFile(path.join(publicDir,"home.html"),"utf8").catch(()=> "");
 for(const cls of ["home-dashboard","home-hero","home-metrics","home-columns","home-license-row","home-news-row","home-quick-grid","data-home-siat"])if(!homeHtml.includes(cls))failures.push("Home dashboard redesign missing required markup: "+cls);
-for(const rule of [".home-dashboard .home-metrics{grid-template-columns:repeat(6", ".home-dashboard .home-columns{display:grid", ".home-dashboard .home-quick-grid{display:grid", ".home-dashboard .home-hero{position:relative"])if(!styleCss.includes(rule))failures.push("Home dashboard design rule missing: "+rule);
+for(const rule of [".home-dashboard .home-metrics{display:grid;grid-template-columns:repeat(6", ".home-dashboard .home-columns{display:grid", ".home-dashboard .home-quick-grid{display:grid", ".home-dashboard .home-hero{position:relative"])if(!styleCss.includes(rule))failures.push("Home dashboard design rule missing: "+rule);
 
 if(!worker.includes("particles-engine-v9"))failures.push("Worker cache-bust version must be updated for the particle runtime.");
 for(const header of ["X-Content-Type-Options","Referrer-Policy","X-Frame-Options","Permissions-Policy","Content-Security-Policy","Strict-Transport-Security"])if(!worker.includes(header))failures.push("Worker missing security header: "+header);
