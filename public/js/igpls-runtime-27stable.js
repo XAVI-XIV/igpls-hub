@@ -490,6 +490,10 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   // Keep the original navigation nodes and IDs intact so dropdowns and handlers survive layout switches.
   const settingsToggle=document.getElementById('settingsToggle'),settingsPopover=document.getElementById('settingsPopover'),settingsClose=document.getElementById('settingsClose'),logoutButton=document.getElementById('logout');
   const originalTopActions=[...topActions.children];
+  const notificationAction=originalTopActions.find(el=>el.matches('a[href="notifications.html"]'));
+  if(notificationAction&&!notificationAction.querySelector('.top-control-label')){
+    const notificationLabel=document.createElement('span');notificationLabel.className='top-control-label';notificationLabel.textContent='Notificări';notificationAction.append(notificationLabel);
+  }
   const topNavControls=document.createElement('div');topNavControls.className='top-nav-controls';
   let activeAdminPortal=null;
   function closeAdminPortal(){
@@ -510,26 +514,10 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   }
   const closeTopNavMenu=()=>{topNavigation.classList.remove('nav-menu-open');topNavMenuToggle.setAttribute('aria-expanded','false');topNavMenuToggle.setAttribute('aria-label','Deschide navigarea')};
   function updateTopbarLayout(){
-    if(!document.body.classList.contains('nav-topbar')){
-      document.body.classList.remove('nav-topbar-compact');
-      closeTopNavMenu();
-      return;
-    }
-    // Measure the full horizontal nav before applying compact mode. Compact mode hides
-    // the links, so measuring them while compact made the breakpoint oscillate.
-    const wasCompact=document.body.classList.contains('nav-topbar-compact');
-    if(wasCompact)document.body.classList.remove('nav-topbar-compact');
-    void topNavigation.offsetWidth;
-    const brandWidth=topNavBrand.getBoundingClientRect().width;
-    const navWidth=sidebarScroll.scrollWidth;
-    const controlsWidth=topNavControls.getBoundingClientRect().width;
-    const style=getComputedStyle(topNavigation);
-    const outerPadding=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
-    const gap=parseFloat(style.columnGap||style.gap)||0;
-    const needed=brandWidth+navWidth+controlsWidth+outerPadding+(gap*2)+36;
-    const compact=topNavigation.clientWidth<needed;
-    document.body.classList.toggle('nav-topbar-compact',compact);
-    if(!compact)closeTopNavMenu();
+    // Keep top-bar navigation horizontal at every width. Individual labels expand
+    // on hover/focus; the links region scrolls instead of switching to a sidebar.
+    document.body.classList.remove('nav-topbar-compact');
+    closeTopNavMenu();
   }
   let topbarLayoutFrame=0;
   function scheduleTopbarLayout(){
