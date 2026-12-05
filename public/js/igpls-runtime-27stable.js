@@ -261,7 +261,7 @@ async function getAccessToken(){
   const {data}=await authClient.auth.getSession();
   return data?.session?.access_token||'';
 }
-return {apiEnabled: apiEnabled, clearApiSession: clearApiSession, ensureApiSession: ensureApiSession, createDataFacade: createDataFacade, supabase: supabase, getAccessToken: getAccessToken, getApiToken: token, isConfigured: isConfigured, configError: configError, config: config};
+return {apiEnabled: apiEnabled, clearApiSession: clearApiSession, ensureApiSession: ensureApiSession, createDataFacade: createDataFacade, supabase: supabase, directClient: authClient, getAccessToken: getAccessToken, getApiToken: token, isConfigured: isConfigured, configError: configError, config: config};
 })();
 
 window.IGPLS_MODULES['audit']=(()=>{
@@ -399,7 +399,7 @@ return {getSession: getSession, getCurrentUserBundle: getCurrentUserBundle, requ
 })();
 
 window.IGPLS_MODULES['app']=(()=>{
-const {supabase, isConfigured, configError}=window.IGPLS_MODULES['supabase'];
+const {supabase, directClient, isConfigured, configError}=window.IGPLS_MODULES['supabase'];
 const {requireAuth, signOut, localDemoBundle}=window.IGPLS_MODULES['auth'];
 const {auditLater, logAction}=window.IGPLS_MODULES['audit'];
 const demoAllowed=['localhost','127.0.0.1'].includes(location.hostname)||location.protocol==='file:';
@@ -414,12 +414,13 @@ async function bootApp(pageTitle='IGPLS-HUB'){
   document.title=`${pageTitle} — IGPLS-HUB`;
   let siatHubUrl='';
   try{
-    const {data,error}=await supabase.from('system_settings').select('siat_hub_url').eq('id',1).maybeSingle();
-    if(!error&&data?.siat_hub_url){
-      const parsed=new URL(String(data.siat_hub_url));
+    const {data,error}=await directClient.from('siat_hub_config').select('url').eq('id',1).maybeSingle();
+    if(error)throw error;
+    if(data?.url){
+      const parsed=new URL(String(data.url));
       if(parsed.protocol==='https:'&&parsed.hostname&&!parsed.username&&!parsed.password)siatHubUrl=parsed.href;
     }
-  }catch(err){console.error('SIAT HUB URL could not be loaded from system_settings:',err)}
+  }catch(err){console.error('SIAT HUB URL could not be loaded from siat_hub_config:',err)}
   renderShell(user,pageTitle,siatHubUrl);
   await applyBlackout(user);
   auditLater('PAGE_VIEW','PAGE',null,{page:pageTitle,path:location.pathname});
