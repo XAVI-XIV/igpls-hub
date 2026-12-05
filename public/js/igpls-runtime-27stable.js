@@ -419,7 +419,7 @@ async function bootApp(pageTitle='IGPLS-HUB'){
       const parsed=new URL(String(data.siat_hub_url));
       if(parsed.protocol==='https:'&&parsed.hostname&&!parsed.username&&!parsed.password)siatHubUrl=parsed.href;
     }
-  }catch{}
+  }catch(err){console.error('SIAT HUB URL could not be loaded from system_settings:',err)}
   renderShell(user,pageTitle,siatHubUrl);
   await applyBlackout(user);
   auditLater('PAGE_VIEW','PAGE',null,{page:pageTitle,path:location.pathname});
