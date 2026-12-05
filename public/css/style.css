@@ -3002,3 +3002,24 @@ body.nav-topbar .top-nav-controls .logout:after{content:none!important}
  body.nav-topbar .top-navigation{gap:4px!important;padding:6px!important}
  body.nav-topbar .top-nav-controls{margin-left:4px!important;padding-left:4px!important}
 }
+
+
+/* Dashboard overview: six metrics as a 3x2 block beside a full-height license panel */
+.home-dashboard .home-overview-grid{display:grid!important;grid-template-columns:minmax(0,1.75fr) minmax(300px,.85fr)!important;gap:16px!important;align-items:stretch!important}
+.home-dashboard .home-overview-main{display:flex!important;flex-direction:column!important;gap:14px!important;min-width:0!important}
+.home-dashboard .home-overview-main .home-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(82px,auto))!important;gap:10px!important}
+.home-dashboard .home-overview-main .home-metric{height:100%!important;min-width:0!important}
+.home-dashboard .home-overview-grid>.home-license-panel{height:100%!important;min-width:0!important;display:flex!important;flex-direction:column!important}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-list{display:flex!important;flex-direction:column!important;gap:9px!important;flex:1!important}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-row{min-height:56px!important;padding:11px 12px!important}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-row .home-row-copy strong{font-size:13px!important}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-row .home-row-copy span{font-size:11px!important}
+.home-dashboard .home-overview-grid>.home-license-panel .home-empty{margin:auto 0!important}
+@media(max-width:1250px){
+ .home-dashboard .home-overview-grid{grid-template-columns:minmax(0,1fr)!important}
+ .home-dashboard .home-overview-grid>.home-license-panel .home-license-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+ .home-dashboard .home-overview-main .home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important}
+ .home-dashboard .home-overview-grid>.home-license-panel .home-license-list{grid-template-columns:minmax(0,1fr)!important}
+}
