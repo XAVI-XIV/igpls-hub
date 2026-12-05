@@ -3717,3 +3717,21 @@ body.nav-topbar .top-nav-links .nav a.nav-hover-expanded .nav-label,body.nav-top
 body.nav-topbar .top-nav-links .admin-menu-toggle>span:first-child{display:inline-flex!important;align-items:center!important;gap:8px!important;min-width:0!important}
 body.nav-topbar .top-nav-links .admin-menu-toggle .chevron{display:none!important}
 @media(prefers-reduced-motion:reduce){body.nav-topbar .top-nav-links .nav a,body.nav-topbar .top-nav-links .admin-menu-toggle,body.nav-topbar .top-nav-links .nav a .nav-label,body.nav-topbar .top-nav-links .admin-menu-toggle .nav-label{transition:none!important}}
+
+
+/* Mobile sidebar has an in-drawer close target; settings stays a static square control. */
+.sidebar-close{display:none!important}
+@media(max-width:1120px){.sidebar .brand-mini{position:relative;padding-right:48px!important}.sidebar .sidebar-close{display:inline-grid!important;position:absolute!important;right:4px;top:8px;width:36px;height:36px;min-width:36px;padding:0;border-radius:10px;place-items:center;z-index:3}.sidebar .brand-mini>div{min-width:0}}
+body.nav-topbar .top-nav-controls #settingsToggle,
+body.nav-topbar .top-nav-controls #settingsToggle:hover,
+body.nav-topbar .top-nav-controls #settingsToggle:focus-visible,
+body.nav-topbar .top-nav-controls>#settingsToggle:hover,
+body.nav-topbar .top-nav-controls>#settingsToggle:focus-visible{
+  width:38px!important;min-width:38px!important;max-width:38px!important;flex:0 0 38px!important;
+  height:38px!important;min-height:38px!important;max-height:38px!important;padding:0!important;
+  transform:none!important;transition:background .16s ease,border-color .16s ease!important;
+}
+body.nav-topbar .top-nav-controls #settingsToggle>span:not(.icon),
+body.nav-topbar .top-nav-controls #settingsToggle:hover>span:not(.icon),
+body.nav-topbar .top-nav-controls #settingsToggle:focus-visible>span:not(.icon){display:none!important;max-width:0!important;width:0!important;margin:0!important;opacity:0!important}
+body.nav-topbar .top-nav-controls #settingsToggle .icon{margin:0!important;flex:0 0 18px!important;width:18px!important}
