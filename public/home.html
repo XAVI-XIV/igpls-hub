@@ -39,46 +39,46 @@ if(u){
     <section class="home-hero">
       <div class="home-hero-copy">
         <div class="eyebrow">Dashboard personal</div>
-        <h1>Bun venit, \${esc(m.short_name||m.full_name||'coleg')}</h1>
-        <p>\${esc(m.rank_name||'—')} · ID \${esc(m.game_id||'—')} · Callsign \${esc(m.callsign||'—')}</p>
+        <h1>Bun venit, ${esc(m.short_name||m.full_name||'coleg')}</h1>
+        <p>${esc(m.rank_name||'—')} · ID ${esc(m.game_id||'—')} · Callsign ${esc(m.callsign||'—')}</p>
       </div>
-      <span class="pill info home-role">\${esc(u.role)}</span>
+      <span class="pill info home-role">${esc(u.role)}</span>
     </section>
     <section class="home-metrics" aria-label="Statistici personale">
-      <div class="home-metric metric-status"><span class="home-metric-icon">\${icon('award',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Status membru</div><div class="home-metric-value">\${esc(statusLabel(m.status)||'—')}</div></div></div>
-      <div class="home-metric metric-rank"><span class="home-metric-icon">\${icon('crown',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Rank</div><div class="home-metric-value">\${esc(m.rank_name||'—')}</div><div class="home-metric-note">Nivel \${esc(m.job_level??'—')}</div></div></div>
-      <div class="home-metric metric-salary"><span class="home-metric-icon">\${icon('wallet',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Salariu</div><div class="home-metric-value">$${money(m.salary)}</div><div class="home-metric-note">Derivat din rank</div></div></div>
-      <div class="home-metric metric-fines"><span class="home-metric-icon">\${icon('money',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Amenzi neachitate</div><div class="home-metric-value">$${money(fineTotal)}</div><a class="home-metric-note" href="disciplinary.html?tab=fines">Vezi amenzi</a></div></div>
-      <div class="home-metric metric-bonus"><span class="home-metric-icon">\${icon('award',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Bonusuri luna curentă</div><div class="home-metric-value">$${money(bonusTotal)}</div><a class="home-metric-note" href="bonuses.html">Vezi bonusuri</a></div></div>
-      <div class="home-metric metric-warnings"><span class="home-metric-icon">\${icon('warning',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Faction warns</div><div class="home-metric-value">\${fw}/3</div><a class="home-metric-note" href="disciplinary.html">Vezi istoricul</a></div></div>
+      <div class="home-metric metric-status"><span class="home-metric-icon">${icon('award',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Status membru</div><div class="home-metric-value">${esc(statusLabel(m.status)||'—')}</div></div></div>
+      <div class="home-metric metric-rank"><span class="home-metric-icon">${icon('crown',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Rank</div><div class="home-metric-value">${esc(m.rank_name||'—')}</div><div class="home-metric-note">Nivel ${esc(m.job_level??'—')}</div></div></div>
+      <div class="home-metric metric-salary"><span class="home-metric-icon">${icon('wallet',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Salariu</div><div class="home-metric-value">$${money(m.salary)}</div><div class="home-metric-note">Derivat din rank</div></div></div>
+      <div class="home-metric metric-fines"><span class="home-metric-icon">${icon('money',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Amenzi neachitate</div><div class="home-metric-value">$${money(fineTotal)}</div><a class="home-metric-note" href="disciplinary.html?tab=fines">Vezi amenzi</a></div></div>
+      <div class="home-metric metric-bonus"><span class="home-metric-icon">${icon('award',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Bonusuri luna curentă</div><div class="home-metric-value">$${money(bonusTotal)}</div><a class="home-metric-note" href="bonuses.html">Vezi bonusuri</a></div></div>
+      <div class="home-metric metric-warnings"><span class="home-metric-icon">${icon('warning',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Faction warns</div><div class="home-metric-value">${fw}/3</div><a class="home-metric-note" href="disciplinary.html">Vezi istoricul</a></div></div>
     </section>
-    \${leave}
+    ${leave}
     <div class="home-columns">
       <div class="home-column home-column-left">
         <section class="home-panel">
-          <header class="home-panel-header"><h2><span class="home-heading-icon">\${icon('idcard',19)}</span>Permise</h2><a href="profile.html">Vezi profilul <span aria-hidden="true">→</span></a></header>
-          <div class="home-panel-body home-license-list">\${licenses.length?licenses.map(x=>'<div class="home-license-row"><span class="home-row-icon">'+icon('award',16)+'</span><div class="home-row-copy"><strong>'+esc(x.license?.name||'Permis')+'</strong><span>'+(x.expires_at?'Expiră '+fmtDate(x.expires_at):'Fără expirare')+'</span></div><span class="pill '+(x.display_status==='Expirat'?'danger':'success')+'">'+esc(x.display_status||'Activ')+'</span></div>').join(''):'<div class="home-empty">Nu există permise.</div>'}</div>
+          <header class="home-panel-header"><h2><span class="home-heading-icon">${icon('idcard',19)}</span>Permise</h2><a href="profile.html">Vezi profilul <span aria-hidden="true">→</span></a></header>
+          <div class="home-panel-body home-license-list">${licenses.length?licenses.map(x=>'<div class="home-license-row"><span class="home-row-icon">'+icon('award',16)+'</span><div class="home-row-copy"><strong>'+esc(x.license?.name||'Permis')+'</strong><span>'+(x.expires_at?'Expiră '+fmtDate(x.expires_at):'Fără expirare')+'</span></div><span class="pill '+(x.display_status==='Expirat'?'danger':'success')+'">'+esc(x.display_status||'Activ')+'</span></div>').join(''):'<div class="home-empty">Nu există permise.</div>'}</div>
         </section>
         <section class="home-panel home-events-panel">
-          <header class="home-panel-header"><h2><span class="home-heading-icon">\${icon('calendar',19)}</span>Evenimente și training următoare</h2><a href="events.html">Vezi calendarul <span aria-hidden="true">→</span></a></header>
-          <div class="home-panel-body home-upcoming-list">\${combined.length?combined.map(e=>'<div class="home-event-row"><span class="home-row-icon">'+icon(e.kind==='TRAINING'?'graduation':'calendar',16)+'</span><div class="home-row-copy"><strong>'+esc(e.title)+'</strong><span>'+fmtDateTime(e.when)+' '+(e.location?' · '+esc(e.location):'')+'</span></div>'+(e.kind==='TRAINING'?statusPill(e.result||'PENDING'):e.mandatory?'<span class="pill warn">Obligatoriu</span>':'')+'</div>').join(''):'<div class="home-empty-state"><span>'+icon('calendar',25)+'</span><p>Nu există evenimente sau traininguri programate.</p></div>'}</div>
+          <header class="home-panel-header"><h2><span class="home-heading-icon">${icon('calendar',19)}</span>Evenimente și training următoare</h2><a href="events.html">Vezi calendarul <span aria-hidden="true">→</span></a></header>
+          <div class="home-panel-body home-upcoming-list">${combined.length?combined.map(e=>'<div class="home-event-row"><span class="home-row-icon">'+icon(e.kind==='TRAINING'?'graduation':'calendar',16)+'</span><div class="home-row-copy"><strong>'+esc(e.title)+'</strong><span>'+fmtDateTime(e.when)+' '+(e.location?' · '+esc(e.location):'')+'</span></div>'+(e.kind==='TRAINING'?statusPill(e.result||'PENDING'):e.mandatory?'<span class="pill warn">Obligatoriu</span>':'')+'</div>').join(''):'<div class="home-empty-state"><span>'+icon('calendar',25)+'</span><p>Nu există evenimente sau traininguri programate.</p></div>'}</div>
         </section>
       </div>
       <div class="home-column home-column-right">
         <section class="home-panel home-news-panel">
-          <header class="home-panel-header"><h2><span class="home-heading-icon">\${icon('megaphone',19)}</span>Noutăți</h2><a href="notifications.html">Vezi toate <span aria-hidden="true">→</span></a></header>
-          <div class="home-panel-body home-news-list">\${notices.length?notices.slice(0,2).map(n=>'<article class="home-news-row"><div class="home-news-top"><span class="pill '+(n.priority==='WARNING'?'warn':'info')+'">'+esc(n.priority||'Info')+'</span><strong>'+esc(n.title)+'</strong><span class="home-news-date">'+fmtDate(n.created_at)+'</span></div><p>'+esc(n.body)+'</p></article>').join(''):'<div class="home-empty">Nu există noutăți.</div>'}</div>
+          <header class="home-panel-header"><h2><span class="home-heading-icon">${icon('megaphone',19)}</span>Noutăți</h2><a href="notifications.html">Vezi toate <span aria-hidden="true">→</span></a></header>
+          <div class="home-panel-body home-news-list">${notices.length?notices.slice(0,2).map(n=>'<article class="home-news-row"><div class="home-news-top"><span class="pill '+(n.priority==='WARNING'?'warn':'info')+'">'+esc(n.priority||'Info')+'</span><strong>'+esc(n.title)+'</strong><span class="home-news-date">'+fmtDate(n.created_at)+'</span></div><p>'+esc(n.body)+'</p></article>').join(''):'<div class="home-empty">Nu există noutăți.</div>'}</div>
         </section>
         <a class="home-discord-banner" href="https://discord.gg/jhJncvBNeW" target="_blank" rel="noopener noreferrer" aria-label="Serverul Discord IGPLS"><img class="home-discord-art" src="images/discord-police-banner.webp" alt="Comunitatea Discord IGPLS — comunicare, anunțuri, training și suport" loading="lazy" width="2172" height="724"></a>
         <section class="home-panel home-quick-panel">
-          <header class="home-panel-header"><h2><span class="home-heading-icon">\${icon('award',19)}</span>Acces rapid</h2></header>
+          <header class="home-panel-header"><h2><span class="home-heading-icon">${icon('award',19)}</span>Acces rapid</h2></header>
           <div class="home-quick-grid">
-            <a class="home-quick-link" href="forms.html"><span>\${icon('file',20)}</span><strong>Forms</strong></a>
-            <a class="home-quick-link" href="wiki.html"><span>\${icon('book',20)}</span><strong>Wiki</strong></a>
-            <a class="home-quick-link" href="rules.html"><span>\${icon('scale',20)}</span><strong>Reguli</strong></a>
-            <a class="home-quick-link" href="vestiar.html"><span>\${icon('shirt',20)}</span><strong>Vestiar</strong></a>
-            <a class="home-quick-link" href="#siat-hub-unconfigured" data-home-siat><span>\${icon('globe',20)}</span><strong>SIAT Hub</strong></a>
-            \${['SUPERVISOR','COMMAND','HUB_ADMIN'].includes(u.role)?'<a class="home-quick-link" href="training.html"><span>'+icon('graduation',20)+'</span><strong>Training</strong></a>':''}
+            <a class="home-quick-link" href="forms.html"><span>${icon('file',20)}</span><strong>Forms</strong></a>
+            <a class="home-quick-link" href="wiki.html"><span>${icon('book',20)}</span><strong>Wiki</strong></a>
+            <a class="home-quick-link" href="rules.html"><span>${icon('scale',20)}</span><strong>Reguli</strong></a>
+            <a class="home-quick-link" href="vestiar.html"><span>${icon('shirt',20)}</span><strong>Vestiar</strong></a>
+            <a class="home-quick-link" href="#siat-hub-unconfigured" data-home-siat><span>${icon('globe',20)}</span><strong>SIAT Hub</strong></a>
+            ${['SUPERVISOR','COMMAND','HUB_ADMIN'].includes(u.role)?'<a class="home-quick-link" href="training.html"><span>'+icon('graduation',20)+'</span><strong>Training</strong></a>':''}
           </div>
         </section>
       </div>
