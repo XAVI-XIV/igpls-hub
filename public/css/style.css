@@ -2437,3 +2437,4 @@ body:not(.nav-topbar) .sidebar .sidebar-scroll .nav a{display:flex;visibility:vi
  .home-dashboard .home-news-date{display:none}
  .home-dashboard .home-discord-banner{aspect-ratio:3/1}
 }
+.home-dashboard .home-hero:after{z-index:0}.home-dashboard .home-hero-copy,.home-dashboard .home-role{position:relative;z-index:1}
