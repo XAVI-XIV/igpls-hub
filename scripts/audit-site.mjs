@@ -110,12 +110,13 @@ if(!navBlock.includes("sidebar.insertBefore(sidebarScroll,sidebarBottom)"))failu
 if(!navBlock.includes("topNavLinks.append(sidebarScroll)"))failures.push("Navigation mode regression: sidebar nav must be reattached whenever top-bar mode is selected.");
 if(!navBlock.includes("sidebar.insertBefore(sidebarScroll,sidebarBottom)")||!navBlock.includes("topNavLinks.append(sidebarScroll)"))failures.push("Navigation mode regression: both layouts must explicitly reparent the navigation element.");
 if(!styleCss.includes(".hero h1{font-size:28px;line-height:1.12")||!styleCss.includes(".stat{padding:16px}")||!styleCss.includes(".card{padding:16px}")||!styleCss.includes(".table th,.table td{padding:10px 9px;font-size:12px}"))failures.push("Compact content design system rules are missing.");
+if(!styleCss.includes("IGPOLS MODERN PAGE SYSTEM v1")||!styleCss.includes(".content:not(.home-dashboard) .admin-action-grid{grid-template-columns:repeat(4")||!styleCss.includes(".content:not(.home-dashboard) .form-type-grid{grid-template-columns:repeat(3")||!styleCss.includes(".content:not(.home-dashboard) .table tbody tr:hover"))failures.push("Modern page redesign layer is missing required shared page styles.");
 if(!styleCss.includes("body.nav-topbar .top-nav-links>.sidebar-scroll{display:flex!important")||!styleCss.includes("body:not(.nav-topbar) .sidebar .sidebar-scroll{display:flex;flex-direction:column"))failures.push("Navigation mode regression: navigation must have explicit horizontal top-bar and vertical sidebar layout rules.");
 if(navBlock.includes("topNavLinks.querySelectorAll('[id]').forEach"))failures.push("Navigation mode regression: removing nav IDs breaks admin dropdown controls.");
 if(!navBlock.includes("sidebarBottom.append(settingsToggle,logoutButton)"))failures.push("Navigation mode regression: settings/logout controls must be restored without invalid insertBefore anchors.");
 if(!navBlock.includes("document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeSidebar))"))failures.push("Navigation mode regression: links moved to top bar must retain navigation click handlers.");
 const worker=await readFile(path.join(root,"src/index.js"),"utf8");
-if(!worker.includes("style.css?v=compact-home-v2"))failures.push("Worker must cache-bust the shared compact content stylesheet.");
+if(!worker.includes("style.css?v=modern-pages-v1"))failures.push("Worker must cache-bust the shared compact content stylesheet.");
 const homeHtml=await readFile(path.join(publicDir,"home.html"),"utf8").catch(()=> "");
 for(const cls of ["home-dashboard","home-hero","home-metrics","home-columns","home-license-row","home-news-row","home-quick-grid","data-home-siat"])if(!homeHtml.includes(cls))failures.push("Home dashboard redesign missing required markup: "+cls);
 if(homeHtml.includes("\\${"))failures.push("Home dashboard contains escaped template interpolation that would render JavaScript expressions as raw text.");
