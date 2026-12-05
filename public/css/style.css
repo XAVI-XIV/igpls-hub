@@ -4250,3 +4250,131 @@ html[data-theme="obsidian-magenta"] .igpls-theme-particles .igpls-particle-drift
   html[data-theme="lapis-crimson"] .igpls-theme-particles .igpls-particle-drift,
   html[data-theme^="obsidian-"] .igpls-theme-particles .igpls-particle-drift{animation:none!important}
 }
+
+
+/* Lapis + Obsidian glass surfaces: let their particle atmosphere show through. */
+html[data-theme="lapis-blue"],
+html[data-theme="lapis-crimson"]{
+  --panel:rgba(13,20,31,.74);
+  --panel2:rgba(18,27,41,.79);
+  --panel-solid:rgba(13,20,31,.88);
+  --sidebar-bg:rgba(10,17,28,.62);
+  --topbar-bg:rgba(12,19,30,.52);
+  --card-bg:linear-gradient(145deg,rgba(23,34,49,.66),rgba(12,19,29,.54));
+  --input-bg:rgba(8,14,23,.42);
+}
+html[data-theme="obsidian-blue"],
+html[data-theme="obsidian-red"],
+html[data-theme="obsidian-magenta"]{
+  --panel:rgba(10,11,16,.72);
+  --panel2:rgba(15,16,23,.78);
+  --panel-solid:rgba(10,11,16,.88);
+  --sidebar-bg:rgba(7,8,13,.60);
+  --topbar-bg:rgba(9,10,15,.50);
+  --card-bg:linear-gradient(145deg,rgba(18,19,27,.64),rgba(9,10,15,.52));
+  --input-bg:rgba(5,6,10,.40);
+}
+
+/* Structural layers stay clear; all content surfaces get a restrained glass tint. */
+html[data-theme="lapis-blue"] .app-shell,
+html[data-theme="lapis-blue"] .main,
+html[data-theme="lapis-blue"] .content,
+html[data-theme="lapis-blue"] #pageContent,
+html[data-theme="lapis-crimson"] .app-shell,
+html[data-theme="lapis-crimson"] .main,
+html[data-theme="lapis-crimson"] .content,
+html[data-theme="lapis-crimson"] #pageContent,
+html[data-theme^="obsidian-"] .app-shell,
+html[data-theme^="obsidian-"] .main,
+html[data-theme^="obsidian-"] .content,
+html[data-theme^="obsidian-"] #pageContent{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+html[data-theme="lapis-blue"] .sidebar,
+html[data-theme="lapis-crimson"] .sidebar,
+html[data-theme^="obsidian-"] .sidebar{
+  background:var(--sidebar-bg)!important;
+  backdrop-filter:blur(26px) saturate(135%);
+  -webkit-backdrop-filter:blur(26px) saturate(135%);
+}
+html[data-theme="lapis-blue"] .topbar,
+html[data-theme="lapis-crimson"] .topbar,
+html[data-theme^="obsidian-"] .topbar{
+  background:var(--topbar-bg)!important;
+  backdrop-filter:blur(24px) saturate(135%);
+  -webkit-backdrop-filter:blur(24px) saturate(135%);
+}
+html[data-theme="lapis-blue"] .card,
+html[data-theme="lapis-blue"] .login-card,
+html[data-theme="lapis-blue"] .admin-action,
+html[data-theme="lapis-blue"] .uniform-item,
+html[data-theme="lapis-blue"] .check-row,
+html[data-theme="lapis-blue"] .member-picker,
+html[data-theme="lapis-crimson"] .card,
+html[data-theme="lapis-crimson"] .login-card,
+html[data-theme="lapis-crimson"] .admin-action,
+html[data-theme="lapis-crimson"] .uniform-item,
+html[data-theme="lapis-crimson"] .check-row,
+html[data-theme="lapis-crimson"] .member-picker,
+html[data-theme^="obsidian-"] .card,
+html[data-theme^="obsidian-"] .login-card,
+html[data-theme^="obsidian-"] .admin-action,
+html[data-theme^="obsidian-"] .uniform-item,
+html[data-theme^="obsidian-"] .check-row,
+html[data-theme^="obsidian-"] .member-picker{
+  background:var(--card-bg)!important;
+  border-color:color-mix(in srgb,var(--border) 76%,transparent)!important;
+  backdrop-filter:blur(22px) saturate(135%);
+  -webkit-backdrop-filter:blur(22px) saturate(135%);
+}
+html[data-theme="lapis-blue"] .stat,
+html[data-theme="lapis-blue"] .kv .item,
+html[data-theme="lapis-blue"] .table-wrap,
+html[data-theme="lapis-crimson"] .stat,
+html[data-theme="lapis-crimson"] .kv .item,
+html[data-theme="lapis-crimson"] .table-wrap,
+html[data-theme^="obsidian-"] .stat,
+html[data-theme^="obsidian-"] .kv .item,
+html[data-theme^="obsidian-"] .table-wrap{
+  background:color-mix(in srgb,var(--panel) 76%,transparent)!important;
+  backdrop-filter:blur(18px) saturate(130%);
+  -webkit-backdrop-filter:blur(18px) saturate(130%);
+}
+html[data-theme="lapis-blue"] .card.soft,
+html[data-theme="lapis-blue"] .soft,
+html[data-theme="lapis-crimson"] .card.soft,
+html[data-theme="lapis-crimson"] .soft,
+html[data-theme^="obsidian-"] .card.soft,
+html[data-theme^="obsidian-"] .soft{
+  background:color-mix(in srgb,var(--panel) 54%,transparent)!important;
+}
+html[data-theme="lapis-blue"] .settings-popover,
+html[data-theme="lapis-blue"] .modal,
+html[data-theme="lapis-crimson"] .settings-popover,
+html[data-theme="lapis-crimson"] .modal,
+html[data-theme^="obsidian-"] .settings-popover,
+html[data-theme^="obsidian-"] .modal{
+  background:color-mix(in srgb,var(--panel-solid) 88%,transparent)!important;
+  backdrop-filter:blur(28px) saturate(140%);
+  -webkit-backdrop-filter:blur(28px) saturate(140%);
+}
+html[data-theme="lapis-blue"] .field input,
+html[data-theme="lapis-blue"] .field select,
+html[data-theme="lapis-blue"] .field textarea,
+html[data-theme="lapis-blue"] .toolbar input,
+html[data-theme="lapis-blue"] .toolbar select,
+html[data-theme="lapis-crimson"] .field input,
+html[data-theme="lapis-crimson"] .field select,
+html[data-theme="lapis-crimson"] .field textarea,
+html[data-theme="lapis-crimson"] .toolbar input,
+html[data-theme="lapis-crimson"] .toolbar select,
+html[data-theme^="obsidian-"] .field input,
+html[data-theme^="obsidian-"] .field select,
+html[data-theme^="obsidian-"] .field textarea,
+html[data-theme^="obsidian-"] .toolbar input,
+html[data-theme^="obsidian-"] .toolbar select{
+  background:var(--input-bg)!important;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
