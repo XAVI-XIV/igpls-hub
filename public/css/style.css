@@ -2690,3 +2690,10 @@ body:not(.nav-topbar) .sidebar .sidebar-scroll .nav a{display:flex;visibility:vi
 .member-grid-actions button{flex:1;min-height:36px;font-size:11px}
 @media(max-width:900px){.event-wide-card{grid-template-columns:150px 56px minmax(0,1fr);gap:12px}.event-wide-actions{grid-column:3;flex-direction:row;min-width:0}.event-wide-actions button{width:auto;flex:1}.event-wide-cover{min-height:96px}.event-wide-date{width:56px}}
 @media(max-width:620px){.events-toolbar{align-items:stretch;flex-direction:column}.events-search{flex:1 1 auto;min-width:0}.event-wide-card{grid-template-columns:72px minmax(0,1fr);gap:11px;padding:10px}.event-wide-cover{grid-column:1;grid-row:1;min-height:72px}.event-wide-cover .event-cover-mark{width:38px;height:38px;border-radius:11px}.event-cover-caption{display:none}.event-wide-date{grid-column:1;grid-row:2;width:72px;min-height:58px}.event-wide-date strong{font-size:23px}.event-wide-main{grid-column:2;grid-row:1/3}.event-wide-main h3{font-size:15px}.event-wide-description{font-size:11px}.event-wide-details{font-size:10px;gap:7px}.event-wide-actions{grid-column:1/-1;flex-direction:row}.event-wide-actions button{flex:1}.members-toolbar>select{flex:1 1 130px}.member-view-toggle{margin-left:auto}}
+
+/* Tint the dashboard hero with the selected theme instead of the former fixed navy overlay. */
+.home-dashboard .home-hero{
+  background-image:linear-gradient(90deg,color-mix(in srgb,var(--bg) 96%,var(--accent)) 0%,color-mix(in srgb,var(--bg) 88%,var(--accent)) 42%,color-mix(in srgb,var(--bg) 30%,transparent) 100%),url('/images/discord-police-banner.webp');
+  background-size:cover,58% auto;
+  background-position:center,right 52%;
+}
