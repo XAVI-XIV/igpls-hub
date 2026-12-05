@@ -2336,3 +2336,104 @@ body:not(.nav-topbar) .sidebar .sidebar-scroll .nav a{display:flex;visibility:vi
  .card{padding:13px}
  .two-col{gap:10px}
 }
+
+
+/* Home dashboard — compact police operations layout */
+.home-dashboard{display:flex;flex-direction:column;gap:14px;width:100%;min-width:0}
+.home-dashboard .home-hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:128px;padding:22px 26px;margin:0;overflow:hidden;border:1px solid rgba(145,151,203,.2);border-radius:16px;background-color:#111525;background-image:linear-gradient(90deg,rgba(13,16,29,.98) 0%,rgba(13,16,29,.9) 42%,rgba(13,16,29,.24) 100%),url('/images/discord-police-banner.webp');background-repeat:no-repeat;background-size:cover,58% auto;background-position:center,right 52%;box-shadow:0 14px 36px rgba(0,0,0,.18)}
+.home-dashboard .home-hero:after{content:"";position:absolute;z-index:-1;right:0;top:0;width:58px;height:100%;opacity:.48;background:linear-gradient(115deg,#203f8c 0 33%,#d7bd34 33% 66%,#8d233f 66%);clip-path:polygon(24% 0,100% 0,100% 100%,0 100%)}
+.home-dashboard .home-hero-copy{min-width:0}
+.home-dashboard .home-hero .eyebrow{margin-bottom:8px;color:#b9a0ff;font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.home-dashboard .home-hero h1{margin:0;font-size:29px;line-height:1.08;letter-spacing:-.04em;font-weight:850}
+.home-dashboard .home-hero p{margin:8px 0 0;color:#b9bfd2;font-size:12px;line-height:1.4}
+.home-dashboard .home-role{flex:0 0 auto;align-self:flex-end;background:rgba(120,98,220,.2);border-color:rgba(171,149,255,.25);color:#d8ceff;font-size:10px;letter-spacing:.03em}
+.home-dashboard .home-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.home-dashboard .home-metric{display:flex;align-items:center;gap:11px;min-width:0;min-height:76px;padding:11px 13px;border:1px solid rgba(145,151,203,.2);border-radius:14px;background:linear-gradient(145deg,rgba(21,24,40,.96),rgba(14,17,29,.98));box-shadow:0 8px 22px rgba(0,0,0,.13)}
+.home-dashboard .home-metric-icon{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:rgba(145,108,255,.12);color:#b69aff}
+.home-dashboard .metric-status .home-metric-icon{background:rgba(49,208,151,.12);color:#52e0ad}
+.home-dashboard .metric-fines .home-metric-icon{background:rgba(240,190,69,.13);color:#f0c44f}
+.home-dashboard .home-metric-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.home-dashboard .home-metric-label{color:#b8bfd3;font-size:10px;font-weight:650;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-dashboard .home-metric-value{font-size:17px;font-weight:850;line-height:1.2;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-dashboard .home-metric-note{display:block;color:#9da5bd;font-size:10px;line-height:1.3;text-decoration:none}
+.home-dashboard a.home-metric-note:hover{color:#c6b5ff;text-decoration:underline}
+.home-dashboard .home-columns{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px;align-items:start}
+.home-dashboard .home-column{display:flex;flex-direction:column;gap:14px;min-width:0}
+.home-dashboard .home-panel{min-width:0;padding:0;overflow:hidden;border:1px solid rgba(145,151,203,.22);border-radius:16px;background:linear-gradient(145deg,rgba(20,23,39,.96),rgba(13,16,28,.98));box-shadow:0 12px 30px rgba(0,0,0,.16);backdrop-filter:blur(12px)}
+.home-dashboard .home-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:12px 17px;border-bottom:1px solid rgba(145,151,203,.17)}
+.home-dashboard .home-panel-header h2{display:flex;align-items:center;gap:9px;margin:0;font-size:14px;font-weight:800;letter-spacing:-.015em}
+.home-dashboard .home-heading-icon{display:inline-flex;align-items:center;justify-content:center;color:#b69aff}
+.home-dashboard .home-panel-header>a{flex:0 0 auto;color:#bca5ff;font-size:10px;font-weight:750;text-decoration:none;white-space:nowrap}
+.home-dashboard .home-panel-header>a:hover{color:#ded3ff}
+.home-dashboard .home-panel-body{padding:0 17px}
+.home-dashboard .home-license-list,.home-dashboard .home-upcoming-list{display:flex;flex-direction:column}
+.home-dashboard .home-license-row,.home-dashboard .home-event-row{display:flex;align-items:center;gap:10px;min-height:45px;padding:8px 2px;border-bottom:1px solid rgba(145,151,203,.14)}
+.home-dashboard .home-license-row:last-child,.home-dashboard .home-event-row:last-child{border-bottom:0}
+.home-dashboard .home-row-icon{display:flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:rgba(145,108,255,.12);color:#b8a0ff}
+.home-dashboard .home-row-copy{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.home-dashboard .home-row-copy strong{font-size:11px;font-weight:750;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.home-dashboard .home-row-copy>span{font-size:10px;color:#9da5bd;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.home-dashboard .home-license-row .pill,.home-dashboard .home-event-row .pill{flex:0 0 auto;font-size:9px;padding:4px 8px}
+.home-dashboard .home-events-panel{min-height:184px}
+.home-dashboard .home-empty{padding:20px 0;color:#9da5bd;font-size:11px;text-align:center}
+.home-dashboard .home-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:124px;color:#9da5bd;text-align:center}
+.home-dashboard .home-empty-state>span{display:flex;color:#929cc0}
+.home-dashboard .home-empty-state p{margin:0;font-size:11px;line-height:1.4}
+.home-dashboard .home-news-list{padding-top:2px;padding-bottom:4px}
+.home-dashboard .home-news-row{padding:11px 0 10px;border-bottom:1px solid rgba(145,151,203,.14)}
+.home-dashboard .home-news-row:last-child{border-bottom:0}
+.home-dashboard .home-news-top{display:flex;align-items:center;gap:9px;min-width:0}
+.home-dashboard .home-news-top .pill{flex:0 0 auto;font-size:9px;padding:4px 8px}
+.home-dashboard .home-news-top strong{min-width:0;flex:1;font-size:11px;line-height:1.35;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-dashboard .home-news-date{flex:0 0 auto;color:#929bb4;font-size:9px;white-space:nowrap}
+.home-dashboard .home-news-row p{margin:7px 0 0;color:#aab1c7;font-size:10px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-dashboard .home-discord-banner{display:block;width:100%;min-width:0;aspect-ratio:5.4/1;overflow:hidden;border:1px solid rgba(112,151,210,.26);border-radius:15px;background:#0b1730;text-decoration:none;box-shadow:0 10px 26px rgba(0,0,0,.15);transition:border-color .18s ease,transform .18s ease}
+.home-dashboard .home-discord-banner:hover{border-color:rgba(154,133,255,.62);transform:translateY(-1px)}
+.home-dashboard .home-discord-banner:focus-visible{outline:3px solid #a78bfa;outline-offset:3px}
+.home-dashboard .home-discord-art{display:block;width:100%;height:100%;object-fit:cover;object-position:center 52%}
+.home-dashboard .home-quick-panel .home-panel-header{border-bottom:0;padding-bottom:8px}
+.home-dashboard .home-quick-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:0 12px 12px}
+.home-dashboard .home-quick-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:72px;padding:8px 4px;border:1px solid rgba(145,151,203,.15);border-radius:11px;background:rgba(145,151,203,.045);color:#d2d7e8;text-decoration:none;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.home-dashboard .home-quick-link>span{display:flex;color:#b9b0ee}
+.home-dashboard .home-quick-link strong{font-size:10px;font-weight:700;line-height:1.2;text-align:center}
+.home-dashboard .home-quick-link:hover{transform:translateY(-1px);border-color:rgba(171,149,255,.38);background:rgba(145,108,255,.1);color:#fff}
+.home-dashboard .home-quick-link.disabled{opacity:.45;pointer-events:none}
+.home-dashboard .home-leave{margin-top:0!important;padding:14px 16px;border-color:rgba(145,151,203,.22);border-radius:14px}
+.home-dashboard .home-leave .section-title{margin:0 0 10px}
+.home-dashboard .home-leave .kv .item{padding:9px}
+@media(max-width:1450px){
+ .home-dashboard .home-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-dashboard .home-metric{min-height:70px}
+}
+@media(max-width:1120px){
+ .home-dashboard .home-columns{grid-template-columns:minmax(0,1fr)}
+ .home-dashboard .home-quick-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .home-dashboard .home-discord-banner{aspect-ratio:6/1}
+}
+@media(max-width:760px){
+ .home-dashboard{gap:11px}
+ .home-dashboard .home-hero{min-height:112px;padding:18px 19px;background-size:cover,78% auto}
+ .home-dashboard .home-hero h1{font-size:24px}
+ .home-dashboard .home-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .home-dashboard .home-metric{min-height:66px;padding:9px 10px;gap:9px}
+ .home-dashboard .home-metric-icon{flex-basis:36px;width:36px;height:36px}
+ .home-dashboard .home-metric-value{font-size:15px}
+ .home-dashboard .home-columns{gap:11px}
+ .home-dashboard .home-column{gap:11px}
+ .home-dashboard .home-panel-header{padding:11px 13px}
+ .home-dashboard .home-panel-body{padding-left:13px;padding-right:13px}
+ .home-dashboard .home-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-dashboard .home-discord-banner{aspect-ratio:3.5/1}
+}
+@media(max-width:480px){
+ .home-dashboard .home-hero{align-items:flex-start;min-height:104px;padding:15px}
+ .home-dashboard .home-hero h1{font-size:21px}
+ .home-dashboard .home-hero p{font-size:10px}
+ .home-dashboard .home-role{font-size:8px;padding:4px 6px}
+ .home-dashboard .home-metric-label{font-size:9px}
+ .home-dashboard .home-metric-note{font-size:9px}
+ .home-dashboard .home-panel-header h2{font-size:12px}
+ .home-dashboard .home-panel-header>a{font-size:9px}
+ .home-dashboard .home-news-date{display:none}
+ .home-dashboard .home-discord-banner{aspect-ratio:3/1}
+}
