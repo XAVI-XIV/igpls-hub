@@ -10,21 +10,30 @@
   const user=await bootApp('Disciplinar');
   if(!user)return;
   const memberId=user.member?.id||user.member_id;
-  let warnings=[],fines=[];
+  const isStaff=roleCan(user,'COMMAND','HUB_ADMIN');
+  let warnings=[],fines=[],members=[];
   async function load(){
     setContent('<div class="card"><p class="muted">Se încarcă istoricul disciplinar…</p></div>');
     try{
       if(DEMO){
-        warnings=[{id:'demo-fw',level:1,status:'ACTIVE',reason:'Exemplu demo',issued_at:new Date().toISOString()}];
-        fines=[{id:'demo-fine',amount:500,status:'UNPAID',reason:'Exemplu demo',issued_at:new Date().toISOString(),paid_at:null}];
+        warnings=[{id:'demo-fw',member_id:memberId,level:1,status:'ACTIVE',reason:'Exemplu demo',issued_at:new Date().toISOString()}];
+        fines=[{id:'demo-fine',member_id:memberId,amount:500,status:'UNPAID',reason:'Exemplu demo',issued_at:new Date().toISOString(),paid_at:null}];
+        members=[user.member].filter(Boolean);
+      }else if(isStaff){
+        const [warningResult,fineResult,memberResult]=await Promise.all([
+          supabase.from('faction_warnings').select('id,member_id,level,status,reason,issued_at').order('issued_at',{ascending:false}),
+          supabase.from('fines').select('id,member_id,amount,status,reason,issued_at,paid_at').order('issued_at',{ascending:false}),
+          supabase.from('members').select('id,full_name,csg,callsign,status')
+        ]);
+        for(const result of [warningResult,fineResult,memberResult])if(result.error)throw result.error;
+        warnings=warningResult.data||[];fines=fineResult.data||[];members=memberResult.data||[];
       }else{
         const results=await Promise.all([
-          supabase.from('faction_warnings').select('id,level,status,reason,issued_at').eq('member_id',memberId).order('issued_at',{ascending:false}),
-          supabase.from('fines').select('id,amount,status,reason,issued_at,paid_at').eq('member_id',memberId).order('issued_at',{ascending:false})
+          supabase.from('faction_warnings').select('id,member_id,level,status,reason,issued_at').eq('member_id',memberId).order('issued_at',{ascending:false}),
+          supabase.from('fines').select('id,member_id,amount,status,reason,issued_at,paid_at').eq('member_id',memberId).order('issued_at',{ascending:false})
         ]);
         for(const result of results)if(result.error)throw result.error;
-        warnings=results[0].data||[];
-        fines=results[1].data||[];
+        warnings=results[0].data||[];fines=results[1].data||[];
       }
       render();
     }catch(error){
@@ -33,6 +42,7 @@
     }
   }
   function render(){
+    if(isStaff){renderAdmin();return}
     const active=warnings.filter(x=>String(x.status||'').toUpperCase()==='ACTIVE');
     const unpaid=fines.filter(x=>String(x.status||'').toUpperCase()==='UNPAID');
     const fineTotal=unpaid.reduce((sum,x)=>sum+Number(x.amount||0),0);
@@ -44,6 +54,38 @@
       '<div class="section-title"><h2>Amenzi</h2><span class="muted">'+fines.length+' înregistrări</span></div><div class="card table-wrap"><table class="table"><thead><tr><th>Sumă</th><th>Status</th><th>Motiv</th><th>Emisă</th><th>Achitată</th></tr></thead><tbody>'+(fineHtml||'<tr><td colspan="5"><div class="empty">Nu există amenzi.</div></td></tr>')+'</tbody></table></div>');
     const tab=new URLSearchParams(location.search).get('tab');
     if(tab==='fines')document.querySelector('.section-title:nth-of-type(2)')?.scrollIntoView({block:'start'});
+  }
+  function renderAdmin(){
+    const active=warnings.filter(x=>String(x.status||'').toUpperCase()==='ACTIVE');
+    const unpaid=fines.filter(x=>String(x.status||'').toUpperCase()==='UNPAID');
+    const unpaidTotal=unpaid.reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const memberMap=new Map(members.map(m=>[m.id,m]));
+    const all=[
+      ...warnings.map(x=>({...x,recordType:'warning',sortDate:x.issued_at||''})),
+      ...fines.map(x=>({...x,recordType:'fine',sortDate:x.issued_at||''}))
+    ].sort((a,b)=>String(b.sortDate).localeCompare(String(a.sortDate)));
+    const query=(document.getElementById('disciplineSearch')?.value||'').trim().toLocaleLowerCase('ro');
+    const type=document.getElementById('disciplineType')?.value||'all';
+    const filtered=all.filter(x=>{
+      if(type!=='all'&&x.recordType!==type)return false;
+      const m=memberMap.get(x.member_id)||{};
+      const text=[m.full_name,m.csg,m.callsign,x.reason,x.status,x.level,x.amount].join(' ').toLocaleLowerCase('ro');
+      return !query||text.includes(query);
+    });
+    const rows=filtered.map(x=>{
+      const m=memberMap.get(x.member_id)||{};
+      const name=m.full_name||'Membru necunoscut',identity='CSG '+(m.csg||'—')+(m.callsign?' · '+m.callsign:'');
+      const isFine=x.recordType==='fine';
+      const record=isFine?'Amendă · $'+Number(x.amount||0).toLocaleString('ro-RO'):'Faction Warn · FW '+(x.level??'—');
+      const status=String(x.status||'—'),statusClass=status.toUpperCase()==='ACTIVE'?'warn':status.toUpperCase()==='UNPAID'?'danger':'success';
+      return '<tr><td><span class="pill '+(isFine?'danger':'warn')+'">'+(isFine?'AMENDĂ':'FW')+'</span><div class="muted">'+record+'</div></td><td><strong>'+esc(name)+'</strong><div class="muted">'+esc(identity)+'</div></td><td><span class="pill '+statusClass+'">'+esc(status)+'</span></td><td>'+esc(x.reason||'—')+'</td><td>'+fmtDateTime(x.issued_at)+'</td><td>'+(isFine?fmtDateTime(x.paid_at):'—')+'</td></tr>';
+    }).join('');
+    setContent('<div class="hero"><div><div class="eyebrow">Administrație · Personal</div><h1>Registru disciplinar</h1><p>Vizualizare centralizată a amenzilor și Faction Warns pentru personal.</p></div><span class="pill info">'+all.length+' înregistrări</span></div>'+
+      '<div class="grid stats"><div class="card stat"><div class="label">Faction Warns active</div><div class="value">'+active.length+'</div></div><div class="card stat"><div class="label">Amenzi neachitate</div><div class="value">'+unpaid.length+'</div></div><div class="card stat"><div class="label">Total neachitat</div><div class="value">$'+unpaidTotal.toLocaleString('ro-RO')+'</div></div></div>'+
+      '<div class="card"><div class="toolbar"><input id="disciplineSearch" type="search" placeholder="Caută membru, CSG, callsign sau motiv..." value="'+esc(query)+'"><select id="disciplineType"><option value="all" '+(type==='all'?'selected':'')+'>Toate înregistrările</option><option value="warning" '+(type==='warning'?'selected':'')+'>Faction Warns</option><option value="fine" '+(type==='fine'?'selected':'')+'>Amenzi</option></select><button class="ghost" id="disciplineReload" type="button">Reîncarcă</button></div><div class="muted" style="margin:10px 0 14px">'+filtered.length+' rezultate</div><div class="table-wrap"><table class="table"><thead><tr><th>Înregistrare</th><th>Membru</th><th>Status</th><th>Motiv</th><th>Emisă</th><th>Achitată</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6"><div class="empty">Nu există înregistrări pentru filtrele selectate.</div></td></tr>')+'</tbody></table></div></div>');
+    document.getElementById('disciplineSearch')?.addEventListener('input',()=>{const q=document.getElementById('disciplineSearch').value;renderAdmin();const next=document.getElementById('disciplineSearch');next?.focus();next?.setSelectionRange(q.length,q.length)});
+    document.getElementById('disciplineType')?.addEventListener('change',renderAdmin);
+    document.getElementById('disciplineReload')?.addEventListener('click',load);
   }
   await load();
 })();
