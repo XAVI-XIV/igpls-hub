@@ -3268,3 +3268,99 @@ body.nav-topbar .top-nav-controls #logout:focus-visible{
     border-radius:9px!important;
   }
 }
+
+
+/* Aligned account controls and real logout icon */
+body.nav-topbar .top-nav-controls{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:8px!important;
+  height:40px!important;
+  min-height:40px!important;
+  box-sizing:border-box!important;
+}
+body.nav-topbar .top-nav-controls>a,
+body.nav-topbar .top-nav-controls>button{
+  box-sizing:border-box!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:center!important;
+  vertical-align:middle!important;
+  position:relative!important;
+  top:auto!important;
+  transform:none!important;
+  margin:0!important;
+  height:38px!important;
+  min-height:38px!important;
+  line-height:1!important;
+  padding:0!important;
+  border-radius:10px!important;
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
+body.nav-topbar .top-nav-controls>a[href="notifications.html"],
+body.nav-topbar .top-nav-controls>#settingsToggle,
+body.nav-topbar .top-nav-controls>#logout{
+  width:38px!important;
+  min-width:38px!important;
+  max-width:38px!important;
+  padding:0!important;
+}
+body.nav-topbar .top-nav-controls>a[href="notifications.html"] .icon,
+body.nav-topbar .top-nav-controls>#settingsToggle .icon,
+body.nav-topbar .top-nav-controls>#logout .icon{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:18px!important;
+  height:18px!important;
+  margin:0!important;
+  flex:0 0 18px!important;
+}
+body.nav-topbar .top-nav-controls>#settingsToggle>span:not(.icon),
+body.nav-topbar .top-nav-controls>#logout .logout-label,
+body.nav-topbar .top-nav-controls>#settingsToggle .settings-shortcut{
+  display:none!important;
+}
+body.nav-topbar .top-nav-controls>a[href="profile.html"]{
+  height:38px!important;
+  min-width:42px!important;
+  padding:0 12px!important;
+  border-radius:10px!important;
+  font-size:12px!important;
+  font-weight:600!important;
+}
+body.nav-topbar .top-nav-controls>#logout{
+  color:var(--text)!important;
+  border:1px solid rgba(220,105,105,.24)!important;
+  background:rgba(160,55,55,.10)!important;
+  box-shadow:none!important;
+}
+body.nav-topbar .top-nav-controls>#logout::before,
+body.nav-topbar .top-nav-controls>#logout::after{content:none!important;display:none!important}
+body.nav-topbar .top-nav-controls>#logout:hover{
+  color:#fff!important;
+  border-color:rgba(230,110,110,.48)!important;
+  background:rgba(180,55,55,.22)!important;
+}
+body.nav-topbar .top-nav-controls>a[href="notifications.html"]:hover,
+body.nav-topbar .top-nav-controls>#settingsToggle:hover,
+body.nav-topbar .top-nav-controls>a[href="profile.html"]:hover{
+  background:var(--panel-hover,rgba(160,180,200,.12))!important;
+}
+body.nav-topbar .top-nav-controls>a:focus-visible,
+body.nav-topbar .top-nav-controls>button:focus-visible{
+  outline:2px solid var(--accent,#8da9c5)!important;
+  outline-offset:2px!important;
+}
+@media(max-width:1150px){
+  body.nav-topbar .top-nav-controls{gap:6px!important;height:36px!important;min-height:36px!important}
+  body.nav-topbar .top-nav-controls>a,
+  body.nav-topbar .top-nav-controls>button{height:34px!important;min-height:34px!important;border-radius:9px!important}
+  body.nav-topbar .top-nav-controls>a[href="notifications.html"],
+  body.nav-topbar .top-nav-controls>#settingsToggle,
+  body.nav-topbar .top-nav-controls>#logout{width:34px!important;min-width:34px!important;max-width:34px!important}
+  body.nav-topbar .top-nav-controls>a[href="profile.html"]{min-width:38px!important;padding:0 9px!important}
+}
