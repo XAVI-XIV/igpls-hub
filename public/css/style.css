@@ -4083,3 +4083,59 @@ body.nav-topbar .top-nav-links .admin-menu-toggle.nav-hover-expanded .nav-label{
 .bonus-empty{padding:36px 16px;text-align:center}
 @media(max-width:850px){.bonus-hero{align-items:flex-start;flex-direction:column;padding:22px}.bonus-hero-actions{width:100%;justify-content:flex-start}.bonus-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.bonus-ledger-head,.bonus-toolbar{padding-left:18px;padding-right:18px}}
 @media(max-width:560px){.bonus-hero-actions{display:grid;grid-template-columns:1fr 1fr}.bonus-hero-actions button{width:100%;padding:0 10px}.bonus-stats{grid-template-columns:minmax(0,1fr)!important}.bonus-stat{padding:17px 18px!important}.bonus-ledger-head{align-items:flex-start}.bonus-toolbar{align-items:stretch;flex-direction:column}.bonus-search{width:100%}.bonus-toolbar-hint{white-space:normal}.bonus-table{min-width:590px}}
+
+
+/* My Profile — complete layout replacement. Scoped to prevent global hero/card/grid rules from interfering. */
+.profile-redesign,.profile-redesign *{box-sizing:border-box}
+.profile-redesign{width:100%;max-width:100%;min-width:0;display:grid;gap:18px;color:var(--text)}
+.profile-redesign .pr-identity{min-width:0;padding:24px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(115deg,rgba(180,45,75,.09),transparent 52%),var(--panel);box-shadow:var(--shadow);overflow:hidden}
+.profile-redesign .pr-identity-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px;min-width:0}
+.profile-redesign .pr-kicker{display:block;color:var(--accent);font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase;margin-bottom:7px}
+.profile-redesign .pr-identity h1{font-size:clamp(25px,2.4vw,34px);line-height:1.1;letter-spacing:-.04em;margin:0}
+.profile-redesign .pr-identity-top p{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.profile-redesign .pr-identity-status{flex:0 0 auto;padding-top:4px}
+.profile-redesign .pr-person{display:flex;align-items:center;gap:18px;padding:18px;border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025);min-width:0}
+.profile-redesign .pr-photo-wrap{position:relative;width:76px;height:76px;flex:0 0 76px;border-radius:15px;overflow:hidden;border:1px solid var(--border);background:var(--panel2);display:grid;place-items:center}
+.profile-redesign .pr-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.profile-redesign .pr-photo-fallback{font-size:22px;font-weight:900;letter-spacing:.05em;color:var(--accent)}
+.profile-redesign .pr-person-main{flex:1;min-width:0}
+.profile-redesign .pr-person-main h2{margin:0;font-size:23px;line-height:1.2;font-weight:850;letter-spacing:-.035em;overflow-wrap:anywhere}
+.profile-redesign .pr-person-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:8px;color:var(--muted);font-size:11px}
+.profile-redesign .pr-person-meta i{width:3px;height:3px;border-radius:50%;background:var(--accent);opacity:.8}
+.profile-redesign .pr-photo-button{margin-top:13px!important;padding:8px 12px!important;font-size:11px}
+.profile-redesign .pr-person-mark{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto;padding-left:14px;border-left:1px solid var(--border)}
+.profile-redesign .pr-person-mark span{font-size:9px;letter-spacing:.14em;color:var(--muted);font-weight:800}
+.profile-redesign .pr-person-mark strong{font-size:21px;letter-spacing:.04em}
+.profile-redesign .pr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:100%;min-width:0}
+.profile-redesign .pr-stat{position:relative;display:flex;flex-direction:column;gap:7px;padding:17px 19px;min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
+.profile-redesign .pr-stat:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;background:var(--accent);opacity:.75}
+.profile-redesign .pr-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.13em;font-weight:850;color:var(--muted)}
+.profile-redesign .pr-stat strong{font-size:clamp(17px,1.55vw,24px);line-height:1.2;font-weight:850;letter-spacing:-.03em;overflow-wrap:anywhere}
+.profile-redesign .pr-stat small{font-size:10px;color:var(--muted)}
+.profile-redesign .pr-main-grid,.profile-redesign .pr-activity-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px;align-items:stretch;min-width:0}
+.profile-redesign .pr-panel{padding:21px;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+.profile-redesign .pr-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 17px;min-width:0}
+.profile-redesign .pr-panel-head h2{font-size:17px;line-height:1.2;margin:0;font-weight:800;letter-spacing:-.02em}
+.profile-redesign .pr-panel-head .pr-kicker{margin-bottom:5px}
+.profile-redesign .pr-panel-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.025);color:var(--accent);font-size:16px}
+.profile-redesign .pr-count{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border:1px solid var(--border);border-radius:9px;background:rgba(255,255,255,.025);font-size:12px;font-weight:850;color:var(--muted)}
+.profile-redesign .pr-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.profile-redesign .pr-field{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;min-height:62px;padding:11px 13px;border:1px solid var(--border);border-radius:11px;background:rgba(255,255,255,.018)}
+.profile-redesign .pr-field span{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.profile-redesign .pr-field strong{font-size:12px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.profile-redesign .pr-leave{margin-top:14px;padding:14px;border:1px solid color-mix(in srgb,var(--warn) 20%,var(--border));border-radius:12px;background:color-mix(in srgb,var(--warn) 4%,transparent)}
+.profile-redesign .pr-leave-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:12px}
+.profile-redesign .pr-list{display:flex;flex-direction:column;min-width:0}
+.profile-redesign .pr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;min-width:0;border-bottom:1px solid var(--border)}
+.profile-redesign .pr-row:first-child{padding-top:2px}
+.profile-redesign .pr-row:last-child{border-bottom:0;padding-bottom:2px}
+.profile-redesign .pr-row-main{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.profile-redesign .pr-row-main strong{font-size:12px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}
+.profile-redesign .pr-row-main small{font-size:10px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.profile-redesign .pr-row>.pill{flex:0 0 auto;white-space:nowrap}
+.profile-redesign .pr-empty{padding:24px 12px;text-align:center;border:1px dashed var(--border);border-radius:11px;color:var(--muted);font-size:11px;line-height:1.6}
+.profile-redesign .pr-requests{width:100%}
+.profile-redesign .pr-requests .pr-row{padding:15px 0}
+.profile-redesign .pr-requests .pr-row:first-child{padding-top:0}
+@media(max-width:1050px){.profile-redesign .pr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-redesign .pr-main-grid,.profile-redesign .pr-activity-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.profile-redesign{gap:13px}.profile-redesign .pr-identity{padding:16px}.profile-redesign .pr-person{align-items:flex-start;gap:12px;padding:13px;flex-wrap:wrap}.profile-redesign .pr-photo-wrap{width:60px;height:60px;flex-basis:60px}.profile-redesign .pr-person-main{flex-basis:calc(100% - 76px)}.profile-redesign .pr-person-main h2{font-size:19px}.profile-redesign .pr-person-mark{margin-left:72px;padding-left:0;border-left:0;align-items:flex-start}.profile-redesign .pr-identity-top{margin-bottom:14px}.profile-redesign .pr-identity-top p{max-width:250px}.profile-redesign .pr-stats{grid-template-columns:minmax(0,1fr)}.profile-redesign .pr-stat{padding:15px 17px}.profile-redesign .pr-panel{padding:16px}.profile-redesign .pr-fields{grid-template-columns:minmax(0,1fr)}.profile-redesign .pr-row{align-items:flex-start}.profile-redesign .pr-row>.pill{font-size:9px}}
