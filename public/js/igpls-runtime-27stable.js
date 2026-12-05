@@ -14,7 +14,7 @@ function igplsParticleRender(layer){
     layer.innerHTML='<span class="igpls-particle-drift igpls-particle-drift--a"></span><span class="igpls-particle-drift igpls-particle-drift--b"></span>';
   }
 }
-function igplsSetSnow(enabled){try{localStorage.setItem(IGPLS_SNOW_KEY,enabled?'1':'0')}catch{};const layer=document.querySelector(':scope > .igpls-theme-particles');if(layer)igplsParticleRender(layer);return Boolean(enabled)}
+function igplsSetSnow(enabled){try{localStorage.setItem(IGPLS_SNOW_KEY,enabled?'1':'0')}catch{};const layer=document.body?.querySelector(':scope > .igpls-theme-particles');if(layer)igplsParticleRender(layer);return Boolean(enabled)}
 const IGPLS_THEMES=['ume','winter','catacomb','lapis-blue','lapis-crimson','obsidian-blue','obsidian-red','obsidian-magenta'];
 function igplsParticleThemeNow(){const t=document.documentElement.dataset.theme;return IGPLS_THEMES.includes(t)?t:'winter'}
 function igplsParticleEnsureLayer(){
