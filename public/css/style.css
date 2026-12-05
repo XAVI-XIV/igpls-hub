@@ -4579,3 +4579,56 @@ body.igpls-page-leaving .app-shell #pageContent{
 @media(max-width:900px){.csg-control-deck{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.csg-control-actions{grid-column:1/-1}.csg-control-actions button{flex:1}}
 @media(max-width:650px){.csg-page-hero{grid-template-columns:1fr;gap:20px;padding:23px 20px}.csg-hero-metric{display:grid;grid-template-columns:auto 1fr;column-gap:13px;align-items:center;padding:14px}.csg-hero-metric strong{grid-row:span 2;font-size:34px}.csg-hero-metric>span,.csg-hero-metric small{margin:0}.csg-hero-meter{grid-column:1/-1;margin-top:12px}.csg-inventory-panel{padding:16px}.csg-panel-heading{align-items:flex-start}.csg-panel-heading h2{font-size:20px}.csg-panel-heading p{max-width:220px;line-height:1.5}.csg-result-count{flex-direction:column;gap:2px;padding:9px}.csg-control-deck{grid-template-columns:1fr;padding:11px}.csg-control-actions{grid-column:auto}.csg-grid-caption{margin-top:18px;font-size:8px}.csg-number-grid{grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:7px}.csg-number{min-height:42px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.csg-number{transition:none}.csg-number:hover{transform:none}}
+
+
+
+/* Universal monochrome banner artwork; active theme supplies the accent */
+.home-dashboard .home-hero{
+  background-color:color-mix(in srgb,var(--bg) 82%,var(--accent) 18%)!important;
+  background-blend-mode:normal,luminosity!important;
+  background-image:linear-gradient(90deg,
+    color-mix(in srgb,var(--bg) 97%,var(--accent)) 0%,
+    color-mix(in srgb,var(--bg) 90%,var(--accent)) 42%,
+    color-mix(in srgb,var(--bg) 38%,transparent) 100%),
+    url('/images/discord-police-banner.webp')!important;
+  border-color:var(--page-accent-line)!important;
+}
+.home-dashboard .home-hero:after{
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--accent) 22%,var(--bg)),
+    color-mix(in srgb,var(--accent) 8%,var(--bg)))!important;
+  opacity:.7!important;
+}
+.home-dashboard .home-hero .eyebrow{color:var(--accent)!important}
+.home-dashboard .home-hero p{color:var(--muted)!important}
+.home-dashboard .home-role{
+  background:var(--page-accent-soft)!important;
+  border-color:var(--page-accent-line)!important;
+  color:var(--accent)!important;
+}
+.home-dashboard .home-discord-banner{
+  background:color-mix(in srgb,var(--bg) 82%,var(--accent) 18%)!important;
+  border-color:var(--page-accent-line)!important;
+}
+.home-dashboard .home-discord-banner:hover{border-color:var(--accent)!important}
+.home-dashboard .home-discord-art{
+  filter:grayscale(1) saturate(0) brightness(.76) contrast(.92)!important;
+}
+.home-dashboard .home-discord-banner:before{
+  background:linear-gradient(90deg,
+    color-mix(in srgb,var(--bg) 97%,var(--accent)) 0%,
+    color-mix(in srgb,var(--bg) 88%,var(--accent)) 42%,
+    color-mix(in srgb,var(--bg) 28%,transparent) 100%)!important;
+}
+.home-dashboard .home-discord-copy .eyebrow{color:var(--accent)!important}
+.home-dashboard .home-discord-copy>strong{color:var(--text)!important}
+.home-dashboard .home-discord-copy small{color:var(--muted)!important}
+.home-dashboard .home-discord-button{
+  border-color:var(--page-accent-line)!important;
+  background:color-mix(in srgb,var(--bg) 72%,var(--accent) 28%)!important;
+  color:var(--text)!important;
+}
+.home-dashboard .home-discord-banner:hover .home-discord-button{
+  background:var(--page-accent-soft)!important;
+  border-color:var(--accent)!important;
+}
