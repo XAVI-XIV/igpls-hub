@@ -200,3 +200,37 @@
   .login-page .camera-watermark-sub{font-size:6px}
 }
 @media(prefers-reduced-motion:reduce){.login-page::after{animation:none!important}}
+
+/* CRT correction: keep the sign-in background dark and make scanlines a
+   separate dark-only overlay. The previous screen blend washed the page out,
+   and the animated ::after sweep replaced the scanline texture. */
+.login-page::before{
+  background:
+    linear-gradient(rgba(0,0,0,.20),rgba(0,0,0,.20)),
+    radial-gradient(ellipse at 16% 18%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 36%),
+    radial-gradient(ellipse at 82% 78%,color-mix(in srgb,var(--accent2) 5%,transparent),transparent 34%),
+    linear-gradient(125deg,rgba(0,0,0,.10),rgba(0,0,0,.22))!important;
+  opacity:1!important;
+  mix-blend-mode:normal!important;
+}
+.login-page::after{
+  content:""!important;
+  position:fixed!important;
+  inset:0!important;
+  z-index:1!important;
+  pointer-events:none!important;
+  background:repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,.48) 0px,
+    rgba(0,0,0,.48) 1px,
+    rgba(0,0,0,0) 1px,
+    rgba(0,0,0,0) 3px
+  )!important;
+  background-size:100% 3px!important;
+  opacity:.82!important;
+  mix-blend-mode:multiply!important;
+  animation:none!important;
+}
+.login-page .login-shell{z-index:2!important}
+.login-page .login-camera-watermark{z-index:5!important}
+@media(prefers-reduced-motion:reduce){.login-page::after{animation:none!important}}
