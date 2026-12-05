@@ -490,6 +490,8 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
     navigationMode=mode==='topbar'?'topbar':'sidebar';
     document.body.classList.toggle('nav-topbar',navigationMode==='topbar');
     if(navigationMode==='topbar'){
+      // Reattach navigation each time: sidebar mode moves this node out of topNavLinks.
+      topNavLinks.append(sidebarScroll);
       topbar.style.display='none';
       originalTopActions.forEach(el=>topNavControls.append(el));
       topNavControls.append(settingsToggle,logoutButton,settingsPopover);
