@@ -3911,3 +3911,38 @@ html[data-theme="lapis-crimson"] ::selection{background:rgba(184,50,70,.30);colo
 @media(max-width:1250px){.document-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.document-card-grid{grid-template-columns:1fr;row-gap:12px}.document-card-cover{height:38px}.document-card-content{padding:12px 13px}.document-card-content>strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.document-card,.document-card-cover img,.document-card-footer .document-wide-arrow{transition:none!important}}
+
+/* Native Veronica Vestiar module */
+.vestiar-admin-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;margin-bottom:16px;border:1px solid var(--page-accent-line);border-radius:16px;background:linear-gradient(110deg,var(--page-accent-soft),var(--page-surface) 60%)}
+.vestiar-admin-intro h2{margin:5px 0;font-size:22px}.vestiar-admin-intro p{margin:0;color:var(--muted);font-size:12px}
+.vestiar-hero{margin-bottom:18px!important}.vestiar-hero-mark{display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--page-accent-line);border-radius:16px;background:var(--page-accent-soft);color:var(--accent);font-size:25px}
+.vestiar-page{display:flex;flex-direction:column;gap:16px}
+.vestiar-rank-banner{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:18px;padding:20px 24px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(105deg,var(--page-accent-soft),var(--page-surface) 42%);box-shadow:var(--shadow)}
+.vestiar-rank-emblem{display:flex;flex-direction:column;align-items:center;justify-content:center;width:62px;height:62px;border:1px solid var(--page-accent-line);border-radius:16px;background:var(--panel);color:var(--accent);font-size:20px;font-weight:900;letter-spacing:-.05em}
+.vestiar-rank-emblem small{font-size:9px;letter-spacing:.2em}
+.vestiar-rank-copy h2{margin:3px 0 7px;font-size:22px;letter-spacing:-.03em}.vestiar-kicker{font-size:9px;font-weight:850;letter-spacing:.15em;color:var(--accent)}
+.vestiar-level-track{height:4px;max-width:260px;margin:0 0 6px;border-radius:20px;background:var(--border);overflow:hidden}.vestiar-level-track span{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+.vestiar-rank-copy>small{font-size:11px;color:var(--muted)}.vestiar-rank-copy>small i{font-style:normal;opacity:.65}
+.vestiar-rank-stat{display:flex;align-items:center;gap:12px;padding-left:22px;border-left:1px solid var(--border)}.vestiar-rank-stat strong{font-size:30px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}.vestiar-rank-stat span{font-size:11px;line-height:1.45;color:var(--muted)}
+.vestiar-content-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:16px;align-items:start}
+.vestiar-equipment-card,.vestiar-uniform-card{min-width:0;padding:20px;border:1px solid var(--border);border-radius:17px;background:var(--page-surface);box-shadow:var(--shadow)}
+.vestiar-section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:15px;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.vestiar-section-head h2{margin:4px 0 0;font-size:17px;letter-spacing:-.02em}.vestiar-secure-mark{font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.vestiar-equipment-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vestiar-access-block{min-width:0;padding:15px;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.vestiar-block-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}.vestiar-block-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--page-accent-soft);border:1px solid var(--page-accent-line);color:var(--accent);font-size:11px;font-weight:900}
+.vestiar-block-heading h3{margin:0;font-size:13px}.vestiar-block-heading small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.vestiar-access-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px}.vestiar-access-list li{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.45;color:var(--text)}
+.vestiar-item-index{flex:0 0 20px;font:10px ui-monospace,monospace;color:var(--accent);opacity:.85;padding-top:2px}
+.vestiar-empty-line{padding:10px;border:1px dashed var(--border);border-radius:9px;color:var(--muted);font-size:11px}
+.vestiar-count-pill{display:grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border:1px solid var(--border);border-radius:9px;background:var(--panel);font-size:11px;font-weight:800}
+.vestiar-uniform-list{display:flex;flex-direction:column;gap:9px}.vestiar-uniform-tile{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel);transition:border-color .18s,background .18s}
+.vestiar-uniform-tile:hover{border-color:var(--page-accent-line);background:var(--page-accent-soft)}
+.vestiar-uniform-number{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--page-accent-soft);color:var(--accent);font:11px ui-monospace,monospace}
+.vestiar-uniform-info{min-width:0;display:flex;flex-direction:column;gap:5px}.vestiar-uniform-info strong{font-size:12px;overflow-wrap:anywhere}.vestiar-uniform-info span{font:9px ui-monospace,monospace;color:var(--muted);letter-spacing:.04em}.vestiar-uniform-info b{color:var(--text);font-weight:700}
+.vestiar-uniform-status{font-size:8px;font-weight:850;letter-spacing:.08em;color:var(--accent)}
+.vestiar-uniform-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 14px;border:1px dashed var(--border);border-radius:12px}.vestiar-empty-symbol{display:grid;place-items:center;width:40px;height:40px;margin-bottom:10px;border-radius:12px;background:var(--page-accent-soft);color:var(--accent);font-size:23px}
+.vestiar-uniform-empty strong{font-size:12px}.vestiar-uniform-empty p{max-width:220px;margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.vestiar-card-foot{display:flex;justify-content:space-between;gap:12px;padding-top:13px;margin-top:15px;border-top:1px solid var(--border);color:var(--muted);font-size:9px;letter-spacing:.04em}
+@media(max-width:1050px){.vestiar-content-grid{grid-template-columns:1fr}.vestiar-equipment-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.vestiar-rank-banner{grid-template-columns:48px minmax(0,1fr);padding:16px;gap:12px}.vestiar-rank-emblem{width:48px;height:48px;border-radius:13px;font-size:17px}.vestiar-rank-copy h2{font-size:18px}.vestiar-rank-stat{grid-column:1/-1;border-left:0;border-top:1px solid var(--border);padding:12px 0 0}.vestiar-equipment-card,.vestiar-uniform-card{padding:14px}.vestiar-equipment-grid{grid-template-columns:1fr}.vestiar-admin-intro{align-items:flex-start;flex-direction:column}.vestiar-card-foot{flex-direction:column;gap:5px}}
