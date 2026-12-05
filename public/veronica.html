@@ -48,7 +48,7 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
         <p class="muted">Completează config.js cu URL-ul și publishable key-ul Supabase. Pentru preview demo, setează demoMode: true.</p>
       </div>`);
   } else {
-    const state = { ranks: [], accounts: [], members: [], settings: { blackout_enabled:false, blackout_message:'PLEASE CONTACT THE ADMINISTRATIVE TEAM.' }, activeTab:'ranks' };
+    const state = { ranks: [], accounts: [], members: [], settings: { blackout_enabled:false, blackout_message:'PLEASE CONTACT THE ADMINISTRATIVE TEAM.', siat_hub_url:'' }, activeTab:'ranks' };
 
     const roleOptions = ['MEMBER','SUPERVISOR','COMMAND','HUB_ADMIN'];
     const staffRoles = new Set(['SUPERVISOR','COMMAND','HUB_ADMIN']);
@@ -62,7 +62,7 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
         supabase.from('ranks').select('id,name,job_level,salary,active').order('job_level', {ascending:true}),
         supabase.from('user_accounts').select('id,auth_user_id,member_id,role,enabled,created_at').order('created_at', {ascending:true}),
         supabase.from('members').select('id,csg,full_name,short_name,rank_id,status').order('csg', {ascending:true}),
-        supabase.from('system_settings').select('id,blackout_enabled,blackout_message').eq('id',1).maybeSingle()
+        supabase.from('system_settings').select('id,blackout_enabled,blackout_message,siat_hub_url').eq('id',1).maybeSingle()
       ]);
 
       for (const res of [ranksRes, accountsRes, membersRes]) if (res.error) throw res.error;
@@ -71,7 +71,7 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
       state.ranks = ranksRes.data || [];
       state.accounts = accountsRes.data || [];
       state.members = membersRes.data || [];
-      state.settings = settingsRes.data || {id:1, blackout_enabled:false, blackout_message:'PLEASE CONTACT THE ADMINISTRATIVE TEAM.'};
+      state.settings = settingsRes.data || {id:1, blackout_enabled:false, blackout_message:'PLEASE CONTACT THE ADMINISTRATIVE TEAM.', siat_hub_url:''};
     }
 
     function memberName(account) {
@@ -94,6 +94,7 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
           <button class="${state.activeTab==='ranks'?'active':''}" data-tab="ranks">${icon('award',16)} Ranguri & salarii</button>
           <button class="${state.activeTab==='admins'?'active':''}" data-tab="admins">${icon('users',16)} Echipa administrativă</button>
           <button class="${state.activeTab==='blackout'?'active':''}" data-tab="blackout">${icon('power',16)} BLACKOUT</button>
+          <button class="${state.activeTab==='siat'?'active':''}" data-tab="siat">${icon('globe',16)} SIAT HUB</button>
         </div>
 
         <div id="veronicaPanel"></div>`;
@@ -107,6 +108,7 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
       if (state.activeTab === 'ranks') renderRanks(panel);
       if (state.activeTab === 'admins') renderAdmins(panel);
       if (state.activeTab === 'blackout') renderBlackout(panel);
+      if (state.activeTab === 'siat') renderSiat(panel);
     }
 
     function renderRanks(panel) {
@@ -278,6 +280,65 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
         document.getElementById('adminNotice').innerHTML=notice((e.message||'Nu s-au putut salva rolurile.')+(rollbackErrors.length?' Unele modificări anterioare nu au putut fi anulate: '+rollbackErrors.join('; '):' Modificările efectuate anterior au fost anulate.'),'error');
       } finally {
         if(document.getElementById('saveAdmins')){document.getElementById('saveAdmins').disabled=false;document.getElementById('saveAdmins').textContent='Salvează echipa administrativă';}
+      }
+    }
+
+    function renderSiat(panel) {
+      const current = state.settings.siat_hub_url || '';
+      panel.innerHTML = `
+        <div class="card">
+          <div class="section-title"><div><h2>SIAT HUB</h2><span>Configurează website-ul deschis de linkul SIAT HUB din meniul lateral.</span></div></div>
+          <div class="field">
+            <label for="siatHubUrl">URL website</label>
+            <input id="siatHubUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://siat.example.ro" value="${esc(current)}">
+            <small class="muted">Folosește un URL HTTPS complet. Lasă câmpul gol pentru a dezactiva destinația.</small>
+          </div>
+          <div class="toolbar-end">
+            <button class="ghost" id="clearSiatUrl">Șterge linkul</button>
+            <button class="primary" id="saveSiatUrl" style="width:auto">Salvează linkul</button>
+          </div>
+          <div id="siatNotice"></div>
+        </div>`;
+      panel.querySelector('#saveSiatUrl').onclick = saveSiatUrl;
+      panel.querySelector('#clearSiatUrl').onclick = () => {
+        panel.querySelector('#siatHubUrl').value = '';
+        saveSiatUrl();
+      };
+    }
+
+    async function saveSiatUrl() {
+      const input = document.getElementById('siatHubUrl');
+      const raw = input.value.trim();
+      let url = '';
+      if (raw) {
+        try {
+          const parsed = new URL(raw);
+          if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password) throw new Error('URL invalid');
+          url = parsed.href;
+        } catch {
+          document.getElementById('siatNotice').innerHTML = notice('Introdu un URL HTTPS valid, de exemplu https://siat.example.ro.', 'error');
+          return;
+        }
+      }
+      const btn = document.getElementById('saveSiatUrl');
+      btn.disabled = true;
+      btn.textContent = 'Se salvează...';
+      try {
+        const {error} = await supabase.from('system_settings').upsert({id:1,siat_hub_url:url||null},{onConflict:'id'});
+        if (error) throw error;
+        state.settings.siat_hub_url = url;
+        try {
+          const {logAction} = await Promise.resolve(window.IGPLS_MODULES['audit']);
+          await logAction('SIAT_HUB_URL_UPDATED','SYSTEM_SETTING',1,{configured:!!url,host:url?new URL(url).hostname:null});
+        } catch {}
+        document.getElementById('siatNotice').innerHTML = notice(url ? 'Linkul SIAT HUB a fost salvat. Reîncarcă pagina pentru a actualiza meniul lateral.' : 'Linkul SIAT HUB a fost șters.', 'info');
+      } catch (e) {
+        document.getElementById('siatNotice').innerHTML = notice(e.message || 'Nu s-a putut salva linkul SIAT HUB.', 'error');
+      } finally {
+        if (document.getElementById('saveSiatUrl')) {
+          document.getElementById('saveSiatUrl').disabled = false;
+          document.getElementById('saveSiatUrl').textContent = 'Salvează linkul';
+        }
       }
     }
 
