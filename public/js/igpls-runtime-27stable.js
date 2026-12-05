@@ -33,6 +33,40 @@ function igplsLoadTheme(){
 }
 igplsLoadTheme();
 window.IGPLS_THEME={setTheme:igplsSetTheme,getTheme:igplsParticleThemeNow};
+
+/* Dedicated ambient layer; keep it separate from body pseudo-elements used by themes. */
+function igplsAmbientEnsureLayer(){
+  if(!document.body||document.body.querySelector(':scope > .igpls-ambient-light'))return;
+  const layer=document.createElement('div');
+  layer.className='igpls-ambient-light';
+  layer.setAttribute('aria-hidden','true');
+  document.body.prepend(layer);
+}
+function igplsInstallPageTransitions(){
+  if(!document.body)return;
+  document.body.classList.add('igpls-page-enter');
+  const content=document.getElementById('pageContent');
+  if(content){
+    content.addEventListener('animationend',e=>{
+      if(e.animationName==='igpls-content-enter')document.body.classList.remove('igpls-page-enter');
+    },{once:false});
+  }
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const target=event.target instanceof Element?event.target:null;
+    const link=target?.closest('a[href]');
+    if(!link||link.hasAttribute('download')||link.target&&link.target.toLowerCase()!=='_self')return;
+    let url;
+    try{url=new URL(link.href,location.href)}catch{return}
+    if(url.origin!==location.origin||!/^https?:$/.test(url.protocol))return;
+    if(url.pathname===location.pathname&&url.search===location.search&&url.hash)return;
+    event.preventDefault();
+    document.body.classList.add('igpls-page-leaving');
+    window.setTimeout(()=>location.assign(url.href),120);
+  });
+  window.addEventListener('pageshow',()=>document.body.classList.remove('igpls-page-leaving'));
+}
+
 if(document.body)igplsParticleEnsureLayer();
 else document.addEventListener('DOMContentLoaded',igplsParticleEnsureLayer,{once:true});
 
