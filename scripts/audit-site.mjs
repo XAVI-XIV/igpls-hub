@@ -105,6 +105,11 @@ for(const file of htmlFiles){
     if(!found)failures.push("Missing local asset/page in "+relative+": "+ref);
   }
 }
+const navBlock=runtime.slice(runtime.indexOf("function renderShell"),runtime.indexOf("async function applyBlackout"));
+if(!navBlock.includes("sidebar.insertBefore(sidebarScroll,sidebarBottom)"))failures.push("Navigation mode regression: sidebar nav must be restored before sidebar bottom controls.");
+if(navBlock.includes("topNavLinks.querySelectorAll('[id]').forEach"))failures.push("Navigation mode regression: removing nav IDs breaks admin dropdown controls.");
+if(!navBlock.includes("sidebarBottom.append(settingsToggle,logoutButton)"))failures.push("Navigation mode regression: settings/logout controls must be restored without invalid insertBefore anchors.");
+if(!navBlock.includes("document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeSidebar))"))failures.push("Navigation mode regression: links moved to top bar must retain navigation click handlers.");
 const worker=await readFile(path.join(root,"src/index.js"),"utf8");
 if(!worker.includes("particles-engine-v9"))failures.push("Worker cache-bust version must be updated for the particle runtime.");
 for(const header of ["X-Content-Type-Options","Referrer-Policy","X-Frame-Options","Permissions-Policy","Content-Security-Policy","Strict-Transport-Security"])if(!worker.includes(header))failures.push("Worker missing security header: "+header);
