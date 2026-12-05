@@ -1,4 +1,4 @@
-<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/style.css?v=20261205-dashboard-final4"><link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Home</title></head><body><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-siat-fix"></script><script>
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/style.css?v=20261205-dashboard-final5"><link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Home</title></head><body><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-siat-fix"></script><script>
 (async()=>{
 const {bootApp, setContent, esc, money, fmtDate, fmtDateTime, statusPill, statusLabel, icon, DEMO}=window.IGPLS_MODULES['app'];
 
@@ -44,6 +44,7 @@ if(u){
       </div>
       <span class="pill info home-role">${esc(u.role)}</span>
     </section>
+    <div class="home-overview-grid"><div class="home-overview-main">
     <section class="home-metrics" aria-label="Statistici personale">
       <div class="home-metric metric-status"><span class="home-metric-icon">${icon('award',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Status membru</div><div class="home-metric-value">${esc(statusLabel(m.status)||'—')}</div></div></div>
       <div class="home-metric metric-rank"><span class="home-metric-icon">${icon('crown',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Rank</div><div class="home-metric-value">${esc(m.rank_name||'—')}</div><div class="home-metric-note">Nivel ${esc(m.job_level??'—')}</div></div></div>
@@ -53,10 +54,12 @@ if(u){
       <div class="home-metric metric-warnings"><span class="home-metric-icon">${icon('warning',19)}</span><div class="home-metric-copy"><div class="home-metric-label">Faction warns</div><div class="home-metric-value">${fw}/3</div><a class="home-metric-note" href="disciplinary.html">Vezi istoricul</a></div></div>
     </section>
     ${leave}
+    </div>
     <section class="home-panel home-license-panel">
       <header class="home-panel-header"><h2><span class="home-heading-icon">${icon('idcard',19)}</span>Permise</h2><a href="profile.html">Vezi profilul <span aria-hidden="true">→</span></a></header>
       <div class="home-panel-body home-license-list">${licenses.length?licenses.map(x=>'<div class="home-license-row"><span class="home-row-icon">'+icon('award',16)+'</span><div class="home-row-copy"><strong>'+esc(x.license?.name||'Permis')+'</strong><span>'+(x.expires_at?'Expiră '+fmtDate(x.expires_at):'Fără expirare')+'</span></div><span class="pill '+(x.display_status==='Expirat'?'danger':'success')+'">'+esc(x.display_status||'Activ')+'</span></div>').join(''):'<div class="home-empty">Nu există permise.</div>'}</div>
     </section>
+    </div>
     <section class="home-panel home-events-panel">
       <header class="home-panel-header"><h2><span class="home-heading-icon">${icon('calendar',19)}</span>Evenimente și training următoare</h2><a href="events.html">Vezi calendarul <span aria-hidden="true">→</span></a></header>
       <div class="home-panel-body home-upcoming-list">${combined.length?combined.map(e=>'<div class="home-event-row"><span class="home-row-icon">'+icon(e.kind==='TRAINING'?'graduation':'calendar',16)+'</span><div class="home-row-copy"><strong>'+esc(e.title)+'</strong><span>'+fmtDateTime(e.when)+' '+(e.location?' · '+esc(e.location):'')+'</span></div>'+(e.kind==='TRAINING'?statusPill(e.result||'PENDING'):e.mandatory?'<span class="pill warn">Obligatoriu</span>':'')+'</div>').join(''):'<div class="home-empty-state"><span>'+icon('calendar',25)+'</span><p>Nu există evenimente sau traininguri programate.</p></div>'}</div>
