@@ -2810,3 +2810,6 @@ body:not(.nav-topbar) .sidebar .sidebar-scroll .nav a{display:flex;visibility:vi
 .document-modal-cover{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:14px;margin:0 0 18px;border:1px solid var(--border)}
 .document-cover-preview{display:block;width:100%;max-height:140px;object-fit:cover;border-radius:10px;margin-top:8px}
 @media(max-width:850px){.document-card-grid{grid-template-columns:1fr;row-gap:18px}.document-card-cover{height:150px}.document-card-content{padding:18px}}
+
+/* Remove sharp table borders; inset accents and glow provide the member row outline */
+.members-table-wrap tr.member-attention--status td,.members-table-wrap tr.member-attention--warn1 td,.members-table-wrap tr.member-attention--warn2 td,.members-table-wrap tr.member-attention--fine td{border-top:0!important;border-bottom:0!important;border-left:0!important;border-right:0!important}
