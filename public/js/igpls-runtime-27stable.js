@@ -510,17 +510,34 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   }
   const closeTopNavMenu=()=>{topNavigation.classList.remove('nav-menu-open');topNavMenuToggle.setAttribute('aria-expanded','false');topNavMenuToggle.setAttribute('aria-label','Deschide navigarea')};
   function updateTopbarLayout(){
-    if(!document.body.classList.contains('nav-topbar')){document.body.classList.remove('nav-topbar-compact');closeTopNavMenu();return}
-    const viewportWidth=document.documentElement.clientWidth;
-    const brandWidth=viewportWidth<=1150?42:viewportWidth<=1450?145:174;
+    if(!document.body.classList.contains('nav-topbar')){
+      document.body.classList.remove('nav-topbar-compact');
+      closeTopNavMenu();
+      return;
+    }
+    // Measure the full horizontal nav before applying compact mode. Compact mode hides
+    // the links, so measuring them while compact made the breakpoint oscillate.
+    const wasCompact=document.body.classList.contains('nav-topbar-compact');
+    if(wasCompact)document.body.classList.remove('nav-topbar-compact');
+    void topNavigation.offsetWidth;
+    const brandWidth=topNavBrand.getBoundingClientRect().width;
     const navWidth=sidebarScroll.scrollWidth;
     const controlsWidth=topNavControls.getBoundingClientRect().width;
     const style=getComputedStyle(topNavigation);
     const outerPadding=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
-    const needed=brandWidth+navWidth+controlsWidth+outerPadding+58;
+    const gap=parseFloat(style.columnGap||style.gap)||0;
+    const needed=brandWidth+navWidth+controlsWidth+outerPadding+(gap*2)+36;
     const compact=topNavigation.clientWidth<needed;
     document.body.classList.toggle('nav-topbar-compact',compact);
     if(!compact)closeTopNavMenu();
+  }
+  let topbarLayoutFrame=0;
+  function scheduleTopbarLayout(){
+    if(topbarLayoutFrame)return;
+    topbarLayoutFrame=requestAnimationFrame(()=>{
+      topbarLayoutFrame=0;
+      updateTopbarLayout();
+    });
   }
   topNavMenuToggle.onclick=()=>{
     const open=!topNavigation.classList.contains('nav-menu-open');
@@ -557,10 +574,12 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   }
   const syncNavigationChoices=()=>{document.querySelectorAll('[data-nav-mode-choice]').forEach(button=>{const selected=button.dataset.navModeChoice===navigationMode;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',selected?'true':'false')})};
   applyNavigationMode(navigationMode);
-  const topNavResizeObserver=new ResizeObserver(updateTopbarLayout);
-  [topNavigation,topNavBrand,topNavControls,sidebarScroll].forEach(element=>topNavResizeObserver.observe(element));
-  window.addEventListener('resize',updateTopbarLayout,{passive:true});
-  if(document.fonts?.ready)document.fonts.ready.then(updateTopbarLayout);
+  // Observe the stable parent only; observing the reflowing nav caused a feedback loop.
+  const topNavResizeObserver=new ResizeObserver(scheduleTopbarLayout);
+  if(topNavigation.parentElement)topNavResizeObserver.observe(topNavigation.parentElement);
+  window.addEventListener('resize',scheduleTopbarLayout,{passive:true});
+  if(document.fonts?.ready)document.fonts.ready.then(scheduleTopbarLayout);
+  if(document.fonts?.addEventListener)document.fonts.addEventListener('loadingdone',scheduleTopbarLayout);
   document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')===active)a.classList.add('active')});
   logoutButton.onclick=async()=>{await logAction('LOGOUT','AUTH',null,{path:location.pathname});await signOut()};
     const syncThemeChoices=()=>{const current=window.IGPLS_THEME?.getTheme()||'ume';settingsPopover.querySelectorAll('[data-theme-choice]').forEach(button=>{const selected=button.dataset.themeChoice===current;button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',selected?'true':'false')})};

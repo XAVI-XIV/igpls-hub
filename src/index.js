@@ -23,12 +23,12 @@ var index_default = {
       const html = await response.text();
       const withGlass = html
         // Bust the browser's cached runtime when the particle-layer implementation changes.
-        .replace(/(<script\b[^>]*\bsrc=["'])(?:\/)?js\/igpls-runtime-27stable\.js(?:\?[^"']*)?(["'][^>]*>)/gi, '$1/js/igpls-runtime-27stable.js?v=particles-engine-v9-siat-config-v1-nav-v7$2')
+        .replace(/(<script\b[^>]*\bsrc=["'])(?:\/)?js\/igpls-runtime-27stable\.js(?:\?[^"']*)?(["'][^>]*>)/gi, '$1/js/igpls-runtime-27stable.js?v=particles-engine-v9-siat-config-v1-nav-v8$2')
         // Refresh the shared content stylesheet across every HTML page after visual-system updates.
         .replace(/(<link\b[^>]*\bhref=["'])(?:\/)?css\/style\.css(?:\?[^"']*)?(["'][^>]*>)/gi, '$1/css/style.css?v=modern-pages-v2$2')
         .replace(
           /<\/head>/i,
-          '<link rel="stylesheet" href="/css/glass-surfaces.css?v=particles-engine-v9-siat-config-v1-nav-v7"></head>'
+          '<link rel="stylesheet" href="/css/glass-surfaces.css?v=particles-engine-v9-siat-config-v1-nav-v8"></head>'
         );
       headers.delete("Content-Length");
       headers.delete("Content-Encoding");
