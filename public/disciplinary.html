@@ -11,7 +11,7 @@
   if(!user)return;
   const memberId=user.member?.id||user.member_id;
   const isStaff=roleCan(user,'COMMAND','HUB_ADMIN');
-  let warnings=[],fines=[],members=[];
+  let warnings=[],fines=[],members=[],paymentFeedback='';
   async function load(){
     setContent('<div class="card"><p class="muted">Se încarcă istoricul disciplinar…</p></div>');
     try{
@@ -78,14 +78,38 @@
       const isFine=x.recordType==='fine';
       const record=isFine?'Amendă · $'+Number(x.amount||0).toLocaleString('ro-RO'):'Faction Warn · FW '+(x.level??'—');
       const status=String(x.status||'—'),statusClass=status.toUpperCase()==='ACTIVE'?'warn':status.toUpperCase()==='UNPAID'?'danger':'success';
-      return '<tr><td><span class="pill '+(isFine?'danger':'warn')+'">'+(isFine?'AMENDĂ':'FW')+'</span><div class="muted">'+record+'</div></td><td><strong>'+esc(name)+'</strong><div class="muted">'+esc(identity)+'</div></td><td><span class="pill '+statusClass+'">'+esc(status)+'</span></td><td>'+esc(x.reason||'—')+'</td><td>'+fmtDateTime(x.issued_at)+'</td><td>'+(isFine?fmtDateTime(x.paid_at):'—')+'</td></tr>';
+      const paymentAction=isFine&&status.toUpperCase()==='UNPAID'?'<button type="button" class="primary" data-mark-paid="'+esc(x.id)+'">Marchează achitată</button>':isFine&&status.toUpperCase()==='PAID'?'<span class="muted">Achitată</span>':'—';
+      return '<tr><td><span class="pill '+(isFine?'danger':'warn')+'">'+(isFine?'AMENDĂ':'FW')+'</span><div class="muted">'+record+'</div></td><td><strong>'+esc(name)+'</strong><div class="muted">'+esc(identity)+'</div></td><td><span class="pill '+statusClass+'">'+esc(status)+'</span></td><td>'+esc(x.reason||'—')+'</td><td>'+fmtDateTime(x.issued_at)+'</td><td>'+(isFine?fmtDateTime(x.paid_at):'—')+'</td><td>'+paymentAction+'</td></tr>';
     }).join('');
     setContent('<div class="hero"><div><div class="eyebrow">Administrație · Personal</div><h1>Registru disciplinar</h1><p>Vizualizare centralizată a amenzilor și Faction Warns pentru personal.</p></div><span class="pill info">'+all.length+' înregistrări</span></div>'+
       '<div class="grid stats"><div class="card stat"><div class="label">Faction Warns active</div><div class="value">'+active.length+'</div></div><div class="card stat"><div class="label">Amenzi neachitate</div><div class="value">'+unpaid.length+'</div></div><div class="card stat"><div class="label">Total neachitat</div><div class="value">$'+unpaidTotal.toLocaleString('ro-RO')+'</div></div></div>'+
-      '<div class="card"><div class="toolbar"><input id="disciplineSearch" type="search" placeholder="Caută membru, CSG, callsign sau motiv..." value="'+esc(query)+'"><select id="disciplineType"><option value="all" '+(type==='all'?'selected':'')+'>Toate înregistrările</option><option value="warning" '+(type==='warning'?'selected':'')+'>Faction Warns</option><option value="fine" '+(type==='fine'?'selected':'')+'>Amenzi</option></select><button class="ghost" id="disciplineReload" type="button">Reîncarcă</button></div><div class="muted" style="margin:10px 0 14px">'+filtered.length+' rezultate</div><div class="table-wrap"><table class="table"><thead><tr><th>Înregistrare</th><th>Membru</th><th>Status</th><th>Motiv</th><th>Emisă</th><th>Achitată</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6"><div class="empty">Nu există înregistrări pentru filtrele selectate.</div></td></tr>')+'</tbody></table></div></div>');
+      '<div class="card"><div class="toolbar"><input id="disciplineSearch" type="search" placeholder="Caută membru, CSG, callsign sau motiv..." value="'+esc(query)+'"><select id="disciplineType"><option value="all" '+(type==='all'?'selected':'')+'>Toate înregistrările</option><option value="warning" '+(type==='warning'?'selected':'')+'>Faction Warns</option><option value="fine" '+(type==='fine'?'selected':'')+'>Amenzi</option></select><button class="ghost" id="disciplineReload" type="button">Reîncarcă</button></div><div class="muted" style="margin:10px 0 14px">'+filtered.length+' rezultate</div><div class="table-wrap"><table class="table"><thead><tr><th>Înregistrare</th><th>Membru</th><th>Status</th><th>Motiv</th><th>Emisă</th><th>Achitată</th><th>Acțiuni</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7"><div class="empty">Nu există înregistrări pentru filtrele selectate.</div></td></tr>')+'</tbody></table></div>'+(paymentFeedback?'<div class="alert '+(paymentFeedback.startsWith('Eroare:')?'error':'success')+'" style="margin-top:12px">'+esc(paymentFeedback)+'</div>':'')+'</div>');
     document.getElementById('disciplineSearch')?.addEventListener('input',()=>{const q=document.getElementById('disciplineSearch').value;renderAdmin();const next=document.getElementById('disciplineSearch');next?.focus();next?.setSelectionRange(q.length,q.length)});
     document.getElementById('disciplineType')?.addEventListener('change',renderAdmin);
     document.getElementById('disciplineReload')?.addEventListener('click',load);
+    document.querySelectorAll('[data-mark-paid]').forEach(button=>button.addEventListener('click',async()=>{
+      const fineId=button.dataset.markPaid;
+      const fineRecord=fines.find(x=>x.id===fineId);
+      if(!fineRecord||String(fineRecord.status).toUpperCase()!=='UNPAID')return;
+      if(!confirm('Confirmi că amenda de 
+  }
+  await load();
+})();
+</script></body></html>+Number(fineRecord.amount||0).toLocaleString('ro-RO')+' este achitată?'))return;
+      button.disabled=true;button.textContent='Se salvează…';paymentFeedback='';
+      try{
+        if(DEMO)throw new Error('Acțiunea nu este disponibilă în modul demo.');
+        const {data,error}=await supabase.from('fines').update({status:'PAID',paid_at:new Date().toISOString()}).eq('id',fineId).eq('status','UNPAID').select('id').maybeSingle();
+        if(error)throw error;
+        if(!data)throw new Error('Amenda nu a fost actualizată. Verifică permisiunile sau reîncarcă pagina.');
+        paymentFeedback='Amenda a fost marcată ca achitată.';
+        await load();
+      }catch(error){
+        paymentFeedback='Eroare: '+(error.message||'Nu s-a putut marca amenda ca achitată.');
+        renderAdmin();
+      }
+    }));
+
   }
   await load();
 })();
