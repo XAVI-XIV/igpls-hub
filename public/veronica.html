@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="css/style.css?v=20261205-lapis-themes-v1">
+  <link rel="stylesheet" href="css/style.css?v=20261205-veronica-vestiar-admin">
   <style>
     .veronica-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
     .veronica-tabs button{border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--text);border-radius:10px;padding:10px 14px}
@@ -22,7 +22,7 @@
   </style>
 <link rel="icon" href="favicon.svg"><title>IGPLS-HUB — Veronica</title></head>
 <body>
-<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-lapis-themes-v1"></script>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script><script src="js/igpls-runtime-27stable.js?v=20261205-veronica-vestiar-admin"></script>
 <script>
 (async()=>{
 const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MODULES['app'];
@@ -98,6 +98,7 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
           <button class="${state.activeTab==='admins'?'active':''}" data-tab="admins">${icon('users',16)} Echipa administrativă</button>
           <button class="${state.activeTab==='blackout'?'active':''}" data-tab="blackout">${icon('power',16)} BLACKOUT</button>
           <button class="${state.activeTab==='siat'?'active':''}" data-tab="siat">${icon('globe',16)} SIAT HUB</button>
+          <button class="${state.activeTab==='vestiar'?'active':''}" data-tab="vestiar">${icon('shirt',16)} Vestiar Admin</button>
         </div>
 
         <div id="veronicaPanel"></div>`;
@@ -112,6 +113,11 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
       if (state.activeTab === 'admins') renderAdmins(panel);
       if (state.activeTab === 'blackout') renderBlackout(panel);
       if (state.activeTab === 'siat') renderSiat(panel);
+      if (state.activeTab === 'vestiar') renderVestiarAdmin(panel);
+    }
+
+    function renderVestiarAdmin(panel) {
+      panel.innerHTML = '<div class="card"><div class="section-title"><div><h2>Administrare vestiar</h2><span>Acces operațional și catalogul uniformelor, disponibil exclusiv HUB ADMIN.</span></div></div><iframe title="Administrare vestiar" src="vestiar-admin.html" style="display:block;width:100%;height:min(78vh,1100px);min-height:680px;border:1px solid var(--border);border-radius:12px;background:var(--bg)" loading="lazy"></iframe></div>';
     }
 
     function renderRanks(panel) {
