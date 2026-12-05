@@ -44,13 +44,6 @@ function igplsAmbientEnsureLayer(){
 }
 function igplsInstallPageTransitions(){
   if(!document.body)return;
-  document.body.classList.add('igpls-page-enter');
-  const content=document.getElementById('pageContent');
-  if(content){
-    content.addEventListener('animationend',e=>{
-      if(e.animationName==='igpls-content-enter')document.body.classList.remove('igpls-page-enter');
-    },{once:false});
-  }
   document.addEventListener('click',event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const target=event.target instanceof Element?event.target:null;
@@ -66,9 +59,6 @@ function igplsInstallPageTransitions(){
   });
   window.addEventListener('pageshow',()=>document.body.classList.remove('igpls-page-leaving'));
 }
-
-if(document.body){igplsParticleEnsureLayer();igplsAmbientEnsureLayer();igplsInstallPageTransitions()}
-else document.addEventListener('DOMContentLoaded',()=>{igplsParticleEnsureLayer();igplsAmbientEnsureLayer();igplsInstallPageTransitions()},{once:true});
 
 window.IGPLS_MODULES['auth-core']=(()=>{
 
