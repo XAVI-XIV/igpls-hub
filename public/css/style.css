@@ -2231,3 +2231,5 @@ body.nav-topbar .content{max-width:1600px}
   body.nav-topbar .top-navigation{top:66px}
   body.nav-topbar .top-navigation .nav a,body.nav-topbar .top-navigation .admin-menu-toggle{padding:8px 9px;font-size:11px}
 }
+
+body.nav-topbar .top-navigation .admin-standalone{margin:0;flex:0 0 auto}
