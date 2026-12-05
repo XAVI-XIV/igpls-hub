@@ -324,14 +324,29 @@ const {bootApp, setContent, esc, money, fmtDate, roleCan, icon}=window.IGPLS_MOD
       btn.disabled = true;
       btn.textContent = 'Se salvează...';
       try {
-        const {error} = await supabase.from('system_settings').upsert({id:1,siat_hub_url:url||null},{onConflict:'id'});
+        const {data,error} = await supabase.from('system_settings').update({siat_hub_url:url||null}).eq('id',1).select('id').maybeSingle();
         if (error) throw error;
+        if (!data) throw new Error('Setarea system_settings (id=1) nu a fost actualizată. Verifică dacă rândul există și dacă politica Supabase permite HUB_ADMIN să îl modifice.');
         state.settings.siat_hub_url = url;
+        const sidebarLink = document.querySelector('[data-nav-label="SIAT HUB"]');
+        if (sidebarLink) {
+          if (url) {
+            sidebarLink.href = url;
+            sidebarLink.classList.remove('disabled');
+            sidebarLink.removeAttribute('aria-disabled');
+            sidebarLink.removeAttribute('title');
+          } else {
+            sidebarLink.href = '#siat-hub-unconfigured';
+            sidebarLink.classList.add('disabled');
+            sidebarLink.setAttribute('aria-disabled','true');
+            sidebarLink.title = 'Link SIAT HUB nu a fost configurat';
+          }
+        }
         try {
           const {logAction} = await Promise.resolve(window.IGPLS_MODULES['audit']);
           await logAction('SIAT_HUB_URL_UPDATED','SYSTEM_SETTING',1,{configured:!!url,host:url?new URL(url).hostname:null});
         } catch {}
-        document.getElementById('siatNotice').innerHTML = notice(url ? 'Linkul SIAT HUB a fost salvat. Reîncarcă pagina pentru a actualiza meniul lateral.' : 'Linkul SIAT HUB a fost șters.', 'info');
+        document.getElementById('siatNotice').innerHTML = notice(url ? 'Linkul SIAT HUB a fost salvat. Linkul din meniul lateral este activ acum.' : 'Linkul SIAT HUB a fost șters.', 'info');
       } catch (e) {
         document.getElementById('siatNotice').innerHTML = notice(e.message || 'Nu s-a putut salva linkul SIAT HUB.', 'error');
       } finally {
