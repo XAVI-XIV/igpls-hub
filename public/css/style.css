@@ -3642,3 +3642,63 @@ body.nav-topbar .top-nav-controls>.settings-popover{
   box-shadow:0 18px 48px rgba(0,0,0,.28)!important;z-index:1200!important;
 }
 body.nav-topbar .top-nav-controls>.settings-popover.hidden{display:none!important}
+
+
+/* Hover comfort pass: slower label expansion, larger hit targets, and a short close delay. */
+body.nav-topbar .top-nav-links>.sidebar-scroll{gap:8px!important}
+body.nav-topbar .top-nav-links nav.nav,
+body.nav-topbar .top-nav-links .admin-standalone nav.nav{gap:7px!important}
+body.nav-topbar .top-nav-links .nav a,
+body.nav-topbar .top-nav-links .admin-menu-toggle{
+  min-width:42px!important;height:42px!important;min-height:42px!important;
+  padding:0 12px!important;border-radius:11px!important;
+}
+body.nav-topbar .top-nav-links .nav a .nav-label,
+body.nav-topbar .top-nav-links .admin-menu-toggle .nav-label{
+  transition:max-width .62s cubic-bezier(.2,.7,.2,1),margin-left .62s cubic-bezier(.2,.7,.2,1),opacity .32s ease!important;
+  transition-delay:.18s,.18s,.10s!important;
+}
+body.nav-topbar .top-nav-links .nav a:hover .nav-label,
+body.nav-topbar .top-nav-links .nav a:focus-visible .nav-label,
+body.nav-topbar .top-nav-links .admin-menu-toggle:hover .nav-label,
+body.nav-topbar .top-nav-links .admin-menu-toggle:focus-visible .nav-label{
+  transition-delay:0s,0s,0s!important;margin-left:9px!important;
+}
+body.nav-topbar .top-nav-brand{min-height:44px!important;padding-left:10px!important;padding-right:10px!important}
+body.nav-topbar .top-nav-brand span{
+  transition:max-width .62s cubic-bezier(.2,.7,.2,1),margin-left .62s cubic-bezier(.2,.7,.2,1),opacity .32s ease!important;
+  transition-delay:.18s,.18s,.10s!important;
+}
+body.nav-topbar .top-nav-brand:hover span,
+body.nav-topbar .top-nav-brand:focus-visible span{transition-delay:0s,0s,0s!important;margin-left:10px!important}
+body.nav-topbar .top-nav-controls{gap:8px!important}
+body.nav-topbar .top-nav-controls>*{min-height:40px!important;height:40px!important}
+body.nav-topbar .top-nav-controls>a[href="notifications.html"],
+body.nav-topbar .top-nav-controls>#settingsToggle,
+body.nav-topbar .top-nav-controls>#logout{
+  width:42px!important;min-width:42px!important;flex-basis:42px!important;
+}
+body.nav-topbar .top-nav-controls .top-control-label,
+body.nav-topbar .top-nav-controls>#settingsToggle>span:not(.icon),
+body.nav-topbar .top-nav-controls>#logout .logout-label{
+  transition:max-width .62s cubic-bezier(.2,.7,.2,1),margin-left .62s cubic-bezier(.2,.7,.2,1),opacity .32s ease!important;
+  transition-delay:.18s,.18s,.10s!important;
+}
+body.nav-topbar .top-nav-controls>a[href="notifications.html"]:hover .top-control-label,
+body.nav-topbar .top-nav-controls>a[href="notifications.html"]:focus-visible .top-control-label,
+body.nav-topbar .top-nav-controls>#settingsToggle:hover>span:not(.icon),
+body.nav-topbar .top-nav-controls>#settingsToggle:focus-visible>span:not(.icon),
+body.nav-topbar .top-nav-controls>#logout:hover .logout-label,
+body.nav-topbar .top-nav-controls>#logout:focus-visible .logout-label{
+  transition-delay:0s,0s,0s!important;
+}
+@media(max-width:900px){
+  body.nav-topbar .top-nav-links .nav a,
+  body.nav-topbar .top-nav-links .admin-menu-toggle{min-width:40px!important;height:40px!important;min-height:40px!important;padding:0 10px!important}
+}
+@media(max-width:520px){
+  body.nav-topbar .top-nav-links .nav a,
+  body.nav-topbar .top-nav-links .admin-menu-toggle{min-width:38px!important;height:38px!important;min-height:38px!important;padding:0 9px!important}
+  body.nav-topbar .top-nav-links>.sidebar-scroll{gap:6px!important}
+  body.nav-topbar .top-nav-controls{gap:5px!important}
+}
