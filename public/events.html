@@ -24,6 +24,7 @@
 
   const staff = roleCan(user,'SUPERVISOR','COMMAND','HUB_ADMIN');
   let events = [];
+  let eventFilter='all';
 
   async function load(){
     setContent('<div class="card"><div class="muted">Se încarcă evenimentele…</div></div>');
@@ -49,62 +50,58 @@
   }
 
   function render(){
-    const now = Date.now();
-    const sorted = events.slice().sort((a,b)=>Date.parse(a.start_at)-Date.parse(b.start_at));
-    const upcoming = sorted.filter(e=>Date.parse(e.start_at)>=now);
-    const recent = sorted.filter(e=>Date.parse(e.start_at)<now).slice(-12).reverse();
-    const cards = upcoming.concat(recent).map(function(event){
-      return '<div class="card"><div class="actions"><span class="pill '+(event.mandatory?'warn':'info')+'">'+(event.mandatory?'OBLIGATORIU':'OPȚIONAL')+'</span><span class="muted">'+fmtDateTime(event.start_at)+'</span></div>'+
-        '<h3>'+esc(event.title)+'</h3><p class="muted">'+esc(event.description||'Fără descriere.')+'</p><div class="muted">'+esc(event.location||'Fără locație')+'</div>'+
-        '<div class="actions" style="margin-top:14px"><button type="button" class="ghost" data-view="'+esc(event.id)+'">Detalii</button>'+
-        (staff?'<button type="button" class="danger-btn" data-del="'+esc(event.id)+'" style="margin-left:8px">Șterge</button>':'')+'</div></div>';
+    const now=Date.now();
+    const sorted=events.slice().sort((a,b)=>Date.parse(a.start_at)-Date.parse(b.start_at));
+    const upcoming=sorted.filter(e=>Number.isFinite(Date.parse(e.start_at))&&Date.parse(e.start_at)>=now);
+    const recent=sorted.filter(e=>Number.isFinite(Date.parse(e.start_at))&&Date.parse(e.start_at)<now).slice(-12).reverse();
+    const activeFilter=eventFilter;
+    const query=(document.getElementById('eventSearch')?.value||'').trim().toLowerCase();
+    const source=activeFilter==='upcoming'?upcoming:activeFilter==='recent'?recent:sorted;
+    const visible=source.filter(e=>`${e.title||''} ${e.description||''} ${e.location||''}`.toLowerCase().includes(query));
+    const cards=visible.map(function(event){
+      const date=new Date(event.start_at);
+      const dateDay=Number.isFinite(date.getTime())?date.toLocaleDateString('ro-RO',{day:'2-digit'}):'—';
+      const dateMonth=Number.isFinite(date.getTime())?date.toLocaleDateString('ro-RO',{month:'short'}).replace('.','').toUpperCase():'DATĂ';
+      const isPast=Date.parse(event.start_at)<now;
+      const coverIcon=icon('calendar',27);
+      return '<article class="event-wide-card">'+
+        '<div class="event-wide-cover" aria-hidden="true"><span class="event-cover-mark">'+coverIcon+'</span><span class="event-cover-stripe"></span><span class="event-cover-caption">IGPLS · OPERATIONS</span></div>'+
+        '<div class="event-wide-date"><strong>'+dateDay+'</strong><span>'+esc(dateMonth)+'</span></div>'+
+        '<div class="event-wide-main"><div class="event-wide-meta"><span class="pill '+(event.mandatory?'warn':'info')+'">'+(event.mandatory?'OBLIGATORIU':'OPȚIONAL')+'</span><span class="event-kind-label">'+(isPast?'EVENIMENT ÎNCHEIAT':'EVENIMENT')+'</span></div>'+
+        '<h3>'+esc(event.title)+'</h3><p class="event-wide-description">'+esc(event.description||'Fără descriere.')+'</p>'+
+        '<div class="event-wide-details"><span>'+icon('clock',14)+' '+fmtDateTime(event.start_at)+'</span><span>'+icon('map-pin',14)+' '+esc(event.location||'Locație nespecificată')+'</span></div></div>'+
+        '<div class="event-wide-actions"><button type="button" class="primary event-details-btn" data-view="'+esc(event.id)+'">Detalii <span aria-hidden="true">→</span></button>'+
+        (staff?'<button type="button" class="ghost event-delete-btn" data-del="'+esc(event.id)+'">Șterge</button>':'')+'</div></article>';
     }).join('');
-
-    setContent('<div class="hero"><div><div class="eyebrow">Calendar operațional</div><h1>Evenimente</h1><p>Ședințe, traininguri, operațiuni și programări.</p></div>'+
+    setContent('<div class="hero events-page-hero"><div><div class="eyebrow">Calendar operațional</div><h1>Evenimente</h1><p>Ședințe, traininguri, operațiuni și programări.</p></div>'+
       (staff?'<button class="primary" id="addEvent" style="width:auto">+ Eveniment</button>':'')+'</div>'+
-      '<div class="section-title"><h2>'+(upcoming.length?'Următoarele evenimente':'Evenimente')+'</h2><span class="muted">'+upcoming.length+' viitoare · '+recent.length+' recente</span></div>'+
-      '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">'+(cards||'<div class="empty">Nu există evenimente.</div>')+'</div>');
-
+      '<div class="events-toolbar"><div class="events-filter-tabs" role="group" aria-label="Filtrează evenimentele"><button type="button" data-event-tab="all" class="'+(activeFilter==='all'?'active':'')+'">Toate <span>'+events.length+'</span></button><button type="button" data-event-tab="upcoming" class="'+(activeFilter==='upcoming'?'active':'')+'">Viitoare <span>'+upcoming.length+'</span></button><button type="button" data-event-tab="recent" class="'+(activeFilter==='recent'?'active':'')+'">Încheiate <span>'+recent.length+'</span></button></div><label class="events-search"><span class="sr-only">Caută evenimente</span><input id="eventSearch" type="search" placeholder="Caută eveniment sau locație…" value="'+esc(document.getElementById('eventSearch')?.value||'')+'"></label></div>'+
+      '<div class="events-list-heading"><h2>'+(activeFilter==='upcoming'?'Evenimente viitoare':activeFilter==='recent'?'Evenimente încheiate':'Toate evenimentele')+'</h2><span>'+visible.length+' afișate</span></div>'+
+      '<div class="events-wide-list">'+(cards||'<div class="empty">'+(query?'Nu există rezultate pentru căutarea ta.':'Nu există evenimente în această categorie.')+'</div>')+'</div>');
+    document.querySelectorAll('[data-event-tab]').forEach(button=>button.addEventListener('click',()=>{eventFilter=button.dataset.eventTab;render()}));
+    document.getElementById('eventSearch')?.addEventListener('input',render);
     document.querySelectorAll('[data-view]').forEach(function(button){
       button.addEventListener('click',function(){
-        const event = events.find(x=>String(x.id)===button.dataset.view);
-        if (!event) return;
+        const event=events.find(x=>String(x.id)===button.dataset.view);if(!event)return;
         modal(event.title,'<div class="article"><p><b>Începe:</b> '+fmtDateTime(event.start_at)+'</p><p><b>Se termină:</b> '+fmtDateTime(event.end_at)+'</p><p><b>Locație:</b> '+esc(event.location||'—')+'</p><p><b>Participare:</b> '+(event.mandatory?'Obligatorie':'Opțională')+'</p><hr><p>'+esc(event.description||'Fără descriere.')+'</p></div>');
       });
     });
-
     document.querySelectorAll('[data-del]').forEach(function(button){
       button.addEventListener('click',function(){
-        const event = events.find(x=>String(x.id)===button.dataset.del);
-        if (!event) return;
-        const dialog = modal('Șterge eveniment','<div class="article">Sigur vrei să ștergi evenimentul <strong>'+esc(event.title)+'</strong>?</div><button class="danger-btn" id="confirmDel" type="button">Da, șterge</button>');
+        const event=events.find(x=>String(x.id)===button.dataset.del);if(!event)return;
+        const dialog=modal('Șterge eveniment','<div class="article">Sigur vrei să ștergi evenimentul <strong>'+esc(event.title)+'</strong>?</div><button class="danger-btn" id="confirmDel" type="button">Da, șterge</button>');
         dialog.querySelector('#confirmDel').addEventListener('click',async function(){
-          const confirmButton = dialog.querySelector('#confirmDel');
-          confirmButton.disabled = true;
-          try {
-            if (DEMO) {
-              events = events.filter(x=>String(x.id)!==String(event.id));
-            } else {
-              const {data,error} = await supabase.from('events').delete().eq('id',event.id).select('id').maybeSingle();
-              if (error) throw error;
-              if (!data) throw new Error('Evenimentul nu a fost șters. Verifică permisiunile.');
-            }
-            auditLater('EVENT_DELETED','EVENT',event.id,{title:event.title});
-            dialog.remove();
-            toast('Eveniment șters.');
-            await load();
-          } catch (error) {
-            toast(error.message||'Eroare la ștergere','error');
-            confirmButton.disabled = false;
-          }
+          const confirmButton=dialog.querySelector('#confirmDel');confirmButton.disabled=true;
+          try{
+            if(DEMO)events=events.filter(x=>String(x.id)!==String(event.id));
+            else{const {data,error}=await supabase.from('events').delete().eq('id',event.id).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('Evenimentul nu a fost șters. Verifică permisiunile.')}
+            auditLater('EVENT_DELETED','EVENT',event.id,{title:event.title});dialog.remove();toast('Eveniment șters.');await load();
+          }catch(error){toast(error.message||'Eroare la ștergere','error');confirmButton.disabled=false}
         });
       });
     });
-
-    const addButton = document.getElementById('addEvent');
-    if (addButton) addButton.addEventListener('click',addEvent);
+    const addButton=document.getElementById('addEvent');if(addButton)addButton.addEventListener('click',addEvent);
   }
-
   function addEvent(){
     const dialog = modal('Creează eveniment','<form id="eventForm"><div class="two-col"><div class="field"><label>Titlu</label><input id="title" required></div><div class="field"><label>Locație</label><input id="loc"></div></div><div class="field"><label>Descriere</label><textarea id="desc" rows="4"></textarea></div><div class="two-col"><div class="field"><label>Începe</label><input id="start" type="datetime-local" required></div><div class="field"><label>Se termină</label><input id="end" type="datetime-local"></div></div><div class="field"><label><input id="mandatory" type="checkbox"> Eveniment obligatoriu</label></div><div id="msg"></div><button class="primary" type="submit">Salvează</button></form>');
     dialog.querySelector('#eventForm').addEventListener('submit',async function(event){
