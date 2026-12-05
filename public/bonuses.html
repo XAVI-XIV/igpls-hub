@@ -54,8 +54,56 @@ if(u){
     document.getElementById('bonusSearch')?.addEventListener('input',e=>drawRows(e.target.value));
     if(command){document.getElementById('addBonus').onclick=addBonus;document.getElementById('resetBonuses').onclick=resetBonuses}
   }
-  function addBonus(){const w=modal('Acordă bonus',`<form id="f"><div class="field"><label>Caută membru după nume sau ID</label><input id="q" type="search" placeholder="Nume, CSG sau ID joc..."><div id="picker" class="member-picker" style="margin-top:8px"></div></div><div class="field"><label>Suma bonusului</label><input id="amount" type="number" min="1" step="0.01" required></div><div class="field"><label>Data bonusului</label><input id="date" type="datetime-local" value="${new Date().toISOString().slice(0,16)}" required></div><div class="field"><label>Notă</label><textarea id="note" rows="4"></textarea></div><button class="primary">Acordă bonus</button><div id="msg"></div></form>`);let selected=null;const picker=w.querySelector('#picker'),q=w.querySelector('#q');const draw=()=>{const value=q.value.toLowerCase().trim(),matches=members.filter(m=>`${m.full_name||''} ${m.short_name||''} ${m.csg||''} ${m.game_id||''}`.toLowerCase().includes(value));picker.innerHTML=matches.slice(0,30).map(m=>`<button type="button" class="member-pick ${selected===m.id?'selected':''}" data-id="${esc(m.id)}"><span class="member-pick-main"><span class="member-pick-name">${esc(m.full_name)}</span><span class="member-pick-meta">CSG ${esc(m.csg)} · ID ${esc(m.game_id||'—')}</span></span><span class="pill ${selected===m.id?'success':'info'}">${selected===m.id?'Selectat':'Selectează'}</span></button>`).join('')||'<div class="empty">Niciun membru găsit.</div>';picker.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{selected=b.dataset.id;draw()})};q.oninput=draw;draw();w.querySelector('form').onsubmit=async e=>{e.preventDefault();try{if(!selected)throw new Error('Selectează un membru.');const amount=Number(w.querySelector('#amount').value);if(!Number.isFinite(amount)||amount<=0)throw new Error('Suma trebuie să fie mai mare decât 0.');const {error}=await supabase.from('bonuses').insert({member_id:selected,amount,awarded_by:u.id,awarded_at:new Date(w.querySelector('#date').value).toISOString(),note:w.querySelector('#note').value.trim()||null});if(error)throw error;auditLater('BONUS_AWARDED','BONUS',null,{member_id:selected,amount});toast('Bonus acordat.');w.remove();await load()}catch(x){w.querySelector('#msg').innerHTML=`<div class="alert error">${esc(x.message||'Bonusul nu a putut fi acordat.')}</div>`}}}
-  async function resetBonuses(){const w=modal('Resetare bonusuri',`<div class="card soft"><p>Bonusurile existente rămân păstrate pentru audit, dar perioada vizibilă membrilor va începe din acest moment.</p><p class="muted">Resetat la: ${fmtDateTime(new Date())}</p></div><div class="actions" style="margin-top:16px"><button class="danger-btn" id="confirmReset">Confirmă resetarea</button></div>`);w.querySelector('#confirmReset').onclick=async()=>{try{const {data,error}=await supabase.from('system_settings').update({bonus_reset_at:new Date().toISOString()}).eq('id',1).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('Nu există rândul system_settings cu id=1 sau nu ai permisiunea de actualizare.');auditLater('BONUS_RESET','SYSTEM',null,{reset_at:new Date().toISOString()});toast('Perioada bonusurilor a fost resetată.');w.remove();await load()}catch(e){toast(e.message||'Resetarea nu a reușit.','error')}}}
+  function addBonus(){
+      const localDateTime=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+      const w=modal('Acordă bonus în bloc',`<form id="f" class="bonus-bulk-form">
+        <div class="field"><label>Destinatari <span id="selectedCount" class="pill info">0 selectați</span></label>
+          <input id="q" type="search" placeholder="Caută nume, CSG sau ID..." autocomplete="off">
+          <div class="actions" style="justify-content:space-between;margin:9px 0"><span id="selectionSummary" class="muted">Selectează unul sau mai mulți membri.</span><button type="button" class="ghost" id="clearSelection">Deselectează toți</button></div>
+          <div id="picker" class="member-picker" style="max-height:250px"></div>
+        </div>
+        <div class="field"><label>Suma pentru fiecare membru</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="300000" required><div class="muted" id="bulkTotal" style="margin-top:6px">Total sesiune: —</div></div>
+        <div class="field"><label>Data bonusului</label><input id="date" type="datetime-local" value="${localDateTime()}" required></div>
+        <div class="field"><label>Motiv / notă</label><textarea id="note" rows="3" placeholder="Ex. liber"></textarea></div>
+        <button class="primary" id="submitBulk" type="submit" disabled>Acordă bonusurile</button><div id="msg"></div>
+      </form>`);
+      const picker=w.querySelector('#picker'),q=w.querySelector('#q'),amountInput=w.querySelector('#amount');
+      const selected=new Set();
+      const filteredMembers=()=>{const value=q.value.toLocaleLowerCase().trim();return members.filter(m=>`${m.full_name||''} ${m.short_name||''} ${m.csg||''} ${m.game_id||''}`.toLocaleLowerCase().includes(value))};
+      const updateSummary=()=>{
+        const count=selected.size,amount=Number(amountInput.value);
+        w.querySelector('#selectedCount').textContent=count+' selectați';
+        w.querySelector('#selectionSummary').textContent=count?count+' membri vor primi bonusul.':'Selectează unul sau mai mulți membri.';
+        w.querySelector('#bulkTotal').textContent=Number.isFinite(amount)&&amount>0&&count?'Total sesiune: $'+money(amount*count)+' ('+count+' × $'+money(amount)+')':'Total sesiune: —';
+        w.querySelector('#submitBulk').disabled=!count||!Number.isFinite(amount)||amount<=0;
+      };
+      const draw=()=>{
+        const matches=filteredMembers();
+        picker.innerHTML=matches.slice(0,100).map(m=>{const isSelected=selected.has(String(m.id));return `<button type="button" class="member-pick ${isSelected?'selected':''}" data-id="${esc(m.id)}" aria-pressed="${isSelected}"><span class="member-pick-main"><span class="member-pick-name">${esc(m.full_name||m.short_name||'Membru')}</span><span class="member-pick-meta">CSG ${esc(m.csg||'—')} · ID ${esc(m.game_id||'—')}</span></span><span class="pill ${isSelected?'success':'info'}">${isSelected?'✓ Selectat':'＋ Selectează'}</span></button>`}).join('')||'<div class="empty">Niciun membru găsit.</div>';
+        picker.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const id=String(b.dataset.id);selected.has(id)?selected.delete(id):selected.add(id);draw()});
+        updateSummary();
+      };
+      q.oninput=draw;amountInput.oninput=updateSummary;
+      w.querySelector('#clearSelection').onclick=()=>{selected.clear();draw()};
+      draw();
+      w.querySelector('#f').onsubmit=async e=>{
+        e.preventDefault();const submit=w.querySelector('#submitBulk');submit.disabled=true;submit.textContent='Se acordă…';
+        try{
+          if(!selected.size)throw new Error('Selectează cel puțin un membru.');
+          const amount=Number(amountInput.value);if(!Number.isFinite(amount)||amount<=0)throw new Error('Suma trebuie să fie mai mare decât 0.');
+          const dateValue=w.querySelector('#date').value,date=new Date(dateValue);if(!dateValue||Number.isNaN(date.getTime()))throw new Error('Alege o dată validă.');
+          const note=w.querySelector('#note').value.trim()||null,awardedAt=date.toISOString();
+          const recipientIds=[...selected];
+          const payload=recipientIds.map(member_id=>({member_id,amount,awarded_by:u.id,awarded_at:awardedAt,note}));
+          const {error}=await supabase.from('bonuses').insert(payload);if(error)throw error;
+          auditLater('BONUS_BULK_AWARDED','BONUS',null,{recipient_ids:recipientIds,count:recipientIds.length,amount,total_amount:amount*recipientIds.length,awarded_at:awardedAt,note});
+          toast(`Au fost acordate ${recipientIds.length} bonusuri individuale.`);
+          w.remove();await load();
+        }catch(x){w.querySelector('#msg').innerHTML=`<div class="alert error">${esc(x.message||'Bonusurile nu au putut fi acordate.')}</div>`;submit.disabled=false;submit.textContent='Acordă bonusurile';updateSummary()}
+      };
+    }
+  
+    async function resetBonuses(){const w=modal('Resetare bonusuri',`<div class="card soft"><p>Bonusurile existente rămân păstrate pentru audit, dar perioada vizibilă membrilor va începe din acest moment.</p><p class="muted">Resetat la: ${fmtDateTime(new Date())}</p></div><div class="actions" style="margin-top:16px"><button class="danger-btn" id="confirmReset">Confirmă resetarea</button></div>`);w.querySelector('#confirmReset').onclick=async()=>{try{const {data,error}=await supabase.from('system_settings').update({bonus_reset_at:new Date().toISOString()}).eq('id',1).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('Nu există rândul system_settings cu id=1 sau nu ai permisiunea de actualizare.');auditLater('BONUS_RESET','SYSTEM',null,{reset_at:new Date().toISOString()});toast('Perioada bonusurilor a fost resetată.');w.remove();await load()}catch(e){toast(e.message||'Resetarea nu a reușit.','error')}}}
   load().catch(e=>setContent(`<div class="card"><h2>Bonusurile nu au putut fi încărcate</h2><p class="muted">${esc(e.message||'Eroare necunoscută.')}</p><button class="ghost" id="retry">Reîncearcă</button></div>`));document.addEventListener('click',e=>{if(e.target?.id==='retry')load()})
 }
 })();
