@@ -3088,3 +3088,67 @@ body.nav-topbar .top-nav-controls .logout:after{content:none!important}
  .home-dashboard .home-quick-link>span svg{width:18px!important;height:18px!important}
  .home-dashboard .home-quick-link strong{font-size:13px!important}
 }
+
+
+/* Top-bar navigation overflow guard: never shrink or clip individual menu items */
+body.nav-topbar .top-navigation{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+  box-sizing:border-box!important;width:auto!important;max-width:none!important;
+  min-width:0!important;overflow:visible!important;gap:0!important;
+}
+body.nav-topbar .top-nav-brand{
+  flex:0 0 174px!important;min-width:0!important;white-space:nowrap!important;
+}
+body.nav-topbar .top-nav-links{
+  display:flex!important;flex:1 1 0!important;min-width:0!important;max-width:100%!important;
+  overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;
+  scrollbar-width:thin!important;scrollbar-color:rgba(170,185,200,.25) transparent!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+body.nav-topbar .top-nav-links::-webkit-scrollbar{height:4px!important}
+body.nav-topbar .top-nav-links::-webkit-scrollbar-track{background:transparent!important}
+body.nav-topbar .top-nav-links::-webkit-scrollbar-thumb{background:rgba(170,185,200,.25)!important;border-radius:99px!important}
+body.nav-topbar .top-nav-links>.sidebar-scroll{
+  display:flex!important;flex:0 0 max-content!important;width:max-content!important;
+  min-width:max-content!important;max-width:none!important;overflow:visible!important;
+  flex-direction:row!important;align-items:center!important;white-space:nowrap!important;
+}
+body.nav-topbar .top-nav-links nav.nav{
+  display:flex!important;flex:0 0 max-content!important;width:max-content!important;
+  min-width:max-content!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;white-space:nowrap!important;
+}
+body.nav-topbar .top-nav-links .nav a,
+body.nav-topbar .top-nav-links .admin-menu-toggle{
+  display:inline-flex!important;flex:0 0 auto!important;flex-shrink:0!important;
+  width:max-content!important;max-width:none!important;white-space:nowrap!important;
+  overflow:visible!important;text-overflow:clip!important;
+}
+body.nav-topbar .top-nav-links .admin-menu,
+body.nav-topbar .top-nav-links .admin-standalone{flex:0 0 auto!important;min-width:max-content!important}
+body.nav-topbar .top-nav-controls{
+  display:flex!important;flex:0 0 auto!important;flex-shrink:0!important;
+  min-width:max-content!important;white-space:nowrap!important;
+}
+body.nav-topbar .top-nav-controls>*{flex-shrink:0!important}
+@media(max-width:1450px){
+  body.nav-topbar .top-nav-brand{flex-basis:145px!important;font-size:16px!important;gap:8px!important}
+  body.nav-topbar .top-nav-brand img{width:36px!important;height:38px!important}
+  body.nav-topbar .top-nav-links .nav a,
+  body.nav-topbar .top-nav-links .admin-menu-toggle{padding:8px 7px!important;font-size:10px!important;gap:5px!important}
+  body.nav-topbar .top-nav-controls{gap:5px!important;margin-left:8px!important;padding-left:9px!important}
+}
+@media(max-width:1150px){
+  body.nav-topbar .top-nav-brand{flex:0 0 42px!important;padding:2px!important;margin-right:5px!important;border-right:0!important}
+  body.nav-topbar .top-nav-brand span{display:none!important}
+  body.nav-topbar .top-nav-brand img{width:32px!important;height:34px!important}
+  body.nav-topbar .top-nav-controls .profile-name{display:none!important}
+  body.nav-topbar .top-nav-controls .settings-toggle>span:not(.icon){display:none!important}
+  body.nav-topbar .top-nav-controls .settings-toggle{min-width:34px!important}
+}
+@media(max-width:750px){
+  body.nav-topbar .top-navigation{margin:6px 6px 0!important;padding:6px!important}
+  body.nav-topbar .top-nav-links .nav a,
+  body.nav-topbar .top-nav-links .admin-menu-toggle{padding:8px 9px!important}
+  body.nav-topbar .top-nav-controls{gap:4px!important;margin-left:4px!important;padding-left:5px!important}
+}
