@@ -2697,3 +2697,71 @@ body:not(.nav-topbar) .sidebar .sidebar-scroll .nav a{display:flex;visibility:vi
   background-size:cover,58% auto;
   background-position:center,right 52%;
 }
+
+
+/* 2026-12-05 follow-up: wider document cards, legible roster grid, polished admin vestiar */
+.documents-wide-list{display:flex;flex-direction:column;gap:14px}
+.document-wide-card{display:grid;grid-template-columns:66px minmax(0,1fr) auto;align-items:center;gap:18px;width:100%;min-width:0;padding:18px 20px;text-align:left;white-space:normal;border:1px solid var(--border);border-radius:16px;background:var(--page-surface);color:var(--text);box-shadow:var(--shadow);transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.document-wide-card:hover{transform:translateY(-1px);border-color:var(--page-accent-line);background:var(--page-accent-soft)}
+.document-wide-mark{display:grid;place-items:center;width:58px;height:58px;border:1px solid var(--page-accent-line);border-radius:14px;background:var(--page-accent-soft);color:var(--accent);font-size:23px;font-weight:850}
+.document-wide-main{display:flex;flex-direction:column;gap:7px;min-width:0}
+.document-wide-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.document-wide-kind{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+.document-wide-main>strong{font-size:18px;font-weight:800;line-height:1.3;letter-spacing:-.02em}
+.document-wide-excerpt{font-size:13px;line-height:1.6;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.document-wide-tail{display:flex;align-items:center;gap:14px}
+.document-wide-arrow{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);border-radius:10px;color:var(--accent);font-size:20px}
+
+/* Member grid: fewer, roomier cards with a large centered portrait */
+.members-grid{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:22px;row-gap:26px;margin-top:18px}
+.member-grid-card{position:relative;align-items:stretch;min-height:430px;padding:24px 22px 20px;border-radius:18px;gap:0}
+.member-grid-status{position:absolute;top:16px;right:16px;z-index:2}
+.member-grid-status .pill{font-size:10px;padding:5px 9px}
+.member-grid-portrait{display:grid;place-items:center;width:124px;height:124px;flex:0 0 124px;overflow:hidden;margin:6px auto 18px;border:2px solid var(--page-accent-line);border-radius:22px;background:var(--page-accent-soft);color:var(--accent);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.member-grid-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.member-grid-initials{font-size:38px;font-weight:850;letter-spacing:-.04em}
+.member-grid-identity{text-align:center;margin:0 0 18px;min-height:76px}
+.member-grid-csg{font-size:10px;letter-spacing:.12em}
+.member-grid-identity h3{margin:7px 0 5px;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.member-grid-identity p{font-size:12px;line-height:1.5}
+.member-grid-details{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:auto;padding:15px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.member-grid-details>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.member-grid-details small{font-size:10px;color:var(--muted)}
+.member-grid-details strong{font-size:12px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.member-grid-actions{gap:9px;margin-top:16px}
+.member-grid-actions button{min-height:40px;font-size:12px}
+
+/* Admin-only Vestiar panels */
+.vestiar-admin-overview{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 22px;padding:26px 28px;border:1px solid var(--page-accent-line);border-radius:18px;background:linear-gradient(115deg,var(--page-accent-soft),var(--page-surface) 58%);box-shadow:var(--shadow)}
+.vestiar-admin-overview h2{margin:8px 0 7px;font-size:25px;line-height:1.25;letter-spacing:-.03em}
+.vestiar-admin-overview p{margin:0;color:var(--muted);font-size:13px;line-height:1.55;max-width:680px}
+.vestiar-admin-stats{display:flex;gap:12px;flex:0 0 auto}
+.vestiar-admin-stats>span{display:flex;flex-direction:column;min-width:96px;padding:13px 16px;border:1px solid var(--border);border-radius:13px;background:var(--page-surface)}
+.vestiar-admin-stats strong{font-size:23px;line-height:1.2;color:var(--accent)}
+.vestiar-admin-stats small{margin-top:5px;color:var(--muted);font-size:11px}
+.vestiar-admin-section{margin:0 0 24px}
+.vestiar-admin-heading{margin:0 0 14px;align-items:center}
+.vestiar-admin-heading h2{margin:0;font-size:20px;font-weight:800}
+.vestiar-admin-heading span{display:block;margin-top:5px;color:var(--muted);font-size:12px}
+.vestiar-rank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.vestiar-rank-card{min-width:0;padding:20px;border:1px solid var(--border);border-radius:16px;background:var(--page-surface);box-shadow:var(--shadow)}
+.vestiar-rank-card>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:15px;border-bottom:1px solid var(--border)}
+.vestiar-rank-level{font-size:10px;font-weight:850;letter-spacing:.12em;color:var(--accent)}
+.vestiar-rank-card h3{margin:5px 0 0;font-size:17px;line-height:1.3}
+.vestiar-access-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px 0}
+.vestiar-access-fields label,.vestiar-uniform-fields label{display:flex;flex-direction:column;gap:7px;min-width:0}
+.vestiar-access-fields label>span,.vestiar-uniform-fields label>span{font-size:11px;font-weight:750;color:var(--muted)}
+.vestiar-rank-card .inline-area{width:100%;min-height:120px;padding:12px;border-color:var(--border);background:var(--panel);color:var(--text);font:inherit;font-size:12px;line-height:1.55}
+.vestiar-rank-card>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid var(--border)}
+.vestiar-rank-card>footer .primary{width:auto;min-height:38px;padding:0 16px;font-size:12px}
+.vestiar-uniform-list{display:flex;flex-direction:column;gap:12px}
+.vestiar-uniform-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--border);border-radius:15px;background:var(--page-surface)}
+.vestiar-uniform-symbol{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--page-accent-line);border-radius:12px;background:var(--page-accent-soft);color:var(--accent);font-size:16px;font-weight:850}
+.vestiar-uniform-fields{display:grid;grid-template-columns:minmax(140px,.8fr) minmax(180px,1.3fr) minmax(130px,.8fr);gap:14px;align-items:center}
+.vestiar-uniform-fields strong{font-size:13px;line-height:1.4}
+.vestiar-uniform-fields input{width:100%;min-width:0;min-height:40px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text)}
+.vestiar-uniform-actions{display:flex;gap:8px;align-items:center}
+.vestiar-uniform-actions button{width:auto;min-height:38px;padding:0 12px;font-size:11px}
+@media(max-width:1450px){.members-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){.members-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vestiar-rank-grid{grid-template-columns:1fr}.vestiar-uniform-row{grid-template-columns:44px minmax(0,1fr)}.vestiar-uniform-actions{grid-column:2;justify-content:flex-end}}
+@media(max-width:700px){.document-wide-card{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:14px}.document-wide-mark{width:44px;height:44px;font-size:19px}.document-wide-main>strong{font-size:16px}.document-wide-excerpt{-webkit-line-clamp:4}.document-wide-tail{grid-column:2;justify-content:space-between}.members-grid{grid-template-columns:1fr;row-gap:18px}.member-grid-card{min-height:0}.member-grid-portrait{width:116px;height:116px;flex-basis:116px}.vestiar-admin-overview{align-items:flex-start;flex-direction:column;padding:20px}.vestiar-admin-stats{width:100%}.vestiar-admin-stats>span{flex:1}.vestiar-access-fields{grid-template-columns:1fr}.vestiar-rank-card>footer{align-items:flex-start;flex-direction:column}.vestiar-rank-card>footer .primary{width:100%}.vestiar-uniform-fields{grid-template-columns:1fr}.vestiar-uniform-row{grid-template-columns:1fr}.vestiar-uniform-symbol{display:none}.vestiar-uniform-actions{grid-column:auto;justify-content:stretch}.vestiar-uniform-actions button{flex:1}}
