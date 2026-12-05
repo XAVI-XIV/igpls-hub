@@ -3023,3 +3023,76 @@ body.nav-topbar .top-nav-controls .logout:after{content:none!important}
  .home-dashboard .home-overview-main .home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important}
  .home-dashboard .home-overview-grid>.home-license-panel .home-license-list{grid-template-columns:minmax(0,1fr)!important}
 }
+
+
+/* Balanced dashboard overview: comfortable metric cards and a compact license grid */
+.home-dashboard .home-overview-grid{
+  grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr)!important;
+  gap:14px!important;
+  align-items:start!important;
+}
+.home-dashboard .home-overview-main{gap:12px!important}
+.home-dashboard .home-overview-main .home-metrics{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-rows:repeat(2,minmax(104px,auto))!important;
+  gap:12px!important;
+}
+.home-dashboard .home-overview-main .home-metric{
+  min-height:104px!important;
+  height:auto!important;
+  padding:16px 15px!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  border-radius:14px!important;
+}
+.home-dashboard .home-overview-main .home-metric-icon{
+  width:40px!important;height:40px!important;flex:0 0 40px!important;
+}
+.home-dashboard .home-overview-main .home-metric-copy{min-width:0!important}
+.home-dashboard .home-overview-main .home-metric-label{font-size:11px!important;line-height:1.35!important}
+.home-dashboard .home-overview-main .home-metric-value{font-size:clamp(16px,1.15vw,21px)!important;line-height:1.2!important;margin-top:4px!important}
+.home-dashboard .home-overview-main .home-metric-note{font-size:10px!important;margin-top:4px!important}
+.home-dashboard .home-overview-grid>.home-license-panel{
+  height:auto!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;
+  border-radius:15px!important;overflow:hidden!important;
+}
+.home-dashboard .home-overview-grid>.home-license-panel .home-panel-header{padding:16px 18px!important}
+.home-dashboard .home-overview-grid>.home-license-panel .home-panel-body{
+  padding:12px!important;flex:initial!important;
+}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-list{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;
+}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-row{
+  min-height:96px!important;height:auto!important;
+  padding:13px!important;
+  display:flex!important;align-items:flex-start!important;
+  gap:10px!important;border-radius:12px!important;
+}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-row .home-row-icon{
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-row .home-row-copy{
+  min-width:0!important;display:flex!important;flex-direction:column!important;gap:5px!important;
+}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-row .home-row-copy strong{
+  font-size:12px!important;line-height:1.35!important;white-space:normal!important;
+}
+.home-dashboard .home-overview-grid>.home-license-panel .home-license-row .home-row-copy span{font-size:10px!important}
+@media(max-width:1350px){
+ .home-dashboard .home-overview-grid{grid-template-columns:minmax(0,1fr)!important}
+ .home-dashboard .home-overview-grid>.home-license-panel .home-license-list{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:850px){
+ .home-dashboard .home-overview-main .home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important}
+ .home-dashboard .home-overview-grid>.home-license-panel .home-license-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:520px){
+ .home-dashboard .home-overview-main .home-metrics{grid-template-columns:minmax(0,1fr)!important}
+ .home-dashboard .home-overview-grid>.home-license-panel .home-license-list{grid-template-columns:minmax(0,1fr)!important}
+ .home-dashboard .home-overview-main .home-metric{min-height:84px!important;padding:13px!important}
+}
