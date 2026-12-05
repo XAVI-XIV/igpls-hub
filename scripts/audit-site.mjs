@@ -116,7 +116,7 @@ if(navBlock.includes("topNavLinks.querySelectorAll('[id]').forEach"))failures.pu
 if(!navBlock.includes("sidebarBottom.append(settingsToggle,logoutButton)"))failures.push("Navigation mode regression: settings/logout controls must be restored without invalid insertBefore anchors.");
 if(!navBlock.includes("document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeSidebar))"))failures.push("Navigation mode regression: links moved to top bar must retain navigation click handlers.");
 const worker=await readFile(path.join(root,"src/index.js"),"utf8");
-if(!worker.includes("style.css?v=modern-pages-v1"))failures.push("Worker must cache-bust the shared compact content stylesheet.");
+if(!worker.includes("style.css?v=modern-pages-v2"))failures.push("Worker must cache-bust the shared compact content stylesheet.");
 const homeHtml=await readFile(path.join(publicDir,"home.html"),"utf8").catch(()=> "");
 for(const cls of ["home-dashboard","home-hero","home-metrics","home-columns","home-license-row","home-news-row","home-quick-grid","data-home-siat"])if(!homeHtml.includes(cls))failures.push("Home dashboard redesign missing required markup: "+cls);
 if(homeHtml.includes("\\${"))failures.push("Home dashboard contains escaped template interpolation that would render JavaScript expressions as raw text.");
