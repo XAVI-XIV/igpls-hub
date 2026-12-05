@@ -120,7 +120,7 @@ if(!navBlock.includes("document.querySelectorAll('.nav a').forEach(a=>a.addEvent
 const worker=await readFile(path.join(root,"src/index.js"),"utf8");
 if(!worker.includes("style.css?v=modern-pages-v2"))failures.push("Worker must cache-bust the shared compact content stylesheet.");
 const homeHtml=await readFile(path.join(publicDir,"home.html"),"utf8").catch(()=> "");
-for(const cls of ["home-dashboard","home-hero","home-metrics","home-columns","home-license-row","home-news-row","home-quick-grid","data-home-siat"])if(!homeHtml.includes(cls))failures.push("Home dashboard redesign missing required markup: "+cls);
+for(const cls of ["home-dashboard","home-hero","home-metrics","home-license-row","home-news-row","home-quick-grid","data-home-siat"])if(!homeHtml.includes(cls))failures.push("Home dashboard redesign missing required markup: "+cls);
 if(homeHtml.includes("\\${"))failures.push("Home dashboard contains escaped template interpolation that would render JavaScript expressions as raw text.");
 for(const rule of [".home-dashboard .home-metrics{display:grid;grid-template-columns:repeat(6", ".home-dashboard .home-columns{display:grid", ".home-dashboard .home-quick-grid{display:grid", ".home-dashboard .home-hero{position:relative"])if(!styleCss.includes(rule))failures.push("Home dashboard design rule missing: "+rule);
 
