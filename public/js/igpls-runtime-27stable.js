@@ -421,12 +421,9 @@ async function bootApp(pageTitle='IGPLS-HUB'){
       if(parsed.protocol==='https:'&&parsed.hostname&&!parsed.username&&!parsed.password)siatHubUrl=parsed.href;
     }
   }catch(err){console.error('SIAT HUB URL could not be loaded from siat_hub_config:',err)}
+  // Navigation layout is browser-local, independent of the signed-in account.
   let navigationMode='sidebar';
-  try{
-    const {data:preference,error:preferenceError}=await directClient.from('user_preferences').select('navigation_mode').eq('auth_user_id',user.auth_user_id).maybeSingle();
-    if(preferenceError)throw preferenceError;
-    if(preference?.navigation_mode==='topbar')navigationMode='topbar';
-  }catch(err){console.warn('Navigation preference could not be loaded; using sidebar:',err)}
+  try{if(localStorage.getItem('igpls.navigation_mode')==='topbar')navigationMode='topbar'}catch{}
   renderShell(user,pageTitle,siatHubUrl,navigationMode);
   await applyBlackout(user);
   auditLater('PAGE_VIEW','PAGE',null,{page:pageTitle,path:location.pathname});
@@ -474,20 +471,50 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   const staffAllowed=['SUPERVISOR','COMMAND','HUB_ADMIN'].includes(user.role);
   const adminAllowed=['COMMAND','HUB_ADMIN'].includes(user.role);
   const hubAdmin=user.role==='HUB_ADMIN';
-  document.body.innerHTML=`<div class="app-shell"><button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Închide meniul"></button><aside class="sidebar" id="sidebar"><div class="brand-mini"><img class="mini-shield" src="favicon.svg" alt="IGPLS-HUB"><div><strong>IGPLS-HUB</strong><span>Internal Operations</span></div></div><div class="sidebar-scroll"><div class="nav-section">General</div><nav class="nav">${nav('home.html','house','ACASĂ')}${nav('events.html','calendar','EVENIMENTE')}${nav('members.html','users','LISTA MEMBRII')}${nav('wiki.html','book','WIKI')}${nav('rules.html','scale','REGULI')}${nav('forms.html','file','FORMS')}${nav('bonuses.html','money','BONUSURI')}${nav('vestiar.html','shirt','VESTIAR')}${nav('profile.html','user','PROFILUL MEU')}${nav('notifications.html','bell','NOTIFICĂRI')}${externalNav(siatHubUrl,'globe','SIAT HUB')}</nav>${staffAllowed?`<div class="nav-section">Operațional</div><nav class="nav">${nav('training.html','graduation','TRAINING')}</nav>`:''}${adminAllowed?`<div class="nav-section">Administrație</div><div class="admin-menu" id="adminMenu"><button class="admin-menu-toggle" id="adminMenuToggle" aria-expanded="false"><span><span class="icon">${icon('settings',18)}</span><span class="nav-label">ADMINISTRARE</span></span><span class="chevron">${icon('chevron',14)}</span></button><div class="admin-menu-items" id="adminMenuItems">${nav('admin.html','dashboard','Panou administrare')}${nav('archived-members.html','archive','Membri arhivați')}${nav('csg-libere.html','hash','CSG Libere')}</div></div>${hubAdmin?`<div class="admin-standalone"><nav class="nav">${nav('veronica.html','bot','VERONICA SYSTEM')}</nav></div>`:''}`:''}</div><div class="sidebar-bottom"><div class="settings-popover hidden" id="settingsPopover" role="dialog" aria-label="Setări aspect"><div class="settings-popover-head"><div><strong>Aspect</strong><small>Alege tema interfeței</small></div><button class="settings-close" id="settingsClose" type="button" aria-label="Închide setările"> ${icon("x",16)} </button></div><div class="theme-options"><button type="button" class="theme-choice" data-theme-choice="ume"><span class="theme-swatch swatch-ume"></span><span><strong>Ume (梅)</strong><small>Plum · sakura pink · petals</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-theme-choice="winter"><span class="theme-swatch swatch-winter"></span><span><strong>Winter Frost</strong><small>Ice glass · snowfall · festive</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-theme-choice="catacomb"><span class="theme-swatch swatch-catacomb"></span><span><strong>Catacomb</strong><small>Minimal dark · charcoal · drifting ash</small></span><span class="theme-check"></span></button></div><div class="navigation-settings"><div class="settings-popover-head"><div><strong>Navigare</strong><small>Alege poziția meniului</small></div></div><div class="navigation-options"><button type="button" class="theme-choice" data-nav-mode-choice="sidebar"><span class="theme-swatch nav-swatch-sidebar">☰</span><span><strong>Sidebar</strong><small>Meniu lateral</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-nav-mode-choice="topbar"><span class="theme-swatch nav-swatch-topbar">↔</span><span><strong>Top bar</strong><small>Meniu orizontal sus</small></span><span class="theme-check"></span></button></div><div class="navigation-notice" id="navigationNotice" role="status"></div></div><div class="settings-popover-foot">Navigarea se salvează în cont · Tema se salvează în browser</div></div><div class="user-mini"><img class="avatar" src="${safe(user.member?.profile_photo)}" onerror="this.style.display='none'" alt=""><div><div class="name">${esc(user.member?.short_name||user.member?.full_name||'User')}</div><div class="rank">${esc(user.member?.rank_name||user.role||'')}</div></div></div><button class="ghost settings-toggle" id="settingsToggle" type="button" aria-expanded="false"><span class="icon">${icon("settings",18)}</span><span>Setări</span><span class="settings-shortcut">Appearance</span></button><button class="ghost logout" id="logout" type="button" aria-label="Deconectare" title="Deconectare"><span class="icon">${icon('logout',18)}</span><span class="logout-label">Deconectare</span></button></div></aside><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="ghost mobile-menu" id="mobileMenu" type="button"><span class="icon">${icon('menu',18)}</span></button><div class="page-title">${esc(title)}</div></div><div class="top-actions"><a class="ghost icon-button" href="notifications.html" data-nav-label="Notificări" aria-label="Notificări" title="Notificări">${icon('bell',18)}</a><a class="ghost" href="profile.html" data-nav-label="Profil">${esc(user.member?.short_name||'Profil')}</a></div></header><div class="top-navigation hidden" id="topNavigation" aria-label="Navigare principală"></div><div class="content" id="pageContent"></div></main></div>`;
+  document.body.innerHTML=`<div class="app-shell"><button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Închide meniul"></button><aside class="sidebar" id="sidebar"><div class="brand-mini"><img class="mini-shield" src="favicon.svg" alt="IGPLS-HUB"><div><strong>IGPLS-HUB</strong><span>Internal Operations</span></div></div><div class="sidebar-scroll"><div class="nav-section">General</div><nav class="nav">${nav('home.html','house','ACASĂ')}${nav('events.html','calendar','EVENIMENTE')}${nav('members.html','users','LISTA MEMBRII')}${nav('wiki.html','book','WIKI')}${nav('rules.html','scale','REGULI')}${nav('forms.html','file','FORMS')}${nav('bonuses.html','money','BONUSURI')}${nav('vestiar.html','shirt','VESTIAR')}${nav('profile.html','user','PROFILUL MEU')}${nav('notifications.html','bell','NOTIFICĂRI')}${externalNav(siatHubUrl,'globe','SIAT HUB')}</nav>${staffAllowed?`<div class="nav-section">Operațional</div><nav class="nav">${nav('training.html','graduation','TRAINING')}</nav>`:''}${adminAllowed?`<div class="nav-section">Administrație</div><div class="admin-menu" id="adminMenu"><button class="admin-menu-toggle" id="adminMenuToggle" aria-expanded="false"><span><span class="icon">${icon('settings',18)}</span><span class="nav-label">ADMINISTRARE</span></span><span class="chevron">${icon('chevron',14)}</span></button><div class="admin-menu-items" id="adminMenuItems">${nav('admin.html','dashboard','Panou administrare')}${nav('archived-members.html','archive','Membri arhivați')}${nav('csg-libere.html','hash','CSG Libere')}</div></div>${hubAdmin?`<div class="admin-standalone"><nav class="nav">${nav('veronica.html','bot','VERONICA SYSTEM')}</nav></div>`:''}`:''}</div><div class="sidebar-bottom"><div class="settings-popover hidden" id="settingsPopover" role="dialog" aria-label="Setări aspect"><div class="settings-popover-head"><div><strong>Aspect</strong><small>Alege tema interfeței</small></div><button class="settings-close" id="settingsClose" type="button" aria-label="Închide setările"> ${icon("x",16)} </button></div><div class="theme-options"><button type="button" class="theme-choice" data-theme-choice="ume"><span class="theme-swatch swatch-ume"></span><span><strong>Ume (梅)</strong><small>Plum · sakura pink · petals</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-theme-choice="winter"><span class="theme-swatch swatch-winter"></span><span><strong>Winter Frost</strong><small>Ice glass · snowfall · festive</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-theme-choice="catacomb"><span class="theme-swatch swatch-catacomb"></span><span><strong>Catacomb</strong><small>Minimal dark · charcoal · drifting ash</small></span><span class="theme-check"></span></button></div><div class="navigation-settings"><div class="settings-popover-head"><div><strong>Navigare</strong><small>Alege poziția meniului</small></div></div><div class="navigation-options"><button type="button" class="theme-choice" data-nav-mode-choice="sidebar"><span class="theme-swatch nav-swatch-sidebar">☰</span><span><strong>Sidebar</strong><small>Meniu lateral</small></span><span class="theme-check"></span></button><button type="button" class="theme-choice" data-nav-mode-choice="topbar"><span class="theme-swatch nav-swatch-topbar">↔</span><span><strong>Top bar</strong><small>Meniu orizontal sus</small></span><span class="theme-check"></span></button></div><div class="navigation-notice" id="navigationNotice" role="status"></div></div><div class="settings-popover-foot">Navigarea și tema se salvează în acest browser</div></div><div class="user-mini"><img class="avatar" src="${safe(user.member?.profile_photo)}" onerror="this.style.display='none'" alt=""><div><div class="name">${esc(user.member?.short_name||user.member?.full_name||'User')}</div><div class="rank">${esc(user.member?.rank_name||user.role||'')}</div></div></div><button class="ghost settings-toggle" id="settingsToggle" type="button" aria-expanded="false"><span class="icon">${icon("settings",18)}</span><span>Setări</span><span class="settings-shortcut">Appearance</span></button><button class="ghost logout" id="logout" type="button" aria-label="Deconectare" title="Deconectare"><span class="icon">${icon('logout',18)}</span><span class="logout-label">Deconectare</span></button></div></aside><main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:10px"><button class="ghost mobile-menu" id="mobileMenu" type="button"><span class="icon">${icon('menu',18)}</span></button><div class="page-title">${esc(title)}</div></div><div class="top-actions"><a class="ghost icon-button" href="notifications.html" data-nav-label="Notificări" aria-label="Notificări" title="Notificări">${icon('bell',18)}</a><a class="ghost" href="profile.html" data-nav-label="Profil">${esc(user.member?.short_name||'Profil')}</a></div></header><div class="top-navigation hidden" id="topNavigation" aria-label="Navigare principală"></div><div class="content" id="pageContent"></div></main></div>`;
   const active=location.pathname.split('/').pop()||'home.html';
   const sidebar=document.getElementById('sidebar'),sidebarScroll=sidebar.querySelector('.sidebar-scroll'),topbar=document.querySelector('.topbar'),topActions=document.querySelector('.top-actions'),topNavigation=document.getElementById('topNavigation');
   const sidebarBottom=sidebar.querySelector('.sidebar-bottom'),userMini=sidebar.querySelector('.user-mini');
   const topNavLinks=document.createElement('div');topNavLinks.className='top-nav-links';
   topNavLinks.append(sidebarScroll);
+  // Expanding items push later links. Lock the active item during reflow.
+  const topNavItemSelector='.nav a,.admin-menu-toggle';
+  let expandedTopNavItem=null;
+  function setExpandedTopNavItem(item){
+    if(item&&!topNavLinks.contains(item))item=null;
+    if(expandedTopNavItem===item)return;
+    expandedTopNavItem?.classList.remove('nav-hover-expanded');
+    expandedTopNavItem=item;
+    expandedTopNavItem?.classList.add('nav-hover-expanded');
+  }
+  function measureTopNavItems(){
+    topNavLinks.querySelectorAll(topNavItemSelector).forEach(item=>{
+      const label=item.querySelector('.nav-label');
+      if(label)item.style.setProperty('--nav-label-width',Math.ceil(label.scrollWidth)+'px');
+    });
+  }
+  measureTopNavItems();
+  topNavLinks.addEventListener('pointermove',event=>{
+    const hit=document.elementFromPoint(event.clientX,event.clientY);
+    setExpandedTopNavItem(hit?.closest(topNavItemSelector)||null);
+  });
+  topNavLinks.addEventListener('pointerleave',()=>setExpandedTopNavItem(null));
+  topNavLinks.addEventListener('pointerdown',event=>setExpandedTopNavItem(event.target.closest(topNavItemSelector)));
+  topNavLinks.addEventListener('focusin',event=>setExpandedTopNavItem(event.target.closest(topNavItemSelector)));
+  topNavLinks.addEventListener('focusout',event=>{
+    const next=event.relatedTarget?.closest(topNavItemSelector);
+    if(next&&topNavLinks.contains(next))setExpandedTopNavItem(next);
+    else if(!topNavLinks.contains(event.relatedTarget))setExpandedTopNavItem(null);
+  });
   topNavLinks.addEventListener('transitionend',event=>{
-    if(event.propertyName!=='max-width')return;
-    const item=event.target.closest('a,button');
-    if(!item||!item.matches(':hover,:focus-visible'))return;
+    if(!['width','flex-basis'].includes(event.propertyName))return;
+    const item=event.target.closest(topNavItemSelector);
+    if(!item||item!==expandedTopNavItem)return;
     const rail=topNavLinks.getBoundingClientRect(),rect=item.getBoundingClientRect(),edge=12;
     if(rect.right>rail.right-edge)topNavLinks.scrollBy({left:rect.right-rail.right+edge,behavior:'smooth'});
     else if(rect.left<rail.left+edge)topNavLinks.scrollBy({left:rect.left-rail.left-edge,behavior:'smooth'});
   });
+  window.addEventListener('resize',measureTopNavItems,{passive:true});
   topNavigation.innerHTML='';
   const topNavMenuToggle=document.createElement('button');
   topNavMenuToggle.type='button';topNavMenuToggle.className='ghost icon-button top-nav-menu-toggle';
@@ -583,22 +610,22 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   settingsToggle.onclick=()=>{const open=settingsPopover.classList.contains('hidden');settingsPopover.classList.toggle('hidden',!open);settingsToggle.setAttribute('aria-expanded',open?'true':'false');if(open)syncThemeChoices();auditLater('UI_CLICK','SETTINGS',null,{control:'theme-settings',open})};
   settingsClose.onclick=closeSettings;
   settingsPopover.querySelectorAll('[data-theme-choice]').forEach(button=>button.onclick=()=>{window.IGPLS_THEME.setTheme(button.dataset.themeChoice);syncThemeChoices();auditLater('UI_CHANGE','SETTINGS',null,{setting:'theme',value:button.dataset.themeChoice})});
-  settingsPopover.querySelectorAll('[data-nav-mode-choice]').forEach(button=>button.onclick=async()=>{
+  settingsPopover.querySelectorAll('[data-nav-mode-choice]').forEach(button=>button.onclick=()=>{
     const next=button.dataset.navModeChoice;
     if(next===navigationMode)return;
     const notice=document.getElementById('navigationNotice');
-    const choices=settingsPopover.querySelectorAll('[data-nav-mode-choice]');
-    choices.forEach(b=>b.disabled=true);notice.textContent='Se salvează preferința...';notice.classList.remove('error');
     try{
-      if(!DEMO){
-        const {error}=await directClient.from('user_preferences').upsert({auth_user_id:user.auth_user_id,navigation_mode:next,updated_at:new Date().toISOString()},{onConflict:'auth_user_id'});
-        if(error)throw error;
-      }
-      applyNavigationMode(next);notice.textContent='Preferința de navigare a fost salvată în cont.';notice.classList.remove('error');
-      auditLater('UI_CHANGE','SETTINGS',null,{setting:'navigation_mode',value:next});
+      localStorage.setItem('igpls.navigation_mode',next);
+      applyNavigationMode(next);
+      notice.textContent='Preferința de navigare a fost salvată în acest browser.';
+      notice.classList.remove('error');
+      auditLater('UI_CHANGE','SETTINGS',null,{setting:'navigation_mode',value:next,scope:'browser'});
     }catch(err){
-      console.error('Navigation preference save failed:',err);notice.textContent='Nu am putut salva preferința: '+(err?.message||'eroare necunoscută');notice.classList.add('error');
-    }finally{choices.forEach(b=>b.disabled=false);syncNavigationChoices()}
+      console.error('Navigation preference save failed:',err);
+      notice.textContent='Nu am putut salva preferința în browser.';
+      notice.classList.add('error');
+    }
+    syncNavigationChoices();
   });
   document.addEventListener('click',e=>{if(!settingsPopover.contains(e.target)&&!settingsToggle.contains(e.target))closeSettings()});
   const mobileMenu=document.getElementById('mobileMenu'),sidebarBackdrop=document.getElementById('sidebarBackdrop');const closeSidebar=()=>{sidebar.classList.remove('open');document.body.classList.remove('nav-open');mobileMenu.setAttribute('aria-expanded','false')};mobileMenu.setAttribute('aria-label','Deschide meniul');mobileMenu.setAttribute('aria-expanded','false');mobileMenu.onclick=()=>{const open=!sidebar.classList.contains('open');sidebar.classList.toggle('open',open);document.body.classList.toggle('nav-open',open);mobileMenu.setAttribute('aria-expanded',open?'true':'false');mobileMenu.setAttribute('aria-label',open?'Închide meniul':'Deschide meniul');auditLater('UI_CLICK','NAV',null,{control:'mobile-menu',open})};sidebarBackdrop.onclick=closeSidebar;document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeSidebar));document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',closeTopNavMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSidebar()});
