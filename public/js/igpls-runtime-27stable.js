@@ -490,10 +490,17 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
   function measureTopNavItems(){
     topNavLinks.querySelectorAll(topNavItemSelector).forEach(item=>{
       const label=item.querySelector('.nav-label');
-      if(label)item.style.setProperty('--nav-label-width',Math.ceil(label.scrollWidth)+'px');
+      if(!label)return;
+      // scrollWidth preserves the intrinsic text width even while the label is collapsed.
+      const width=Math.min(190,Math.ceil(label.scrollWidth));
+      item.style.setProperty('--nav-label-width',width+'px');
     });
   }
-  measureTopNavItems();
+  function scheduleNavLabelMeasure(){
+    requestAnimationFrame(()=>measureTopNavItems());
+    if(document.fonts?.ready)document.fonts.ready.then(()=>measureTopNavItems()).catch(()=>{});
+  }
+  scheduleNavLabelMeasure();
   topNavLinks.addEventListener('pointermove',event=>{
     const hit=document.elementFromPoint(event.clientX,event.clientY);
     setExpandedTopNavItem(hit?.closest(topNavItemSelector)||null);
@@ -573,6 +580,7 @@ function renderShell(user,title,siatHubUrl='',navigationMode='sidebar'){
     if(activeAdminPortal)closeAdminPortal();
     navigationMode=mode==='topbar'?'topbar':'sidebar';
     document.body.classList.toggle('nav-topbar',navigationMode==='topbar');
+    scheduleNavLabelMeasure();
     if(navigationMode!=='topbar'){document.body.classList.remove('nav-topbar-compact');closeTopNavMenu()}
     if(navigationMode==='topbar'){
       // Reattach navigation each time: sidebar mode moves this node out of topNavLinks.
