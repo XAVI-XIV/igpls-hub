@@ -2440,7 +2440,7 @@ body:not(.nav-topbar) .sidebar .sidebar-scroll .nav a{display:flex;visibility:vi
 .home-dashboard .home-hero:after{z-index:0}.home-dashboard .home-hero-copy,.home-dashboard .home-role{position:relative;z-index:1}
 
 
-/* IGPOLS MODERN PAGE SYSTEM v2 — theme-aware, readable operations UI */
+/* IGPOLS MODERN PAGE SYSTEM v1 — theme-aware, readable operations UI */
 :root{
   --page-accent:var(--accent);
   --page-accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
